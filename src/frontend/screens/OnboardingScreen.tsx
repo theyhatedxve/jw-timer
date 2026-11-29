@@ -45,7 +45,11 @@ export default function OnboardingScreen({ navigation }: Props) {
   const [artworkWidth, setArtworkWidth] = useState<number | null>(null);
   const imageSource = artwork[resolved][step];
   const imageAsset = Image.resolveAssetSource(imageSource);
-  const imageRatio = imageAsset.width / imageAsset.height;
+  const assetWidth = imageAsset?.width;
+  const assetHeight = imageAsset?.height;
+  const imageRatio = typeof assetWidth === 'number' && Number.isFinite(assetWidth) && assetWidth > 0 &&
+    typeof assetHeight === 'number' && Number.isFinite(assetHeight) && assetHeight > 0
+    ? assetWidth / assetHeight : 1080 / 620;
   const availableWidth = Math.max(0, Math.min(width - spacing.large * 2, landscape ? 960 : dimensions.contentWidth));
   const initialArtworkWidth = landscape ? (availableWidth - spacing.large) / 2 : availableWidth;
   const imageWidth = artworkWidth ?? initialArtworkWidth;

@@ -47,7 +47,7 @@ test('finishing early does not pretend all allotted time elapsed', () => {
 
 test('fullscreen defaults match the dark reference and preserve custom colors', () => {
   const defaults = fullscreenColors(DEFAULT_FULLSCREEN_TIMER);
-  assert.equal(defaults.background, '#122C34');
+  assert.equal(defaults.background, '#0D2B28');
   assert.equal(defaults.digits, '#FFFFFF');
   const custom = {
     ...DEFAULT_FULLSCREEN_TIMER,

@@ -1906,3 +1906,47 @@ fullscreen layout or preference storage changed.
 No tests, Git or Graphify ran. Owner checks: both themes, narrow/large text,
 TalkBack, finish stability through pause/overtime, fullscreen entry/exit, awake
 and disclosure expansion. Rendered verification remains pending.
+
+
+## Agenda hierarchy refinement
+
+The agenda has a persistent title/close header, program context and running-lock
+guidance. Compact rows prioritize part title and allotted duration; only the
+selected part shows its live timer label and selected text/check. Tapping a row
+opens the existing part-actions menu, with all running/locked guards retained.
+Neutral section headings group rows without repeated statistic blocks. Reset all
+moves to the list footer with its existing confirmation and disabled rules.
+No engine, selection, elapsed-time, save or reset logic changed. No tests, Git
+or Graphify ran. Owner should check selection/actions, running locks, long names,
+large text, TalkBack, footer reset/cancel and header close in both orientations.
+
+
+## Agenda duration editing
+
+Part actions now offer Edit duration instead of Restart part for the selected
+part. Other parts retain Select part and also offer Edit duration. The existing
+session editor supports a duration-only presentation with minutes/seconds and
+a read-only part title. Editing is allowed only in ready/paused sessions.
+Existing duration validation, stale-program checks, checkpoint save and error
+feedback remain. Elapsed time and saved meeting programs are preserved.
+
+Successful saves use the existing immutable editSessionPart/commit path. The
+agenda estimate reads model.program and model.timer on render, so changed
+remaining durations are included immediately. Earlier parts do not contribute
+to remaining time; elapsed portions are still subtracted. No duplicate finish
+calculation was added. Regular Restart and Reset all remain available elsewhere.
+No tests, Git commands or Graphify ran. Owner checks: current/future duration
+changes while paused, retained elapsed, estimated finish difference, cancel,
+invalid input, running locks and reopen/recovery persistence.
+
+
+## About hierarchy refinement
+
+About now leads with a compact logo/name/version identity and a distinct tagline.
+Purpose precedes one divided feature list with recognizable icons, short feature
+titles and supporting copy. Storage/network explanation and project/reporting
+guidance use accessible expandable rows; the repository remains selectable text.
+Version still comes from build configuration. Copy, route/Back and local-only
+behavior are preserved; no new network action or dependency. No tests, Git or
+Graphify ran. Owner visual checks: both themes, long/large text, disclosures,
+version visibility, repository selection and Android Back.

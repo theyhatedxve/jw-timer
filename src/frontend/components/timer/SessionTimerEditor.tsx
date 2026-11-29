@@ -10,8 +10,9 @@ import { spacing } from '../../../constants/theme';
 import AppButton from '../common/AppButton';
 import AppInput from '../common/AppInput';
 
-export default function SessionTimerEditor({ part, onSave, onCancel }: {
+export default function SessionTimerEditor({ part, onSave, onCancel, durationOnly = false }: {
   readonly part: TimedPart;
+  readonly durationOnly?: boolean;
   readonly onSave: (title: string, durationMs: number) => boolean;
   readonly onCancel: () => void;
 }) {
@@ -38,13 +39,13 @@ export default function SessionTimerEditor({ part, onSave, onCancel }: {
           <ScrollView keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: spacing.large }}>
             <View accessibilityViewIsModal className="w-full max-w-app-content self-center gap-app-medium rounded-app-card border border-app-border bg-app-surface p-app-large">
-              <Text accessibilityRole="header" className="text-app-title font-bold text-app-text">{text.editTimer}</Text>
+              <Text accessibilityRole="header" className="text-app-title font-bold text-app-text">{durationOnly ? text.editDuration : text.editTimer}</Text>
               <Text className="text-sm text-app-secondary">{text.editSessionNote}</Text>
-              <View className="gap-app-small">
+              {durationOnly ? <Text className="text-app-body font-semibold text-app-text">{part.title}</Text> : <View className="gap-app-small">
                 <Text className="text-app-body text-app-text">{text.timerTitle}</Text>
                 <AppInput accessibilityLabel={text.timerTitle} value={title} onChangeText={setTitle}
                   maxLength={MEETING_LIMITS.titleLength} />
-              </View>
+              </View>}
               <View className="flex-row gap-app-small">
                 <View className="flex-1 gap-app-small">
                   <Text className="text-app-body text-app-text">{text.minutes}</Text>

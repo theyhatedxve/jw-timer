@@ -7,6 +7,8 @@ export const aboutEn = {
   purposeTitle: 'Made for the meeting',
   purpose: 'Prepare Midweek and Weekend programs and operate each part with a clear countdown. Start, pause and advance when you are ready.',
   capabilitiesTitle: 'Your meeting toolkit',
+  featureTitles: ['Meeting programs', 'Offline access', 'Focused timing', 'Schedules and backups'],
+  repositoryLabel: 'Project repository',
   capabilities: [
     'Import meeting programs from WOL online or supported local PDFs.',
     'Keep saved programs available offline and adjust their parts.',

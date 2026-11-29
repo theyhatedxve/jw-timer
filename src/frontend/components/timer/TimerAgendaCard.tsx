@@ -1,86 +1,38 @@
 import { Pressable, Text, View } from 'react-native';
-
 import { timerEn as text } from '../../../constants/strings/timerEn';
-
 import { useAppTheme } from '../../context/AppearanceContext';
 import type { TimerAgendaRow } from '../../hooks/useTimerAgenda';
 import AppIcon from '../common/AppIcon';
 
-export default function TimerAgendaCard({
-  row,
-  disabled,
-  onMenu,
-}: {
+export default function TimerAgendaCard({ row, disabled, onMenu }: {
   readonly row: TimerAgendaRow;
   readonly disabled: boolean;
   readonly onMenu: (index: number) => void;
 }) {
   const { palette } = useAppTheme();
-
   return (
-    <View className="gap-app-small pb-app-medium">
+    <View className="gap-app-small pb-app-small">
       {row.startsSection ? (
-        <Text accessibilityRole="header" className="text-sm font-semibold text-app-secondary">
-          {row.sectionTitle}
-        </Text>
+        <Text accessibilityRole="header" className="pt-app-medium pb-app-small text-sm font-semibold text-app-secondary">{row.sectionTitle}</Text>
       ) : null}
-
-      <View
-        className="gap-app-small rounded-app-card border p-app-medium"
-        style={{
-          backgroundColor: row.current
-            ? palette.selection
-            : palette.surface,
-          borderColor: row.current ? palette.brand : palette.divider,
-        }}
-      >
-        <View className="flex-row items-start gap-app-small">
-          <View accessible={false} className="min-w-8 items-center rounded-app-button bg-app-selection p-1">
-            <Text className="text-xs font-bold text-app-onSelection">{String(row.index + 1).padStart(2, '0')}</Text>
-          </View>
-          <Text className="flex-1 text-app-body font-semibold text-app-text">{row.title}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={text.partMenu + ': ' + row.title + '. ' + text.duration + ': ' + row.durationLabel}
+        accessibilityState={{ selected: row.current, disabled }} disabled={disabled} onPress={() => onMenu(row.index)}
+        className={'min-h-app-touch flex-row items-start gap-app-small rounded-app-button border p-app-medium active:opacity-75 ' +
+          (row.current ? 'border-app-focus bg-app-selection' : 'border-app-divider bg-app-surface')}>
+        <View accessible={false} className="min-w-8 items-center justify-center rounded-app-button bg-app-raised p-1">
+          {row.current ? <AppIcon name="check" color={palette.onSelection} size={18} /> :
+            <Text className="text-xs font-bold text-app-secondary">{String(row.index + 1).padStart(2, '0')}</Text>}
         </View>
-
-        {row.current ? (
-          <Text className="text-sm font-semibold text-app-onSelection">
-            {text.selectedPart}
-          </Text>
-        ) : null}
-
-        <View className="flex-row flex-wrap items-center gap-app-small">
-          <View className="min-w-app-stat flex-1">
-            <Text className="text-app-body text-app-secondary">
-              {text.duration}
-            </Text>
-            <Text className="text-app-body text-app-text">
-              {row.durationLabel}
-            </Text>
+        <View className="flex-1 gap-app-small">
+          <Text className="text-app-body font-semibold text-app-text">{row.title}</Text>
+          <View className="flex-row flex-wrap items-center gap-app-small">
+            <Text className="text-sm tabular-nums text-app-secondary">{text.duration}: {row.durationLabel}</Text>
+            {row.current ? <Text className="text-xs font-bold text-app-onSelection">{text.selectedPart}</Text> : null}
           </View>
-
-          <View className="min-w-app-stat flex-1">
-            <Text className="text-app-body text-app-secondary">
-              {text.timer}
-            </Text>
-            <Text
-              accessibilityLiveRegion="none"
-              className="text-app-body text-app-text"
-            >
-              {row.timerLabel}
-            </Text>
-          </View>
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${text.partMenu}: ${row.title}`}
-            accessibilityState={{ disabled }}
-            disabled={disabled}
-            onPress={() => onMenu(row.index)}
-            className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button active:opacity-75 disabled:opacity-50"
-          >
-            <AppIcon name="list" color={palette.onSelection} size={20} />
-          </Pressable>
+          {row.current ? <Text accessibilityLiveRegion="none" className="text-app-body font-bold tabular-nums text-app-text">{row.timerLabel}</Text> : null}
         </View>
-      </View>
+        <AppIcon name="chevronRight" color={disabled ? palette.disabled : palette.onSelection} size={18} />
+      </Pressable>
     </View>
   );
 }

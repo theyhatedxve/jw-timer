@@ -26,12 +26,12 @@ import { useTimerAgenda } from '../../hooks/useTimerAgenda';
 import type { useTimerSession } from '../../hooks/useTimerSession';
 import { styles } from '../../styles/timer/timerPresentation.styles';
 
-import AppButton from '../common/AppButton';
 import AppIcon from '../common/AppIcon';
 import TimerAgendaCard from './TimerAgendaCard';
 import TimerControls from './TimerControls';
 import TimerCountdown from './TimerCountdown';
 import TimerSessionMessages from './TimerSessionMessages';
+import SessionTimerEditor from './SessionTimerEditor';
 
 type Model = ReturnType<typeof useTimerSession>;
 
@@ -50,6 +50,13 @@ export default function TimerSessionView(model: Model) {
   const [showAgenda, setShowAgenda] = useState(false);
   const [showSessionDetails, setShowSessionDetails] = useState(false);
   const agenda = useTimerAgenda(model);
+  const [agendaEdit, setAgendaEdit] = useState<{ readonly index: number; readonly program: Model['program'] } | null>(null);
+  const agendaEditPart = agendaEdit?.program.parts[agendaEdit.index];
+  const durationLocked = model.locked || model.timer.status === 'running' || model.timer.status === 'completed';
+
+  useEffect(() => {
+    if (!showAgenda || !model.active || model.fullscreen || durationLocked) setAgendaEdit(null);
+  }, [showAgenda, model.active, model.fullscreen, durationLocked]);
 
   const presenting = model.fullscreen && model.active;
   const showCountdown = model.ready && !model.pendingRecovery;
@@ -243,34 +250,57 @@ export default function TimerSessionView(model: Model) {
           accessibilityViewIsModal
           style={[styles.safe, { backgroundColor: palette.canvas }]}
         >
+          <View className="gap-app-small border-b border-app-divider px-app-medium pb-app-medium">
+            <View className="flex-row items-center gap-app-small">
+              <Text accessibilityRole="header" className="flex-1 text-app-title font-bold text-app-text">{presentation.agendaTitle}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={presentation.closeAgenda}
+                onPress={() => setShowAgenda(false)}
+                className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button bg-app-raised active:opacity-75">
+                <AppIcon name="close" color={palette.text} size={20} />
+              </Pressable>
+            </View>
+            <Text className="text-sm text-app-secondary">{model.program.title}</Text>
+            <Text accessibilityLiveRegion="polite" className="text-sm font-semibold text-app-onSelection">
+              {model.timer.status === 'running' ? text.pauseToChoose : presentation.agendaHint}
+            </Text>
+          </View>
           <FlatList
             data={agenda.rows}
             keyExtractor={row => row.id}
             extraData={model.locked || model.timer.status === 'running'}
             contentContainerStyle={styles.content}
-            ListHeaderComponent={
-              <View className="gap-app-small pb-app-medium">
-                <Text accessibilityRole="header" className="text-app-title font-bold text-app-text">
-                  {presentation.showAgenda}
-                </Text>
-                <Text className="text-app-body text-app-secondary">{model.program.title}</Text>
-                <AppButton
-                  variant="secondary"
-                  label={text.resetAll}
-                  disabled={model.locked || model.timer.status === 'running'}
-                  onPress={model.confirmResetAll}
-                />
-                <AppButton variant="secondary" label={presentation.closeAgenda} onPress={() => setShowAgenda(false)} />
+            ListFooterComponent={
+              <View className="gap-app-small pt-app-large pb-app-medium">
+                <Pressable accessibilityRole="button" accessibilityLabel={text.resetAll}
+                  accessibilityState={{ disabled: model.locked || model.timer.status === 'running' }}
+                  disabled={model.locked || model.timer.status === 'running'} onPress={model.confirmResetAll}
+                  className="min-h-app-touch flex-row items-center justify-center gap-app-small rounded-app-button bg-app-raised px-app-medium py-app-small active:opacity-75 disabled:opacity-50">
+                  <AppIcon name="restart" color={palette.secondary} size={18} />
+                  <Text className="flex-shrink text-center text-sm font-semibold text-app-text">{text.resetAll}</Text>
+                </Pressable>
+                <Text className="text-center text-xs text-app-secondary">{presentation.agendaResetHint}</Text>
               </View>
             }
             renderItem={({ item }) => (
               <TimerAgendaCard
                 row={item}
                 disabled={model.locked || model.timer.status === 'running'}
-                onMenu={model.openPartMenu}
+                onMenu={index => {
+                  const expectedProgram = model.program;
+                  model.openPartMenu(index, () => setAgendaEdit({ index, program: expectedProgram }));
+                }}
               />
             )}
           />
+          {agendaEdit && agendaEditPart && agendaEdit.program === model.program && !durationLocked && showAgenda && model.active ? (
+            <SessionTimerEditor key={agendaEditPart.id} part={agendaEditPart} durationOnly
+              onCancel={() => setAgendaEdit(null)}
+              onSave={(_, durationMs) => {
+                const saved = model.editPart(agendaEdit.index, agendaEditPart.title, durationMs, agendaEdit.program);
+                if (saved) setAgendaEdit(null);
+                return saved;
+              }} />
+          ) : null}
         </SafeAreaView>
       </Modal>
     </SafeAreaView>

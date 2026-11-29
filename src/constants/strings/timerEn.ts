@@ -32,6 +32,7 @@ export const timerEn = {
     `Allotted ${duration}; Elapsed ${elapsed}`,
   edit: 'Edit',
   editTimer: 'Edit session timer',
+  editDuration: 'Edit duration',
   editTimerLabel: (title: string) => `Edit session timer: ${title}`,
   editSessionNote: 'Changes apply only to this timer session. Saved meeting programs stay unchanged. Elapsed time is kept.',
   timerTitle: 'Timer title',

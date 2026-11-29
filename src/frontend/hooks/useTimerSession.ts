@@ -688,7 +688,7 @@ function selectPart(index: number) {
       return false;
     }
   }
-  function openPartMenu(index: number) {
+  function openPartMenu(index: number, onEditDuration: () => void) {
     if (!canControl()) return;
 
     const existing = current.current;
@@ -702,20 +702,19 @@ function selectPart(index: number) {
 
     const buttons: AlertButton[] = [
       {
-        text: index === existing.timer.partIndex
-          ? timerEn.restart
-          : timerEn.selectPart,
+        text: timerEn.editDuration,
         onPress: () => {
-          if (!sameProgram()) return;
-
-          if (index === current.current.timer.partIndex) {
-            confirmReset();
-          } else {
-            selectPart(index);
-          }
+          if (sameProgram() && canControl() &&
+              (current.current.timer.status === 'ready' || current.current.timer.status === 'paused')) onEditDuration();
         },
       },
     ];
+    if (index !== existing.timer.partIndex) {
+      buttons.push({
+        text: timerEn.selectPart,
+        onPress: () => { if (sameProgram()) selectPart(index); },
+      });
+    }
 
     if (existing.program.meetingId) {
       buttons.push({

@@ -1,5 +1,7 @@
 import { useRoute } from '@react-navigation/native';
 import { Alert } from 'react-native';
+import { appUpdateEn } from '../../constants/strings/appUpdateEn';
+import { useAppUpdates } from '../context/AppUpdateContext';
 
 import { appResetEn } from '../../constants/strings/appResetEn';
 
@@ -14,6 +16,7 @@ import { useSectionScreen } from '../hooks/useSectionScreen';
 
 export default function SettingsScreen() {
   const model = useSectionScreen('settings');
+  const { checking, checkForUpdates } = useAppUpdates();
   const requestReset = useAppReset();
   const confirmReset = () => Alert.alert(
     appResetEn.confirmTitle,
@@ -33,9 +36,14 @@ export default function SettingsScreen() {
 
   return (
     <SettingsView
-      actions={[...model.actions, { id: 'reset-app', label: appResetEn.title, onPress: confirmReset }]}
+      actions={[
+        ...model.actions,
+        { id: 'app-updates', label: appUpdateEn.title, onPress: checkForUpdates, disabled: checking },
+        { id: 'reset-app', label: appResetEn.title, onPress: confirmReset },
+      ]}
       hasNavigationHeader={route.name === 'Settings'}
       values={{
+        'app-updates': checking ? appUpdateEn.checking : appUpdateEn.description,
         appearance: appearanceEn.options[preference],
         profile: language === undefined
           ? undefined

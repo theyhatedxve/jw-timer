@@ -1,5 +1,8 @@
 import './global.css';
 
+import { AppUpdateProvider } from './src/frontend/context/AppUpdateContext';
+import { appUpdateService } from './src/bootstrap/appUpdateDependencies';
+
 import { AppResetProvider } from './src/frontend/context/AppResetContext';
 import { appResetService } from './src/bootstrap/appResetDependencies';
 
@@ -47,9 +50,11 @@ function ThemedApplication() {
 
       <ProfileProvider service={profileService}>
         <OnboardingProvider service={onboardingService}>
-          <NavigationContainer theme={navigationTheme} linking={linking}>
-            <AppNavigator />
-          </NavigationContainer>
+          <AppUpdateProvider service={appUpdateService}>
+            <NavigationContainer theme={navigationTheme} linking={linking}>
+              <AppNavigator />
+            </NavigationContainer>
+          </AppUpdateProvider>
         </OnboardingProvider>
       </ProfileProvider>
     </>

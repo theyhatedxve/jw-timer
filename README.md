@@ -17,6 +17,7 @@ The app stores its data locally. Timing, saved programs, and supported local PDF
 - Congregation name, content language, and time-zone settings.
 - Light, Dark, and System appearance.
 - Password-protected local backups, restore, and app reset.
+- Daily GitHub release reminders and a manual update check in Settings (0.0.3).
 
 ## Install
 
@@ -26,7 +27,13 @@ For an update, install the newer APK over the existing app. Project builds must 
 
 [Download releases](https://github.com/theyhatedxve/jw-timer/releases)
 
-Current source version is **0.0.2** (Android version code **2**). The owner reported a completed EAS APK build and successful installation and launch on an Honor phone. Additional-device compatibility, full feature checks, and public release publication remain unconfirmed.
+Current source version is **0.0.3** (Android version code **3**), pending owner checks and a new build. For version 0.0.2, the owner reported a completed EAS APK build and successful installation and launch on an Honor phone. Additional-device compatibility, full feature checks, and public release publication remain unconfirmed.
+
+## Update reminders
+
+Version 0.0.3 checks public GitHub Releases at most once per 24 hours when the app opens or returns to the foreground after onboarding. Settings also provides **Check for updates**. Automatic connection failures stay silent, and the timer continues to work offline.
+
+A newer stable release with an uploaded APK offers **Download** and **Later**. Download opens the GitHub release page; install the APK manually. Updates require the same signing key. Users on 0.0.2 must first install 0.0.3 to receive future reminders. No congregation data is included in the version lookup.
 
 ## First use
 

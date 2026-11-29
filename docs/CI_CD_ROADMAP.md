@@ -532,7 +532,7 @@ Subsequently, the owner completed Expo project linking and reported a successful
 EAS APK build, installation, and launch on an Honor phone. This is owner-reported
 device evidence, not assistant-run verification or proof of full feature coverage.
 
-Current source version is 0.0.2 with Android version code 2. The linked project is
+The owner-reported successful build used version 0.0.2 with Android version code 2. The linked project is
 @devdb01/jw-timer-phase-0; its ID is recorded in app.config.ts.
 The credentials setup issue was a confirmed UTF-8 BOM in credentials.json;
 the release guide writes BOM-free UTF-8 and includes a repair command.
@@ -543,3 +543,21 @@ Future APK updates must retain the Android package and existing permanent signin
 key while increasing the version code. EAS does not automatically deliver app
 updates; users install the newer APK. Local Gradle remains the fallback, with
 its latest post-memory-limit build result still unconfirmed.
+
+## Version 0.0.3 release reminders - 2026-11-29
+
+Current source version is 0.0.3 with Android version code 3. The owner approved
+automatic daily reminders backed by public GitHub Releases plus a manual Settings
+check. SQLite stores only the last-attempt timestamp; reset clears it. Public
+requests carry no congregation data or signing credentials. Reminders open the
+release page for manual APK installation; OTA updates and automatic installation
+remain disabled.
+
+The implementation adds no dependency or schema migration. Focused regression
+tests cover numeric versions, payload validation, fixed repository URLs, daily
+limits, concurrent checks, cancellation, offline failures, and source timeouts.
+Tests, typecheck, the 0.0.3 EAS build, and upgrade/device checks remain owner-run
+and pending. The previous Honor installation/launch report applies to 0.0.2.
+
+See [Android release builds](ANDROID_RELEASE_BUILDS.md) for update publication
+rules, the latest commands, and owner acceptance checks.

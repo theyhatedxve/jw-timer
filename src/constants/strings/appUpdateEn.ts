@@ -1,0 +1,18 @@
+export const appUpdateEn = {
+  title: 'Check for updates',
+  checking: 'Checking for updates...',
+  description: 'Checks public GitHub Releases',
+  availableTitle: 'Update available',
+  availableMessage: (version: string) => `JW Timer ${version} is available. Download the APK from GitHub and install it to update.`,
+  download: 'Download',
+  later: 'Later',
+  ok: 'OK',
+  currentTitle: 'You are up to date',
+  currentMessage: 'No newer stable APK release was found.',
+  noneTitle: 'No release available',
+  noneMessage: 'No public release was found. Please try again later.',
+  errorTitle: 'Could not check for updates',
+  errorMessage: 'Check your internet connection and try again later.',
+  linkErrorTitle: 'Could not open download',
+  linkErrorMessage: 'Please visit github.com/theyhatedxve/jw-timer/releases in your browser.',
+} as const;

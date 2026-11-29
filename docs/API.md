@@ -423,3 +423,22 @@ saved congregation timezone. No upstream request or automatic save occurs.
 **Phase 0 gate:** Confirm transport, cryptographic library availability, on-device PDF feasibility and offline split-brain policy before committing to concrete peer route handlers. Until then the routes in Sections 6–7 are a **design proposal**.
 
 **Definition of done for API implementation:** authorization enforced; schemas versioned; each mutation's checklist tested; SQLite transactions and journal consistent; retries idempotent; unauthorized access denied; privacy and offline behavior verified; source mapping updated; accessible error and status messaging implemented.
+
+## Public app-release lookup - version 0.0.3
+
+Owner-approved update reminders use an unauthenticated GET to
+https://api.github.com/repos/theyhatedxve/jw-timer/releases/latest.
+This is separate from WOL meeting imports. It sends no congregation records,
+backup content, signing credentials, or request body. The app remains usable
+offline; automatic lookup errors are silent.
+
+The service accepts only stable numeric version tags, rejects drafts and
+prereleases, and requires an uploaded APK asset before offering an update.
+The release page URL is constructed from the fixed repository and validated tag;
+remote payload URLs are never opened. Requests have a 10-second timeout and
+256,000-character response limit. Automatic attempts are limited to one per
+24 hours through the app_update_last_attempt SQLite preference. Manual Settings
+checks bypass that interval; concurrent requests are suppressed. No new schema
+migration, backend account, push service, or automatic APK installation is added.
+
+Reference: [GitHub Releases API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release).

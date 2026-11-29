@@ -19,7 +19,7 @@ type Props = ReturnType<typeof useMeetings>;
 const types = ['midweek', 'weekend'] as const;
 
 export default function MeetingsListView(model: Props) {
-  const { palette, resolved } = useAppTheme();
+  const { palette } = useAppTheme();
   const [actionsOpen, setActionsOpen] = useState(false);
   const saved = model.state.status === 'ready' ? model.state.meeting : null;
   const matches = model.state.status === 'ready' ? model.state.matches : [];
@@ -58,7 +58,7 @@ export default function MeetingsListView(model: Props) {
           </Pressable>
         </View>
 
-        <View accessibilityRole="tablist" className="flex-row rounded-app-button bg-app-selection p-1">
+        <View accessibilityRole="tablist" className="flex-row gap-app-small">
           {types.map(type => {
             const selected = model.meetingType === type;
             return (
@@ -67,9 +67,16 @@ export default function MeetingsListView(model: Props) {
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
                 onPress={() => model.selectType(type)}
-                className={'min-h-app-touch flex-1 items-center justify-center rounded-app-button px-app-small py-app-small active:opacity-75 ' + (selected ? (resolved === 'dark' ? 'bg-app-brand' : 'bg-app-surface') : '')}
+                className={'min-h-app-touch flex-1 gap-app-small rounded-app-card border p-app-medium active:opacity-75 ' + (selected ? 'border-app-focus bg-app-selection' : 'border-app-divider bg-app-surface')}
               >
-                <Text className={'text-center text-app-body font-bold ' + (selected ? (resolved === 'dark' ? 'text-app-onBrand' : 'text-app-onSelection') : 'text-app-secondary')}>{text.types[type]}</Text>
+                <View className="flex-row items-center justify-between gap-app-small">
+                  <AppIcon name={type === 'midweek' ? 'book' : 'microphone'} color={selected ? palette.onSelection : palette.secondary} size={22} />
+                  {selected ? <AppIcon name="check" color={palette.onSelection} size={18} /> : null}
+                </View>
+                <View className="gap-1">
+                  <Text className={'text-app-body font-bold ' + (selected ? 'text-app-onSelection' : 'text-app-text')}>{text.types[type]}</Text>
+                  <Text className="text-xs text-app-secondary">{text.typeDescriptions[type]}</Text>
+                </View>
               </Pressable>
             );
           })}

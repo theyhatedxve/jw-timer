@@ -1876,3 +1876,19 @@ percentage-width/aspect-ratio combination associated with the oversized, clipped
 artwork in the owner's screenshot. Rotation remeasures the column; containment
 prevents the image from extending outside it. No artwork or navigation changed.
 Owner visual verification remains pending; no tests, Git or Graphify ran.
+
+
+## Meetings controls and action-sheet refinement
+
+Midweek/Weekend tabs use distinct workbook/microphone identities, supporting
+labels and an explicit selected check. Week selection is a grouped date control
+with calendar access and labeled Previous/Next actions that wrap on small widths.
+All existing selection, calendar and disabled-navigation behavior remains.
+
+Add or Import is a scrollable bottom sheet with meeting-type context, clear
+Online Library and Local PDF choices, and a separate customization group for
+adding a timer. Current issue/month scope is explicit. Existing readiness/busy
+locks, close-before-import, PDF route, add-timer editor, cancellation and Android
+Back remain. No parser, persistence or program mutation logic changed.
+No tests, Git commands or Graphify ran. Owner should inspect both themes, large
+text, week bounds/calendar, selected tabs, all three actions and dismissal.

@@ -50,7 +50,7 @@ export const timerEn = {
   restorePaused: 'Restore checkpoint paused',
   restartRecovered: 'Restart part and wait',
   recoveryNote:
-    'The checkpoint may be older than the interruption. Time while closed is excluded.',
+    'The app was closed for over an hour, or its clock changed. Recover the paused checkpoint without adding closed time. Pause manually before leaving if you want timing to stop.',
   retrySaving: 'Retry saving',
   snapshotNote:
     'Program edits appear when you open this program again from Meetings.',

@@ -34,6 +34,7 @@ import {
 import {
   createProgramTimer,
   restoreSession,
+  resumeInterruptedSession,
   type SessionCheckpoint,
   type TimerProgram,
 } from '../../backend/domain/timer/timerProgram';
@@ -81,6 +82,9 @@ export function useTimerSession(
 
   const current = useRef(session);
   const initialized = useRef(false);
+  const foreground = useRef(AppState.currentState === 'active');
+  const lastCheckpoint = useRef<SessionCheckpoint | null>(null);
+  const interruption = useRef<SessionCheckpoint | null>(null);
   const hasCheckpoint = useRef(false);
   const storageFailed = useRef(false);
   const promptActive = useRef(false);
@@ -128,6 +132,7 @@ export function useTimerSession(
         Date.now(),
       );
 
+      lastCheckpoint.current = saved;
       hasCheckpoint.current = true;
       storageFailed.current = false;
       setSavedAt(saved.savedAtMs);
@@ -152,93 +157,101 @@ export function useTimerSession(
     }
   }, [service, show]);
 
+  const restoreInterruption = useCallback((saved: SessionCheckpoint) => {
+    const decision = resumeInterruptedSession(saved, Date.now(), performance.now());
+    const value = { program: saved.program, timer: decision.timer };
+    // Keep the correct program visible even if persisting the resumed state fails.
+    show(value);
+    if (decision.requiresRecovery) {
+      recovery.current = saved;
+      setPendingRecovery(saved);
+    } else if (saved.status !== 'completed') {
+      commit(value);
+    }
+  }, [commit, show]);
+
   useEffect(() => {
     try {
       const saved = service.load();
-
       setDbInfo(service.info());
-
       if (saved) {
+        lastCheckpoint.current = saved;
         hasCheckpoint.current = true;
         setSavedAt(saved.savedAtMs);
-
-        show({
-          program: saved.program,
-          timer: restoreSession(saved),
-        });
-
-        if (saved.status !== 'completed') {
-          recovery.current = saved;
-          setPendingRecovery(saved);
+        if (foreground.current) {
+          restoreInterruption(saved);
+        } else {
+          interruption.current = saved;
+          show({ program: saved.program, timer: restoreSession(saved) });
         }
       }
-
       initialized.current = true;
       setReady(true);
     } catch {
       storageFailed.current = true;
-
       setError(
         'Local storage could not be opened or its checkpoint is invalid. Existing data was preserved.',
       );
     }
-  }, [service, show]);
+  }, [service, show, restoreInterruption]);
 
   useEffect(() => {
     let lastSave = performance.now();
-
     const ticker = setInterval(() => {
+      if (!foreground.current || interruption.current !== null) return;
       const tick = performance.now();
       const value = current.current;
-
       setNow(tick);
-
       if (
-        initialized.current &&
-        !storageFailed.current &&
-        value.timer.status === 'running' &&
-        tick - lastSave >= 1000
+        initialized.current && !storageFailed.current && recovery.current === null &&
+        value.timer.status === 'running' && tick - lastSave >= 1000
       ) {
         lastSave = tick;
         commit(value);
       }
     }, 100);
 
-    const lifecycle = AppState.addEventListener(
-      'change',
-      state => {
-        setActive(state === 'active');
-
-        if (state !== 'active') {
-          setFullscreen(false);
-
-          const value = current.current;
-
-          if (value.timer.status === 'running') {
-            commit({
-              ...value,
-              timer: pause(value.timer, performance.now()),
-            });
-          }
+    const lifecycle = AppState.addEventListener('change', state => {
+      const isForeground = state === 'active';
+      foreground.current = isForeground;
+      setActive(isForeground);
+      if (!isForeground) {
+        setFullscreen(false);
+        if (
+          interruption.current === null && initialized.current && hasCheckpoint.current &&
+          !storageFailed.current && recovery.current === null
+        ) {
+          // Keep the running status and capture the beginning of the absence once.
+          if (commit(current.current)) interruption.current = lastCheckpoint.current;
         }
-      },
-    );
+      } else {
+        const saved = interruption.current;
+        interruption.current = null;
+        if (saved && !storageFailed.current && recovery.current === null) {
+          restoreInterruption(saved);
+        }
+        lastSave = performance.now();
+        setNow(lastSave);
+      }
+    });
 
     return () => {
       clearInterval(ticker);
       lifecycle.remove();
-
-      const value = current.current;
-
-      if (value.timer.status === 'running') {
-        commit({
-          ...value,
-          timer: pause(value.timer, performance.now()),
-        });
+      if (
+        initialized.current && hasCheckpoint.current && !storageFailed.current &&
+        recovery.current === null && interruption.current === null && foreground.current
+      ) {
+        const value = current.current;
+        try {
+          // A normal unmount preserves running status; abrupt kills use the latest periodic checkpoint.
+          service.save(value.program, value.timer, performance.now(), Date.now());
+        } catch {
+          // The previous committed checkpoint remains available for recovery.
+        }
       }
     };
-  }, [commit]);
-
+  }, [commit, restoreInterruption, service]);
   useFocusEffect(
     useCallback(() => {
       return () => {
@@ -400,6 +413,8 @@ export function useTimerSession(
   function canControl(): boolean {
     return (
       initialized.current &&
+      foreground.current &&
+      interruption.current === null &&
       !storageFailed.current &&
       recovery.current === null &&
       !promptActive.current

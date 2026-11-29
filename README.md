@@ -70,7 +70,7 @@ Open a saved program's actions in Meetings to edit its parts, add a timer, or de
 
 While Ready or Paused, expand **Choose timer** and tap the **pencil icon** beside a timer to change its title and duration for this session only. Elapsed time is kept, including overtime. Saved meeting programs stay unchanged. Edits remain in the recoverable session checkpoint; **Reset all timers** or reopening the program from Meetings restores saved meeting defaults.
 
-The timer keeps running when you switch app tabs. Leaving the app pauses it. Saved checkpoints let you recover the previous session after reopening. Abrupt interruptions can recover from the most recent checkpoint.
+Running timers keep progressing across tab changes and app interruptions. Returning within one hour automatically resumes a running checkpoint and includes time spent away, even if Android killed the process. Manually paused timers stay paused. After more than an hour away, the app shows **Recover saved timer** and restores the checkpoint paused without adding closed time. Tap Pause before leaving if you want timing to stop. Abrupt kills use the last periodic checkpoint; the app does not require a background service.
 
 The agenda shows all parts and an estimated finish time. **Reset all timers** reloads saved meeting defaults and clears session progress.
 

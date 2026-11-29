@@ -1338,3 +1338,33 @@ Owner checks: verify a 10-minute timer is green above 1 minute, yellow at
 1 minute and below, and red at zero/overtime. Check paused state, session duration
 edits, Digital/Hybrid/Analog fullscreen and preview. Confirm the pencil still
 opens the session editor. Tests and device checks remain owner-run.
+
+## App interruption and one-hour recovery - 0.0.3
+
+The owner superseded the earlier pause-on-background behavior. A running timer
+keeps its running checkpoint when the app backgrounds or unmounts. Foreground
+timing still uses the monotonic engine. On returning within one hour (including
+the exact one-hour boundary), add elapsed wall-clock time since the checkpoint,
+rebase onto the current process monotonic clock, and resume without prompting.
+This applies across process death and phone restarts while the device clock
+remains consistent. Manual Ready/Paused states do not auto-start or accrue downtime.
+
+After more than one hour away, show Recover saved timer. The owner chose paused
+checkpoint recovery that excludes closed time. Completed programs never require
+recovery. Clock rollback or invalid timing data also uses explicit recovery.
+No one silently restarts, resets, or advances the selected part.
+
+Capture one checkpoint at the start of backgrounding, stop background checkpoint
+ticks, and resolve the absence once on foregrounding. Pending recovery is not
+overwritten by later lifecycle events. Initializing the Timer tab on app entry
+ensures reopening on Home does not defer the resume/recovery decision.
+Session edits, selected part and all per-part elapsed history remain in the
+existing checkpoint format; no database migration or background service is added.
+
+Owner checks: run a timer, switch tabs, background/lock the phone briefly, and
+return; repeat after force-closing and reopening. Expect running time to include
+the short absence exactly once and to enter overtime when appropriate. Pause
+manually before leaving and confirm it stays paused. Test the over-one-hour
+recovery prompt, restore without closed time, completed programs, and session
+history. Check cold launch on Home as well as opening Timer directly.
+Typecheck, regression tests and device lifecycle checks remain owner-run.

@@ -43,6 +43,8 @@ export default function TabNavigator() {
           component={component}
           options={{
             title: label,
+            // Initialize the single timer owner on app entry, even when Home opens first.
+            lazy: name !== 'Timer',
             headerShown: false,
             tabBarAccessibilityLabel: label,
             tabBarIcon: ({ color, size }) => (

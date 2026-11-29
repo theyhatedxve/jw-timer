@@ -480,3 +480,20 @@ snapshot that opened the editor. It persists through the existing checkpoint
 service before publishing the new UI state. Failed writes keep the previous
 snapshot and use the existing storage-error recovery path. No database migration
 or new meeting-write capability is introduced.
+
+## Interrupted timer resumption - 0.0.3
+
+The owner approved automatic resumption of running checkpoints after interruptions
+of at most one hour. resumeInterruptedSession in timerProgram.ts validates the
+checkpoint, adds short wall-clock downtime only for Running, and rebases active
+timing to the new monotonic clock. Longer absences or invalid clocks require
+explicit paused recovery that excludes closed time. Ready/Paused stay unchanged;
+Completed never auto-restarts. The input checkpoint is immutable and per-part
+history is preserved.
+
+useTimerSession saves running status on background/unmount, suspends background
+checkpoint writes, and consumes each interruption once. A pending recovery
+checkpoint is never rewritten by lifecycle ticks. Manual recovery and restart
+still use the existing checkpoint service. No schema, network, native service,
+or saved meeting write is added. An abrupt kill can only use the last successful
+periodic checkpoint and the device wall clock for downtime reconstruction.

@@ -364,3 +364,37 @@ export function restoreSession(
       : saved.status,
   };
 }
+export const SESSION_RECOVERY_AFTER_MS = 60 * 60 * 1000;
+
+/** Rebase short interruptions onto this process clock; long absences require explicit recovery. */
+export function resumeInterruptedSession(
+  saved: SessionCheckpoint,
+  wallNowMs: number,
+  monotonicNowMs: number,
+): { readonly timer: TimerState; readonly requiresRecovery: boolean } {
+  if (!isSessionCheckpoint(saved)) throw new Error('Invalid interrupted session.');
+  const restored = restoreSession(saved);
+  if (saved.status === 'completed') return { timer: restored, requiresRecovery: false };
+  const gapMs = wallNowMs - saved.savedAtMs;
+  if (
+    !Number.isSafeInteger(wallNowMs) || !Number.isFinite(monotonicNowMs) || monotonicNowMs < 0 ||
+    gapMs < 0 || gapMs > SESSION_RECOVERY_AFTER_MS
+  ) return { timer: restored, requiresRecovery: true };
+  if (saved.status !== 'running') return { timer: restored, requiresRecovery: false };
+  const resumedElapsedMs = saved.elapsedMs + gapMs;
+  if (!Number.isSafeInteger(resumedElapsedMs)) return { timer: restored, requiresRecovery: true };
+  return {
+    requiresRecovery: false,
+    timer: {
+      ...restored,
+      status: 'running',
+      elapsedBeforeMs: resumedElapsedMs,
+      startedAtMs: monotonicNowMs,
+      ...(saved.partElapsedMs === undefined ? {} : {
+        partElapsedMs: saved.partElapsedMs.map((time, index) =>
+          index === saved.partIndex ? resumedElapsedMs : time,
+        ),
+      }),
+    },
+  };
+}

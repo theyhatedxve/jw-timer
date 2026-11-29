@@ -20,11 +20,19 @@ import { useFullscreenTimer } from '../context/FullscreenTimerContext';
 
 const colorFields = ['background', 'digits', 'overtime'] as const;
 const switches = ['showCurrentPart', 'showProgress'] as const;
+const previewModes = ['normal', 'warning', 'overtime'] as const;
+const previewSamples = {
+  normal: { digits: '04:42', remainingMs: 282_000, progress: 6 },
+  warning: { digits: '00:30', remainingMs: 30_000, progress: 90 },
+  overtime: { digits: '+00:12', remainingMs: -12_000, progress: 100 },
+} as const;
 
 export default function FullscreenTimerSettingsScreen() {
   const model = useFullscreenTimer();
   const [draft, setDraft] = useState(model.preferences);
-  const [overtime, setOvertime] = useState(false);
+  const [previewMode, setPreviewMode] = useState<typeof previewModes[number]>('normal');
+  const sample = previewSamples[previewMode];
+  const overtime = previewMode === 'overtime';
   const [message, setMessage] = useState('');
   const [failed, setFailed] = useState(false);
 
@@ -56,13 +64,13 @@ export default function FullscreenTimerSettingsScreen() {
       <View className="rounded-app-card p-app-medium" style={{ backgroundColor: colors.background }}>
         <FullscreenTimerFace
           preferences={preview}
-          digits={overtime ? '+00:12' : '04:42'}
-          remainingMs={overtime ? -12_000 : 282_000}
+          digits={sample.digits}
+          remainingMs={sample.remainingMs}
           durationMs={300_000}
-          stateLabel={overtime ? text.sampleOvertime : text.sampleState}
+          stateLabel={overtime ? text.sampleOvertime : previewMode === 'warning' ? text.sampleWarning : text.sampleState}
           durationLabel="05:00"
           partTitle={text.samplePart}
-          progress={overtime ? 100 : 6}
+          progress={sample.progress}
           overtime={overtime}
           fontSize={56}
           meetingTitle={text.sampleMeeting}
@@ -70,9 +78,18 @@ export default function FullscreenTimerSettingsScreen() {
           status="running"
         />
       </View>
-      <View className="flex-row items-center gap-app-small">
-        <Text className="flex-1 text-app-body text-app-text">{text.previewOvertime}</Text>
-        <Switch accessibilityLabel={text.previewOvertime} value={overtime} onValueChange={setOvertime} />
+      <Text className="text-app-body font-bold text-app-text">{text.previewState}</Text>
+      <View className="flex-row flex-wrap gap-app-small">
+        {previewModes.map(mode => (
+          <View key={mode} className="min-w-app-stat flex-1">
+            <AppButton
+              label={text.previewModes[mode]}
+              selected={previewMode === mode}
+              variant={previewMode === mode ? 'primary' : 'secondary'}
+              onPress={() => setPreviewMode(mode)}
+            />
+          </View>
+        ))}
       </View>
 
       <Text accessibilityRole="header" className="text-app-body font-bold text-app-text">{text.displayMode}</Text>

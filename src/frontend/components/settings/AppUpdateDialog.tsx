@@ -45,7 +45,7 @@ export default function AppUpdateDialog({ version, size, phase, progress, notice
                 ? <AppButton label={installing ? text.installing : text.install} disabled={installing} onPress={onInstall} />
                 : null}
             <AppButton label={phase === 'downloading' ? text.cancel : phase === 'offer' ? text.later : text.close}
-              onPress={onClose} disabled={installing} />
+              variant="secondary" onPress={onClose} disabled={installing} />
           </View>
         </ScrollView>
       </SafeAreaView>

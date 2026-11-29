@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, Text, View, useWindowDimensions, type DimensionValue } from 'react-native';
 
 import type { FullscreenTimerPreferences } from '../../../backend/domain/timer/fullscreenTimer';
@@ -8,7 +8,7 @@ import { timerEn } from '../../../constants/strings/timerEn';
 import AppIcon from '../common/AppIcon';
 import { timerPresentationEn as text } from '../../../constants/strings/timerPresentationEn';
 import { spacing } from '../../../constants/theme';
-import { countdownColor, fullscreenColors, fullscreenDigitSize } from '../../utils/timerPresentation';
+import { countdownColor, fullscreenDisplayColors, fullscreenDigitSize, minimumDigitScale } from '../../utils/timerPresentation';
 import AnalogTimerFace from './AnalogTimerFace';
 import { styles } from '../../styles/timer/timerPresentation.styles';
 
@@ -54,8 +54,8 @@ export default function FullscreenTimerFace({
 }) {
   const { fontScale, width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [area, setArea] = useState({ width: 0, height: 0 });
-  const colors = fullscreenColors(preferences);
-  const digitColor = countdownColor(remainingMs, durationMs);
+  const colors = useMemo(() => fullscreenDisplayColors(preferences), [preferences]);
+  const digitColor = countdownColor(remainingMs, durationMs, colors.background);
   const preview = layout === 'preview';
   const landscape = layout === 'landscape';
   const percent = Math.max(0, Math.min(100, progress));
@@ -73,11 +73,12 @@ export default function FullscreenTimerFace({
   ));
   const digitWidth = sideBySide ? Math.max(1, area.width - dialSize - spacing.medium) : area.width;
   const stackedDigitWidth = area.width || screenWidth - spacing.large * 2;
-  const digitSize = stackedHybrid
+  const fittedDigitSize = stackedHybrid
     ? fullscreenDigitSize(stackedDigitWidth, stackedDigitWidth, digits, fontScale, preferences.textSize)
     : preview || area.width === 0 || area.height === 0
       ? fontSize * scale[preferences.textSize]
       : fullscreenDigitSize(digitWidth, area.height, digits, fontScale, preferences.textSize);
+  const digitSize = Math.max(timerPresentation.minimumReadableDigitSize / fontScale, fittedDigitSize);
   const stackedDigitHeight = digitSize * 1.1 * fontScale;
 
   return (
@@ -109,7 +110,7 @@ export default function FullscreenTimerFace({
                 className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button active:opacity-75"
                 style={{ backgroundColor: theme.panel }}
               >
-                <AppIcon name="close" color={colors.digits} size={20} />
+                <AppIcon name="close" color={theme.text} size={20} />
               </Pressable>
             ) : null}
           </View>
@@ -151,7 +152,7 @@ export default function FullscreenTimerFace({
                 accessibilityLiveRegion="none"
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                minimumFontScale={timerPresentation.minimumDigitScale}
+                minimumFontScale={minimumDigitScale(digitSize, fontScale)}
                 style={[styles.digits, {
                   color: digitColor,
                   fontSize: digitSize,
@@ -168,10 +169,11 @@ export default function FullscreenTimerFace({
               remainingMs={remainingMs}
               durationMs={durationMs}
               remainingColor={digitColor}
+              backgroundColor={colors.background}
               size={dialSize}
               color={digitColor}
               mutedColor={colors.muted}
-              trackColor={colors.track}
+              trackColor={colors.muted}
               overtime={overtime}
               accessibilityLabel={preferences.displayMode === 'analog' ? stateLabel + ': ' + digits : undefined}
             />
@@ -189,7 +191,7 @@ export default function FullscreenTimerFace({
           accessibilityRole="progressbar"
           accessibilityLabel={text.progress}
           accessibilityValue={{ min: 0, max: 100, now: percent }}
-          style={[styles.progressTrack, { backgroundColor: colors.track }]}
+          style={[styles.progressTrack, { backgroundColor: colors.background, borderWidth: 1, borderColor: colors.muted }]}
         >
           <View style={[styles.progressFill, {
             width, minWidth: timerPresentation.progressHeight,

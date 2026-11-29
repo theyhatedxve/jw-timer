@@ -1,0 +1,16 @@
+{
+  "runs": [
+    {
+      "date": "2026-11-29T08:57:59.398024+00:00",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "files": 321,
+      "usage_available": false,
+      "note": "Zero counts are unknown-usage placeholders; host collaboration does not expose token usage."
+    }
+  ],
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "usage_available": false,
+  "accounting_note": "Reported counts do not include unknown host/subagent usage; do not interpret as zero cost."
+}

@@ -36,6 +36,7 @@ export const timerPresentation = {
   sessionControlHeight: 64,
   progressHeight: 10,
   minimumDigitScale: 0.3,
+  minimumReadableDigitSize: 20,
   runningBackground: timerColors.start,
   runningText: timerColors.onControl,
   restartBackground: timerColors.danger,

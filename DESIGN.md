@@ -64,3 +64,24 @@ govern both themes; narrow screens and large text stack the header artwork.
 Use assets/app-icon.png for the launcher and in-app logo. The owner-supplied
 teal workbook-and-stopwatch mark is used without its external wordmark.
 General UI icons continue to use Lucide React Native.
+
+
+## Approved countdown readability refinement (2026-11-29)
+
+Semantic countdown colors override custom countdown digits: green above 10%,
+yellow for positive remaining time at or below 10%, red at zero/overtime.
+The actual surface determines the rendered shade. Custom backgrounds stay intact;
+title/detail preferences remain saved and adjust only at render time if needed
+for readable contrast. This supersedes earlier default-white countdown wording.
+
+Large bold digits retain at least 20 logical units after native fitting/font
+scaling. Ordinary text targets 4.5:1; digits and essential graphics target 3.1:1.
+Analog sectors target 3.05:1 against the background after compositing. Exact
+background-colored outlines are confined to dial marks, hands and letters;
+the dial has no full backing. Preview and live faces share these policies.
+
+AppButton supports primary and secondary actions. Apply secondary styling to
+paired dismissal actions without changing other callers or selected semantics.
+
+Source implementation is present; tests, visual hue recognition, rendered
+contrast, compact layouts and accessibility evidence remain owner-run and pending.

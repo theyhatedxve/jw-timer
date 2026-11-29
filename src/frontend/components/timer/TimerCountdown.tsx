@@ -1,10 +1,10 @@
-import { Text, View } from 'react-native';
+import { Text, View, useWindowDimensions } from 'react-native';
 import { elapsed } from '../../../backend/domain/timer/timer';
 
 import { timerPresentation } from '../../../constants/timerTheme';
 import { timerPresentationEn as text } from '../../../constants/strings/timerPresentationEn';
 import type { useTimerSession } from '../../hooks/useTimerSession';
-import { countdownColor, timerProgressPercent } from '../../utils/timerPresentation';
+import { countdownColor, timerProgressPercent, minimumDigitScale } from '../../utils/timerPresentation';
 import { styles } from '../../styles/timer/timerPresentation.styles';
 
 type Model = ReturnType<typeof useTimerSession>;
@@ -15,10 +15,12 @@ export default function TimerCountdown({
   readonly model: Model;
   readonly durationLabel: string;
 }) {
+  const { fontScale } = useWindowDimensions();
+  const digitSize = Math.max(model.displaySize, timerPresentation.minimumReadableDigitSize / fontScale);
   const percent = timerProgressPercent(model.timer, model.nowMs);
   const progressWidth: `${number}%` = `${percent}%`;
 
-  const digitColor = countdownColor(model.timer.durationMs - elapsed(model.timer, model.nowMs), model.timer.durationMs);
+  const digitColor = countdownColor(model.timer.durationMs - elapsed(model.timer, model.nowMs), model.timer.durationMs, timerPresentation.sessionBackground);
   return (
     <View
       className="gap-app-large p-app-large"
@@ -35,8 +37,8 @@ export default function TimerCountdown({
         accessibilityLiveRegion="none"
         numberOfLines={1}
         adjustsFontSizeToFit
-        minimumFontScale={timerPresentation.minimumDigitScale}
-        style={[styles.digits, { fontSize: model.displaySize, color: digitColor }]}
+        minimumFontScale={minimumDigitScale(digitSize, fontScale)}
+        style={[styles.digits, { fontSize: digitSize, color: digitColor }]}
       >
         {model.digits}
       </Text>

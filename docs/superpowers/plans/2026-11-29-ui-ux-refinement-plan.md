@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Owner-only test/build execution overrides automated execution steps.
 
-**Status:** Proposed; owner approval required before implementation.
+**Status:** Owner approved Task 1 on 2026-11-29. Task 1 source implemented; owner verification pending. Tasks 2-6 remain proposed.
 **Goal:** Improve timer readability, action clarity and recovery feedback while preserving existing meeting and timer behavior.
 **Architecture:** Extend existing presentation helpers, components and typed service errors. Reuse the existing session editor, timer engine, SQLite transaction and import/update flows. No new state store, schema or dependency is planned.
 **Tech Stack:** Expo 58, React Native, TypeScript, NativeWind, Lucide React Native, SQLite.
@@ -48,6 +48,10 @@ All review agents are read-only. The lead alone owns this plan. After approval, 
 
 ## Task 1: Action Hierarchy and Timer Readability
 
+**Execution notes (2026-11-29):** Added timerContrast.ts for shared sRGB arithmetic and extended timerTheme.ts/TimerCountdown.tsx/FullscreenTimerView.tsx for consistent rendering. Large bold digits and essential graphic strokes resolve to at least 3.1:1; ordinary labels/details resolve to 4.5:1. Native fitting keeps countdown text at least 20 logical units after font scaling. Sector opacity uses 3.05:1 with a rounding margin and local background-colored outlines. Mathematical regression cases were added but not executed. Visual hue recognition, tiny dial legibility and arbitrary custom-background fidelity remain owner checks.
+
+**Ruling:** Owner-only testing overrides automated TDD execution. Work stays in the existing v0.0.4 checkout as requested, with one writer and no commits. Current tooling changes are owner-owned.
+
 **Files**
 - src/frontend/components/common/AppButton.tsx
 - src/frontend/components/timer/SessionTimerEditor.tsx
@@ -61,11 +65,11 @@ All review agents are read-only. The lead alone owns this plan. After approval, 
 
 **Interfaces:** Add optional AppButton variant: 'primary' | 'secondary', defaulting to 'primary'. Preserve selected/disabled semantics. Keep countdownColor(remainingMs, durationMs) threshold ownership; extend presentation resolution to consume the actual background without copying thresholds into faces.
 
-- [ ] Add secondary styling only to paired dismissal actions such as Cancel/Later; keep primary Save/Download. Preserve wrapping labels and at least 48dp touch targets.
-- [ ] Resolve semantic green above 10%, yellow for positive remaining time at or below 10%, and red at zero/overtime using raw milliseconds.
-- [ ] Use the same semantic/background resolution in regular, fullscreen and preview displays. Preview states are local Normal/Warning/Overtime choices, with Warning exactly 10%.
-- [ ] Evaluate analog hands, labels and remaining sector on both covered and uncovered surfaces. Adjust narrow sector opacity/stroke/text treatment when necessary; do not add a full dial backing or silently change saved backgrounds.
-- [ ] Add boundary assertions immediately above/at 10%, immediately above/at zero, and overtime. Add contrast assertions for light, dark and representative custom/composited backgrounds.
+- [x] Add secondary styling only to paired dismissal actions such as Cancel/Later; keep primary Save/Download. Preserve wrapping labels and at least 48dp touch targets.
+- [x] Resolve semantic green above 10%, yellow for positive remaining time at or below 10%, and red at zero/overtime using raw milliseconds.
+- [x] Use the same semantic/background resolution in regular, fullscreen and preview displays. Preview states are local Normal/Warning/Overtime choices, with Warning exactly 10%.
+- [x] Evaluate analog hands, labels and remaining sector on both covered and uncovered surfaces. Adjust narrow sector opacity/stroke/text treatment when necessary; do not add a full dial backing or silently change saved backgrounds.
+- [x] Add boundary assertions immediately above/at 10%, immediately above/at zero, and overtime. Add contrast assertions for light, dark and representative custom/composited backgrounds.
 - [ ] Require large digits >=3:1, ordinary text >=4.5:1 and essential graphics >=3:1 against adjacent surfaces. If an arbitrary custom background cannot meet these constraints, report measured limits and request approval for a fallback.
 - [ ] Owner verifies Digital/Hybrid/Analog, preview/live agreement, portrait/landscape, 200% text and TalkBack.
 
@@ -177,3 +181,12 @@ Calendar layout changes, tick/checkpoint performance tuning and accessible color
 Four installed specialists contributed. The finish reviewer approved this candidate plan with the contrast/recovery/rollback constraints above. Mobile App Builder and Code Reviewer are unavailable. No app source was changed, and no tests, builds or device checks were run for this planning task.
 
 Owner approval is required before Task 1. Recommended execution: sequential implementation with specialist reviews and exclusive file ownership.
+
+
+### Task 1 verification record
+
+- Independent UI Finish-Gate Reviewer: source PASS after contrast-role and sizing-test corrections; release HOLD pending owner evidence.
+- Static syntax parse: 13 changed TypeScript files, zero syntax diagnostics.
+- git diff --check: passed; no tests, typecheck, builds or device checks executed.
+- Final sizing guard applies before native fitting in both regular and fullscreen faces, including the initial fullscreen layout.
+- Owner checks: npm.cmd run typecheck; npx.cmd --no-install tsx --test tests/timerPresentation.test.ts; physical-device visual/accessibility checks described above.

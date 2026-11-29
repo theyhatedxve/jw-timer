@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import { fullscreenPresentation as theme } from '../../../constants/timerTheme';
@@ -7,7 +8,7 @@ import { spacing } from '../../../constants/theme';
 import { elapsed } from '../../../backend/domain/timer/timer';
 import type { useTimerSession } from '../../hooks/useTimerSession';
 import { useFullscreenTimer } from '../../context/FullscreenTimerContext';
-import { fullscreenColors, timerProgressPercent } from '../../utils/timerPresentation';
+import { fullscreenDisplayColors, timerProgressPercent } from '../../utils/timerPresentation';
 import AppIcon from '../common/AppIcon';
 import FullscreenTimerFace, { FullscreenTimerStatus } from './FullscreenTimerFace';
 import TimerControls from './TimerControls';
@@ -23,7 +24,7 @@ export default function FullscreenTimerView({
 }) {
   const { width, height } = useWindowDimensions();
   const { preferences } = useFullscreenTimer();
-  const colors = fullscreenColors(preferences);
+  const colors = useMemo(() => fullscreenDisplayColors(preferences), [preferences]);
   const landscape = width > height;
   const meetingTitle = model.program.meetingType
     ? presentation.fullscreenMeetingTypes[model.program.meetingType]

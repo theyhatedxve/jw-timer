@@ -1,5 +1,6 @@
+import { readableCountdownColor, readableTimerColor } from './timerContrast';
 import type { FullscreenTimerPreferences } from '../../backend/domain/timer/fullscreenTimer';
-import { countdownColors, fullscreenPresentation } from '../../constants/timerTheme';
+import { countdownColors, fullscreenPresentation, timerPresentation } from '../../constants/timerTheme';
 
 import {
   elapsed,
@@ -7,11 +8,12 @@ import {
 } from '../../backend/domain/timer/timer';
 
 /** Use actual remaining time; do not round into the 10% or zero thresholds early. */
-export function countdownColor(remainingMs: number, durationMs: number): string {
+export function countdownColor(remainingMs: number, durationMs: number, background?: string): string {
   if (!Number.isFinite(remainingMs) || !Number.isFinite(durationMs) || durationMs <= 0 || remainingMs <= 0) {
-    return countdownColors.overtime;
+    return background ? readableCountdownColor(countdownColors.overtime, background) : countdownColors.overtime;
   }
-  return remainingMs <= durationMs / 10 ? countdownColors.warning : countdownColors.normal;
+  const color = remainingMs <= durationMs / 10 ? countdownColors.warning : countdownColors.normal;
+  return background ? readableCountdownColor(color, background) : color;
 }
 export function timerProgressPercent(
   timer: TimerState,
@@ -49,6 +51,25 @@ export function fullscreenColors(preferences: FullscreenTimerPreferences) {
   };
 }
 
+/** Render-only corrections keep stored customization intact. */
+export function fullscreenDisplayColors(preferences: FullscreenTimerPreferences) {
+  const colors = fullscreenColors(preferences);
+  return {
+    ...colors,
+    digits: readableTimerColor(colors.digits, colors.background),
+    muted: readableTimerColor(colors.muted, colors.background),
+    overtime: readableTimerColor(colors.overtime, colors.background),
+  };
+}
+
+/** Bold countdowns retain large-text sizing even when Android fits long values. */
+export function minimumDigitScale(fontSize: number, fontScale: number): number {
+  return Math.min(1, Math.max(
+    timerPresentation.minimumDigitScale,
+    timerPresentation.minimumReadableDigitSize / (fontSize * fontScale),
+  ));
+}
+
 /** Fit the measured digit region while reserving room for its caption and font scaling. */
 export function fullscreenDigitSize(
   width: number,
@@ -62,5 +83,5 @@ export function fullscreenDigitSize(
     width / (Math.max(1, digits.length) * 0.62),
     Math.max(22, height - 32 * fontScale) / 1.1,
   ) / fontScale;
-  return Math.max(22, fit * 0.8 * scales[textSize]);
+  return Math.max(22, timerPresentation.minimumReadableDigitSize / fontScale, fit * 0.8 * scales[textSize]);
 }

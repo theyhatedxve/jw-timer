@@ -59,7 +59,7 @@ export default function SessionTimerEditor({ part, onSave, onCancel }: {
               </View>
               {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-app-body text-app-danger">{error}</Text> : null}
               <AppButton label={text.saveTimer} onPress={save} />
-              <AppButton label={text.cancel} onPress={onCancel} />
+              <AppButton label={text.cancel} variant="secondary" onPress={onCancel} />
             </View>
           </ScrollView>
         </KeyboardAvoidingView>

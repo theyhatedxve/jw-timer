@@ -1,0 +1,41 @@
+[graphify] MultiDiGraph edge-collapse diagnostic
+input: <in-memory>
+input_stage: provided JSON (normal graph.json is post-build)
+effective_directed: <direct-call>
+nodes: 1322
+unverified_code_nodes: 0
+raw_edges: 3857
+valid_candidate_edges: 3767
+missing_endpoint_edges: 0
+dangling_endpoint_edges: 33
+external_reference_edges: 57
+self_loop_edges: 2
+exact_duplicate_edges: 0
+directed_unique_endpoint_pairs: 3656
+directed_same_endpoint_collapsed_edges: 111
+undirected_unique_endpoint_pairs: 3656
+undirected_same_endpoint_collapsed_edges: 111
+same_endpoint_group_count: 105
+relation_variant_groups: 96
+source_file_variant_groups: 0
+source_location_variant_groups: 8
+context_variant_groups: 1
+post_build_graph_type: Graph
+post_build_edges: 3746
+producer_suppression_sites: 12
+producer_suppression_examples:
+  - L1857 seen_ids arity=unknown
+  - L2532 seen_ids arity=unknown
+  - L2534 seen_doc_refs arity=unknown
+  - L3201 seen_ids arity=unknown
+  - L3348 seen_ids arity=unknown
+  - L4489 seen_keys arity=unknown
+  - L4675 seen_keys arity=unknown
+  - L8495 seen_ids arity=unknown
+examples:
+  - tests_onboarding_test -> tests_onboarding_test_complete edges=6 relations=['contains'] locations=['L12', 'L20', 'L28', 'L38', 'L48', 'L6'] contexts=['']
+  - modules_app_updater_android_src_main_java_expo_modules_appupdater_appupdatermodule_appupdatermodule -> volatile edges=4 relations=['references'] locations=['L24', 'L25', 'L26', 'L27'] contexts=['attribute']
+  - modules_backup_crypto_android_src_main_java_expo_modules_backupcrypto_backupcryptomodule_backupcryptomodule_derivekey -> modules_backup_crypto_android_src_main_java_expo_modules_backupcrypto_backupcryptomodule_kt_bytearray edges=2 relations=['references'] locations=['L84'] contexts=['parameter_type', 'return_type']
+  - src_backend_database_diagnostics_backupdiagnostics_runbackupchecks -> src_backend_database_diagnostics_backupdiagnostics_runbackupchecks_check edges=2 relations=['calls', 'contains'] locations=['L46', 'L81'] contexts=['', 'call']
+  - src_backend_database_diagnostics_sqlitediagnostics_runsqlitediagnostics -> src_backend_database_diagnostics_sqlitediagnostics_runsqlitediagnostics_close edges=2 relations=['calls', 'contains'] locations=['L34', 'L98'] contexts=['', 'call']
+note: normal graph.json is post-build; raw producer loss must be measured earlier.

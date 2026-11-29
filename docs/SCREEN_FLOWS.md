@@ -1442,3 +1442,35 @@ Owner checks: cold launch with/without a saved profile, correct build version,
 Light/Dark appearance, large text, startup retry/error handling and app reset.
 On fast devices the loading view can be brief. Runtime and visual checks remain
 owner-run; no tests or builds were executed for this UI change.
+
+
+## UI/UX refinement: action hierarchy and countdown readability (2026-11-29)
+
+Source implementation of approved Task 1 is present; typecheck, tests and
+rendered device verification remain owner-run and pending.
+
+Session Edit keeps Save primary and Cancel secondary. The update dialog keeps
+Download/Install primary and Later/Close/Cancel secondary, without changing any
+handlers, disabled states, persistence or APK validation.
+
+Fullscreen customization offers Normal, Warning and Overtime preview states.
+Warning shows 00:30 of a five-minute part: exactly 10% positive time remaining.
+These choices are preview-only and do not add a saved preference.
+
+Countdown state still uses raw milliseconds: green above 10%, yellow at or below
+10% while positive, and red at zero/overtime. The same presentation resolver uses
+the actual background in regular/fullscreen/live/preview displays. Rendered shades
+may adjust; saved background and color preferences are not rewritten. Ordinary
+details use a 4.5:1 target; large bold countdowns and essential hands use 3.1:1,
+with native digit fitting bounded to a 20-unit readable minimum after font scaling.
+
+The analog face remains transparent. Its existing remaining sector can increase
+opacity from 0.65 to achieve a 3.05:1 composite target against the actual background.
+Narrow exact-background underlays separate hands, tick marks and labels from the
+sector. No whole-dial backing is added. These mathematical targets are not proof
+of rendered legibility or recognizable state hues on every custom background.
+
+Owner checks: paired buttons in both themes; Normal/Warning/zero/Overtime; white,
+dark and medium-gray custom backgrounds; all three display styles; compact
+portrait/landscape; 200% text and TalkBack. Check thin hands/captions over both
+filled and unfilled sectors, long fitted countdowns and unchanged saved colors.

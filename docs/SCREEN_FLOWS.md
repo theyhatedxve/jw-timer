@@ -1866,3 +1866,13 @@ hides it because Settings is unavailable in the onboarding navigation group.
 The existing draft and unsaved-change protection remain owned by useProfileForm.
 No tests, Git commands or Graphify ran; owner should check Profile > Settings >
 Back with an unsaved draft, and confirm no gear during initial setup.
+
+
+### Onboarding artwork sizing correction
+
+Onboarding now measures the artwork column and gives Image explicit numeric
+width/height using each bundled PNG's actual aspect ratio. This replaces the
+percentage-width/aspect-ratio combination associated with the oversized, clipped
+artwork in the owner's screenshot. Rotation remeasures the column; containment
+prevents the image from extending outside it. No artwork or navigation changed.
+Owner visual verification remains pending; no tests, Git or Graphify ran.

@@ -42,6 +42,13 @@ export default function OnboardingScreen({ navigation }: Props) {
   const { complete } = useOnboarding();
   const { width, height, fontScale } = useWindowDimensions();
   const landscape = width >= 640 && width > height && fontScale <= 1.3;
+  const [artworkWidth, setArtworkWidth] = useState<number | null>(null);
+  const imageSource = artwork[resolved][step];
+  const imageAsset = Image.resolveAssetSource(imageSource);
+  const imageRatio = imageAsset.width / imageAsset.height;
+  const availableWidth = Math.max(0, Math.min(width - spacing.large * 2, landscape ? 960 : dimensions.contentWidth));
+  const initialArtworkWidth = landscape ? (availableWidth - spacing.large) / 2 : availableWidth;
+  const imageWidth = artworkWidth ?? initialArtworkWidth;
   const welcome = step === 0;
   const ready = step === READY_STEP;
   const slide = text.steps[step === 1 ? 0 : 1];
@@ -74,8 +81,13 @@ export default function OnboardingScreen({ navigation }: Props) {
       <ScrollView ref={scroll} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <View style={[styles.content, landscape && styles.wide]}>
           <View style={[styles.main, landscape && styles.columns]}>
-            <View style={[styles.art, landscape && styles.column]}>
-              <Image source={artwork[resolved][step]} accessible={false} resizeMode="contain" style={styles.image} />
+            <View style={[styles.art, landscape && styles.column]}
+              onLayout={event => {
+                const measuredWidth = event.nativeEvent.layout.width;
+                setArtworkWidth(previous => previous === measuredWidth ? previous : measuredWidth);
+              }}>
+              <Image source={imageSource} accessible={false} resizeMode="contain"
+                style={{ width: imageWidth, height: imageWidth / imageRatio }} />
             </View>
             <View style={[styles.copy, landscape && styles.column]}>
               <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>{title}</Text>
@@ -119,8 +131,7 @@ const styles = StyleSheet.create({
   main: { gap: spacing.large, paddingVertical: spacing.large },
   columns: { flexDirection: 'row', alignItems: 'center' },
   column: { flex: 1, minWidth: 0 },
-  art: { width: '100%' },
-  image: { width: '100%', aspectRatio: 1080 / 620 },
+  art: { alignSelf: 'stretch', minWidth: 0, overflow: 'hidden' },
   copy: { gap: spacing.medium },
   title: { fontSize: typography.title, lineHeight: 36, fontWeight: '800' },
   body: { fontSize: typography.body, lineHeight: typography.bodyLineHeight },

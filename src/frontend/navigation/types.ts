@@ -6,7 +6,7 @@ import type { MeetingDraft } from '../../backend/domain/meetings/meeting.types';
 
 export type MainTabParamList = {
   Home: undefined;
-  Meetings: { meetingId?: string; requestId?: string } | undefined;
+  Meetings: { meetingId?: string; requestId?: string; reminderDate?: string; reminderType?: 'midweek' | 'weekend' } | undefined;
   Timer: TimerProgramRequest | undefined;
   SettingsTab: undefined;
 };
@@ -18,6 +18,7 @@ export interface TimerProgramRequest {
 
 export type RootStackParamList = {
   About: undefined;
+  MeetingReminders: undefined;
   Appearance: undefined;
   FullscreenTimerSettings: undefined;
   NativewindPreview: undefined;

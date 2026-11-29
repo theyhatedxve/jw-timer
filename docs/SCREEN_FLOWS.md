@@ -2079,3 +2079,31 @@ only side-by-side tutorial wrappers share horizontal space. Stacked narrow/large
 text layouts do not use flex growth. Tour highlights and route handlers remain.
 No tests, Git or Graphify ran. Owner should check before/during/after completing
 or skipping the tour, both themes, narrow/large text and landscape.
+
+
+### Local meeting reminders (2026-11-30)
+
+Settings > Meeting reminders is opt-in and initially disabled. Enabling requests
+Android notification permission; opening the app alone never requests it. Missing
+profiles or schedules show guidance; denied permission provides Android settings
+and retry. Disabling cancels pending app-owned meeting reminders.
+
+The congregation's weekly Midweek/Weekend schedules and IANA time zone determine
+9:00 AM and one-hour-before slots. Morning is omitted for meetings at or before
+9:00 AM, and a 10:00 AM meeting receives one combined preparation reminder.
+Only future slots are queued, across an eight-week rolling window (at most 32).
+Opening/foregrounding the app, profile updates and committed program saves/imports
+refresh the queue. Saved programs matching the meeting type, publication week
+and content language receive check wording; others receive import wording.
+
+Notification taps validate the payload, wait until navigation/profile startup is
+ready, and open Meetings at the requested week/type. They do not start timers or
+change saved programs. Reset unmounts the app, waits for scheduler operations,
+cancels pending meeting reminders, then performs the existing data reset.
+
+Delivery is local and can work closed/offline within the queued window. The app
+must reopen to renew reminders after that window. No server, push token, background
+JavaScript task or exact-alarm permission is required. Text reflects the program
+state at scheduling time. Android may delay or suppress notifications, especially
+when force-stopped or restricted. Source implementation and authored tests are
+pending owner typecheck, test and APK/device acceptance; none ran in this task.

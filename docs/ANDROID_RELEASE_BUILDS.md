@@ -292,3 +292,30 @@ modules, generated local Android workspace, node_modules, caches, signing files,
 source backups, project instructions and editable design sources. The existing
 EAS exclusions already keep dependencies/caches/backups/keys out of upload.
 Owner should run the full checks and device acceptance checklist before building.
+
+
+## Meeting reminder native dependency (2026-11-30)
+
+Expo Notifications (~58.1.9) and its config plugin were added for local scheduled
+meeting reminders. A fresh APK is required; an older APK plus Metro cannot supply
+the new native module. EAS excludes generated android/ and applies the plugin
+during prebuild. Local native projects also need a fresh Expo prebuild before
+Gradle builds; preserve any local native customizations before regenerating. The separate short-path copy has not been
+synchronized. Release identity remains 0.0.4 / code 4; choose a higher version code
+before distributing if code 4 already shipped.
+
+Owner checks, not executed by the assistant:
+
+```powershell
+cd "D:\App Project to build\JW-Timer"
+npm.cmd run typecheck
+npx.cmd --no-install tsx --test tests/meetingReminders.test.ts tests/meetingSchedule.test.ts tests/appReset.test.ts
+```
+
+On a new APK, enable Settings > Meeting reminders and grant permission. Check
+cold-start taps and foreground taps, missing versus saved program wording,
+profile/time-zone changes, early meetings and coinciding slots, permission denial
+and revocation, disable, reset, offline/closed-app delivery and device reboot.
+Check both themes, large text and TalkBack. Android delivery timing is best effort;
+force-stop/battery restrictions may suppress it. The eight-week queue is renewed
+on reopening; this is not an indefinitely running background service.

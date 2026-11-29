@@ -26,6 +26,7 @@ const config: ExpoConfig = {
     './plugins/withWindowsCmake.cjs',
     './plugins/withReleaseSigning.cjs',
     'expo-sqlite',
+    'expo-notifications',
     ['expo-dev-client', { launchMode: 'most-recent' }],
   ],
 };

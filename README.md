@@ -136,3 +136,18 @@ The APK is written to `android/app/build/outputs/apk/release/app-release.apk`.
 Keep keystores and credentials outside version control. Each update needs a higher Android version code and consistent version values in `app.config.ts` and the generated `android/app/build.gradle`.
 
 Project architecture and working instructions are in `docs/`. The app is under active development. Release notes identify tested changes and known issues for each published APK.
+
+
+## Meeting reminders
+
+Enable **Settings > Meeting reminders** and allow Android notifications. The app
+uses your congregation's saved weekly schedule and time zone to queue a reminder
+at 9:00 AM and one hour before each meeting. Meetings at or before 9:00 AM receive
+only the preparation reminder; coinciding reminders are combined.
+
+Missing programs prompt you to import; saved programs prompt you to check them
+and prepare the timer. Tapping opens the relevant meeting type and week.
+Reminders work locally while the app is closed, with an eight-week queue renewed
+when the app opens. Imports and schedule changes refresh it. Wording reflects
+saved programs when scheduled. Android battery restrictions and force-stop can
+prevent or delay delivery. This feature requires a new APK with Expo Notifications.

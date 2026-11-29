@@ -3,6 +3,7 @@ import type {
   MeetingResult,
 } from '../domain/meetings/meeting.types';
 
+import { notifyMeetingChange } from './meetingChangeEvents';
 import { validateMeetingDraft } from '../domain/meetings/meetingValidation';
 import { meetingWeek } from '../domain/meetings/meetingWeek';
 
@@ -83,7 +84,9 @@ export function createMeetingService(
         };
       }
 
-      return repository.save(result.value, target);
+      const saved = repository.save(result.value, target);
+      if (saved.ok) notifyMeetingChange();
+      return saved;
     },
   };
 }

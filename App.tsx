@@ -1,4 +1,6 @@
 import './global.css';
+import { MeetingRemindersProvider } from './src/frontend/context/MeetingRemindersContext';
+import { meetingReminderService } from './src/bootstrap/meetingReminderDependencies';
 import { TutorialProvider } from './src/frontend/context/TutorialContext';
 import TutorialCoachmark from './src/frontend/components/onboarding/TutorialCoachmark';
 import type { RootStackParamList } from './src/frontend/navigation/types';
@@ -110,6 +112,12 @@ function StartupNavigation({ navigationTheme }: {
       onStart={() => setTutorialState('visible')} onFinish={finishTutorial}
       onLater={() => setTutorialState('done')}
       onNavigate={screen => { if (navigationRef.isReady()) navigationRef.navigate('Main', { screen }); }}>
+    <MeetingRemindersProvider canOpen={navigationReady && !loading && !failed && canEnter}
+      onOpen={target => {
+        if (navigationRef.isReady()) navigationRef.navigate('Main', { screen: 'Meetings', params: {
+          reminderDate: target.meetingDate, reminderType: target.meetingType, requestId: 'reminder-' + Date.now(),
+        } });
+      }}>
     <AppUpdateProvider service={appUpdateService} automaticChecksEnabled={navigationReady && canEnter && (profile.status === 'ready' && profile.profile === null || tutorialState === 'done') && releaseState === 'done'}>
     <View style={startupStyles.fill}>
       <View style={startupStyles.fill} pointerEvents={loading ? 'none' : 'auto'}
@@ -139,6 +147,7 @@ function StartupNavigation({ navigationTheme }: {
       ) : null}
     </View>
     </AppUpdateProvider>
+    </MeetingRemindersProvider>
     </TutorialProvider>
   );
 }
@@ -177,7 +186,7 @@ function ThemedApplication() {
 export default function App() {
   return (
     <SafeAreaProvider>
-      <AppResetProvider service={appResetService}>
+      <AppResetProvider service={appResetService} beforeReset={meetingReminderService.clear}>
         <AppearanceProvider service={appearanceService}>
           <FullscreenTimerProvider service={fullscreenTimerService}>
             <ThemedApplication />

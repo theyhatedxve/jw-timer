@@ -1,3 +1,4 @@
+import { meetingRemindersEn } from '../../constants/strings/meetingRemindersEn';
 import { useEffect } from 'react';
 import { Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,6 +17,7 @@ import ProfileBoundary from '../components/common/ProfileBoundary';
 
 import AppearanceScreen from '../screens/AppearanceScreen';
 import AboutScreen from '../screens/AboutScreen';
+import MeetingRemindersScreen from '../screens/MeetingRemindersScreen';
 import { aboutEn } from '../../constants/strings/aboutEn';
 import FullscreenTimerSettingsScreen from '../screens/FullscreenTimerSettingsScreen';
 import NativewindPreviewScreen from '../screens/NativewindPreviewScreen';
@@ -122,6 +124,9 @@ export default function AppNavigator() {
               title: fullscreenTimerEn.title,
             }}
           />
+
+          <Root.Screen name="MeetingReminders" component={MeetingRemindersScreen}
+            options={{ headerShown: true, title: meetingRemindersEn.title }} />
 
           <Root.Screen name="About" component={AboutScreen}
             options={{ headerShown: true, title: aboutEn.title }} />

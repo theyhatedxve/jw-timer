@@ -51,6 +51,7 @@ export function useSectionScreen(section: MainSection) {
     timer: [],
 
     settings: [
+      { id: 'meeting-reminders', label: settingsEn.labels['meeting-reminders'], onPress: () => navigation.navigate('MeetingReminders') },
       { id: 'tutorial', label: settingsEn.labels.tutorial, onPress: () => { tutorial.start(); navigation.navigate('Main', { screen: 'Home' }); } },
       {
         id: 'about',

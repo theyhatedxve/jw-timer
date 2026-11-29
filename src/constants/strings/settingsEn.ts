@@ -12,6 +12,7 @@ export const settingsEn = {
     reset: 'Reset app',
   },
   labels: {
+    'meeting-reminders': 'Meeting reminders',
     tutorial: 'How to use JW Timer',
     about: 'About JW Timer',
     appearance: 'Appearance',
@@ -25,6 +26,7 @@ export const settingsEn = {
     'nativewind-preview': 'Style preview',
   },
   descriptions: {
+    'meeting-reminders': 'Morning and one hour before your meeting',
     tutorial: 'Replay the step-by-step tutorial',
     about: 'Version, app information and project details',
     appearance: 'Light, Dark, or System',

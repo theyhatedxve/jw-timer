@@ -13,8 +13,9 @@ import { colors, dimensions, spacing, typography } from '../../constants/theme';
 type Phase = 'checking' | 'ready' | 'resetting' | 'checkError' | 'resetError';
 const AppResetContext = createContext<(() => void) | null>(null);
 
-export function AppResetProvider({ service, children }: {
+export function AppResetProvider({ service, children, beforeReset }: {
   readonly service: AppResetService;
+  readonly beforeReset?: () => Promise<void>;
   readonly children: ReactNode;
 }) {
   const [phase, setPhase] = useState<Phase>('checking');
@@ -32,9 +33,14 @@ export function AppResetProvider({ service, children }: {
     } else if (phase === 'resetting') {
       // This passive effect runs after the removed app's cleanup effects.
       // No mounted timer or navigation listener can save old state afterward.
-      setPhase(service.reset() ? 'ready' : 'resetError');
+      if (!beforeReset) { setPhase(service.reset() ? 'ready' : 'resetError'); return; }
+      let alive = true;
+      void beforeReset().then(() => {
+        if (alive) setPhase(service.reset() ? 'ready' : 'resetError');
+      }, () => { if (alive) setPhase('resetError'); });
+      return () => { alive = false; };
     }
-  }, [phase, service]);
+  }, [phase, service, beforeReset]);
 
   if (phase === 'ready') {
     return <AppResetContext.Provider value={requestReset}>{children}</AppResetContext.Provider>;

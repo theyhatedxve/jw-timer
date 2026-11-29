@@ -1,3 +1,4 @@
+import { readReminderTarget } from '../../backend/domain/meetings/meetingReminders';
 import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo, AppState } from 'react-native';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -76,6 +77,13 @@ export function useMeetings(service: MeetingService, importer: MonthlyWolImporte
         selection.week = meetingWeek(requestedMeeting.value.draft.meetingDate);
         selection.type = requestedMeeting.value.draft.meetingType;
         selection.meetingId = requested.meetingId;
+        handledSelection.current = requestKey;
+      }
+      const reminder = readReminderTarget({ kind: 'meeting-reminder', meetingDate: requested?.reminderDate, meetingType: requested?.reminderType });
+      if (reminder && handledSelection.current !== requestKey) {
+        selection.week = meetingWeek(reminder.meetingDate);
+        selection.type = reminder.meetingType;
+        selection.meetingId = null;
         handledSelection.current = requestKey;
       }
       const week = selection.week ?? currentMeetingWeek(timezone);

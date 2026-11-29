@@ -8,7 +8,7 @@ import {
   start,
 } from '../src/backend/domain/timer/timer';
 
-import { timerProgressPercent, fullscreenColors, fullscreenDigitSize } from '../src/frontend/utils/timerPresentation';
+import { countdownColor, timerProgressPercent, fullscreenColors, fullscreenDigitSize } from '../src/frontend/utils/timerPresentation';
 import { DEFAULT_FULLSCREEN_TIMER } from '../src/backend/domain/timer/fullscreenTimer';
 
 test('Ready has no elapsed progress', () => {
@@ -72,4 +72,25 @@ test('fullscreen digit sizing fits portrait, landscape, overtime, and large text
   assert.ok(scaled * 1.3 * 5 * 0.62 <= 360 + 1e-6);
   const landscape = fullscreenDigitSize(800, 160, '04:55', 1, 'large');
   assert.ok(landscape * 1.1 + 32 <= 160 + 1e-6);
+});
+
+test('countdown colors change at exactly 10% remaining and at zero', () => {
+  assert.equal(countdownColor(600_000, 600_000), '#7DE36D');
+  assert.equal(countdownColor(60_001, 600_000), '#7DE36D');
+  assert.equal(countdownColor(60_000, 600_000), '#FFE079');
+  assert.equal(countdownColor(1, 600_000), '#FFE079');
+  assert.equal(countdownColor(0, 600_000), '#FF6B6B');
+  assert.equal(countdownColor(-5000, 600_000), '#FF6B6B');
+});
+
+test('countdown colors follow short timers and retain thresholds while paused', () => {
+  const running = start(createTimer(1000), 100);
+  const stopped = pause(running, 1000);
+  assert.equal(countdownColor(stopped.durationMs - stopped.elapsedBeforeMs, stopped.durationMs), '#FFE079');
+  assert.equal(countdownColor(101, 1000), '#7DE36D');
+  assert.equal(countdownColor(100, 1000), '#FFE079');
+  assert.equal(countdownColor(0, 1000), '#FF6B6B');
+  for (const remaining of [NaN, Infinity, -Infinity]) {
+    assert.equal(countdownColor(remaining, 1000), '#FF6B6B');
+  }
 });

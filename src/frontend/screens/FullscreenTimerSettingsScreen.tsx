@@ -18,7 +18,7 @@ import FullscreenTimerFace from '../components/timer/FullscreenTimerFace';
 import { fullscreenColors } from '../utils/timerPresentation';
 import { useFullscreenTimer } from '../context/FullscreenTimerContext';
 
-const colorFields = ['background', 'digits', 'overtime', 'remaining'] as const;
+const colorFields = ['background', 'digits', 'overtime'] as const;
 const switches = ['showCurrentPart', 'showProgress'] as const;
 
 export default function FullscreenTimerSettingsScreen() {

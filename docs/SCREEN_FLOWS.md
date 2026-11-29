@@ -1316,3 +1316,25 @@ shorten below elapsed for overtime, verify remaining/estimated finish, recover
 the checkpoint, cancel drafts, reject blank titles/invalid durations, and confirm
 Meetings is unchanged. Confirm no edits while running and no stale saves after
 navigation or reset. Typecheck and timerAgenda tests remain owner-run.
+
+## Timer colors and icon-only editing - 0.0.3
+
+The owner approved automatic countdown colors on both regular and fullscreen
+displays, overriding custom countdown colors. Above 10% of the allotted duration
+remaining, the countdown is green. At 10% or less remaining but above zero, it is
+yellow. Zero and overtime are red. Use actual remaining milliseconds, not rounded
+display seconds. Pausing keeps the same color; session duration edits recompute
+the threshold. Digital digits, progress fills, analog hands, and remaining-time
+sector share the same rule. Fullscreen preview uses it too.
+
+Existing background, title/details, and overtime-accent customizations remain.
+The analog remaining-color picker is hidden because that sector now changes
+automatically. Stored legacy color preferences are retained without a migration.
+
+Choose Timer rows now show only a pencil icon for Edit. The timer-specific
+accessibility label and minimum touch target remain.
+
+Owner checks: verify a 10-minute timer is green above 1 minute, yellow at
+1 minute and below, and red at zero/overtime. Check paused state, session duration
+edits, Digital/Hybrid/Analog fullscreen and preview. Confirm the pencil still
+opens the session editor. Tests and device checks remain owner-run.

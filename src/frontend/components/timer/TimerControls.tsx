@@ -96,7 +96,6 @@ export default function TimerControls({
                 }}
                 className="min-h-app-touch min-w-app-touch flex-row items-center justify-center gap-app-small px-app-medium active:opacity-75 disabled:opacity-50">
                 <AppIcon name="edit" color={palette.brand} size={18} />
-                <Text className="text-sm font-semibold text-app-brand">{text.edit}</Text>
               </Pressable>
             ) : null}
           </View>

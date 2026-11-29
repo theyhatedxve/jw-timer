@@ -8,7 +8,7 @@ import { timerEn } from '../../../constants/strings/timerEn';
 import AppIcon from '../common/AppIcon';
 import { timerPresentationEn as text } from '../../../constants/strings/timerPresentationEn';
 import { spacing } from '../../../constants/theme';
-import { fullscreenColors, fullscreenDigitSize } from '../../utils/timerPresentation';
+import { countdownColor, fullscreenColors, fullscreenDigitSize } from '../../utils/timerPresentation';
 import AnalogTimerFace from './AnalogTimerFace';
 import { styles } from '../../styles/timer/timerPresentation.styles';
 
@@ -55,6 +55,7 @@ export default function FullscreenTimerFace({
   const { fontScale, width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [area, setArea] = useState({ width: 0, height: 0 });
   const colors = fullscreenColors(preferences);
+  const digitColor = countdownColor(remainingMs, durationMs);
   const preview = layout === 'preview';
   const landscape = layout === 'landscape';
   const percent = Math.max(0, Math.min(100, progress));
@@ -152,7 +153,7 @@ export default function FullscreenTimerFace({
                 adjustsFontSizeToFit
                 minimumFontScale={timerPresentation.minimumDigitScale}
                 style={[styles.digits, {
-                  color: overtime ? colors.overtime : colors.digits,
+                  color: digitColor,
                   fontSize: digitSize,
                   lineHeight: digitSize * 1.1,
                   includeFontPadding: false,
@@ -166,9 +167,9 @@ export default function FullscreenTimerFace({
             <AnalogTimerFace
               remainingMs={remainingMs}
               durationMs={durationMs}
-              remainingColor={colors.remaining}
+              remainingColor={digitColor}
               size={dialSize}
-              color={overtime ? colors.overtime : colors.digits}
+              color={digitColor}
               mutedColor={colors.muted}
               trackColor={colors.track}
               overtime={overtime}
@@ -192,7 +193,7 @@ export default function FullscreenTimerFace({
         >
           <View style={[styles.progressFill, {
             width, minWidth: timerPresentation.progressHeight,
-            backgroundColor: overtime ? colors.overtime : colors.muted,
+            backgroundColor: digitColor,
           }]} />
         </View>
       ) : null}

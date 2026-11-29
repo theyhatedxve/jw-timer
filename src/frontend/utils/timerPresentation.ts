@@ -1,11 +1,18 @@
 import type { FullscreenTimerPreferences } from '../../backend/domain/timer/fullscreenTimer';
-import { fullscreenPresentation } from '../../constants/timerTheme';
+import { countdownColors, fullscreenPresentation } from '../../constants/timerTheme';
 
 import {
   elapsed,
   type TimerState,
 } from '../../backend/domain/timer/timer';
 
+/** Use actual remaining time; do not round into the 10% or zero thresholds early. */
+export function countdownColor(remainingMs: number, durationMs: number): string {
+  if (!Number.isFinite(remainingMs) || !Number.isFinite(durationMs) || durationMs <= 0 || remainingMs <= 0) {
+    return countdownColors.overtime;
+  }
+  return remainingMs <= durationMs / 10 ? countdownColors.warning : countdownColors.normal;
+}
 export function timerProgressPercent(
   timer: TimerState,
   nowMs: number,

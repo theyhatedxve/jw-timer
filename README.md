@@ -68,7 +68,7 @@ Open a saved program's actions in Meetings to edit its parts, add a timer, or de
 4. Pause before using the program picker to select a different part. Each part retains its elapsed time.
 5. At zero, timing continues into overtime until you advance or finish the program.
 
-While Ready or Paused, expand **Choose timer** and tap **Edit** beside a timer to change its title and duration for this session only. Elapsed time is kept, including overtime. Saved meeting programs stay unchanged. Edits remain in the recoverable session checkpoint; **Reset all timers** or reopening the program from Meetings restores saved meeting defaults.
+While Ready or Paused, expand **Choose timer** and tap the **pencil icon** beside a timer to change its title and duration for this session only. Elapsed time is kept, including overtime. Saved meeting programs stay unchanged. Edits remain in the recoverable session checkpoint; **Reset all timers** or reopening the program from Meetings restores saved meeting defaults.
 
 The timer keeps running when you switch app tabs. Leaving the app pauses it. Saved checkpoints let you recover the previous session after reopening. Abrupt interruptions can recover from the most recent checkpoint.
 
@@ -84,7 +84,7 @@ Open **Settings > Fullscreen display** to choose a display style and save it.
 
 The thick hand shows minutes and the thin hand shows seconds. Longer parts include an hour count. The colored sector represents the remaining portion of the current part.
 
-Digit size and analog remaining-time color have separate settings. The dial has a transparent background. Overtime uses the configured overtime color.
+Countdown digits, progress, analog hands, and the remaining-time sector use automatic colors in both Timer and fullscreen: green above 10% remaining, yellow at 10% or less while time remains, and red at zero or overtime. The same rule appears in the fullscreen preview. Digit size remains configurable. Custom colors apply to the background, titles/details, and overtime accents. The dial has a transparent background.
 
 Landscape fullscreen includes an overtime Next action and a Close button beside the status badge. The regular Timer screen returns to portrait after leaving fullscreen.
 

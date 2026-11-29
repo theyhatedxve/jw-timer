@@ -8,7 +8,7 @@ The app display name is **JW Timer**, replacing **JW Timer Prototype**. The Andr
 
 Keep the Android package `com.jwtimer.feasibility` and the existing permanent signing key. Do not let EAS generate a replacement key: it would prevent updates over existing installs.
 
-Version 0.0.4 uses Android version code 4. EAS reads versions from `app.config.ts`; automatic version increments are disabled. Future releases need a higher version code. Keep the generated local `android/app/build.gradle` version aligned.
+Version 0.0.5 uses Android version code 5. EAS reads versions from `app.config.ts`; automatic version increments are disabled. Future releases need a higher version code. Keep the generated local `android/app/build.gradle` version aligned.
 
 ## 1. Link the Expo project
 
@@ -319,3 +319,48 @@ and revocation, disable, reset, offline/closed-app delivery and device reboot.
 Check both themes, large text and TalkBack. Android delivery timing is best effort;
 force-stop/battery restrictions may suppress it. The eight-week queue is renewed
 on reopening; this is not an indefinitely running background service.
+
+
+## Version 0.0.5 preparation (2026-11-30)
+
+Current release metadata is 0.0.5 / Android version code 5 in app.config.ts,
+package.json, package-lock.json root entries and generated android/app/build.gradle.
+The in-app What's new popup has a dedicated 0.0.5 entry. Earlier preparation
+sections above are historical; this section supersedes their current-version statements.
+
+This release adds opt-in local meeting reminders at 9 AM and one hour before,
+using the congregation schedule/time zone, import/check wording and notification
+navigation to the matching meeting week. The compact reminder screen shows its
+status, timing and saved schedules, with expandable delivery details. Android
+channel creation omits a custom sound filename to use the system default sound.
+
+EAS production-apk still uses local version sourcing, no automatic increments,
+a standalone APK and the existing signing credentials. The package and Expo
+project linkage are unchanged. Credentials were not opened or changed. The
+separate C:/Users/chrst/JWTimer copy has not been synchronized.
+
+The Expo Notifications config plugin is present and EAS regenerates Android
+because the generated root android/ folder is excluded from the upload. Native
+module sources under modules/ remain included. A fresh APK is required.
+
+Owner release gate (not run by the assistant):
+
+```powershell
+cd "D:\App Project to build\JW-Timer"
+npm.cmd run typecheck
+npx.cmd --no-install tsx --test tests/*.test.ts
+```
+
+After these checks pass, use the existing archive inspection procedure, then:
+
+```powershell
+npx.cmd eas-cli@latest build --platform android --profile production-apk
+```
+
+Install over the previous signed release without uninstalling. Verify version
+0.0.5/code 5, retained local data, the new What's new entry, reminder permission
+and channel settings, enable/disable/reset, notification taps, schedule changes
+and offline/closed-app delivery. Repeat timer/fullscreen/import checks on the APK.
+The eight-week reminder queue needs reopening to renew; Android may delay or
+suppress delivery. Publish v0.0.5 only after APK/device acceptance. No tests,
+builds, Git commands or Graphify ran during this preparation.

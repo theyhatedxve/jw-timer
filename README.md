@@ -27,7 +27,7 @@ For an update, install the newer APK over the existing app. Project builds must 
 
 [Download releases](https://github.com/theyhatedxve/jw-timer/releases)
 
-Current source version is **0.0.4** (Android version code **4**), pending owner checks and a new build. For version 0.0.2, the owner reported a completed EAS APK build and successful installation and launch on an Honor phone. Additional-device compatibility, full feature checks, and public release publication remain unconfirmed.
+Current source version is **0.0.5** (Android version code **5**), pending owner checks and a new build. For version 0.0.2, the owner reported a completed EAS APK build and successful installation and launch on an Honor phone. Additional-device compatibility, full feature checks, and public release publication remain unconfirmed.
 
 ## Update reminders
 

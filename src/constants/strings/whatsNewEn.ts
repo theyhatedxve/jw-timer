@@ -6,6 +6,12 @@ export const whatsNewEn = {
   saveError: 'Your choice could not be saved. Try again, or close for now; this notice may appear next launch.',
   // Add a release entry when shipping a new version. Never show old notes as a new release.
   releases: {
+    '0.0.5': [
+      { title: 'Meeting-day reminders', body: 'Enable reminders in Settings for 9 AM and one hour before your meeting, using your congregation schedule and time zone.' },
+      { title: 'Import, check and prepare', body: 'Reminders prompt you to import missing programs or check saved ones. Tap a notification to open the matching meeting week.' },
+      { title: 'A clearer reminder setup', body: 'See reminder status, timing and your weekly meeting schedule together, with delivery details available when needed.' },
+      { title: 'Queued locally', body: 'Reminders work offline within an eight-week queue renewed when you open the app. Android restrictions may delay delivery.' },
+    ],
     '0.0.4': [
       { title: 'A calmer meeting console', body: 'Refreshed Home, Meetings, Timer and Settings with matching Light and Dark themes.' },
       { title: 'Fullscreen your way', body: 'Digital, Hybrid and Analog layouts with custom colors, sizes and clear timer controls.' },

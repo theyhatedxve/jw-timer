@@ -5,9 +5,9 @@ import { meetingProgramsEn } from '../../constants/strings/meetingProgramsEn';
 import { useMeetings } from '../hooks/useMeetings';
 import { meetingService } from '../../bootstrap/meetingDependencies';
 import { createMonthlyWolImporter, createOnlineWorkbookImporter } from '../../backend/services/onlineWorkbookImport';
-import { loadCurrentWolProgram } from '../../backend/online/wolProgramSource';
+import { loadCurrentWolProgram, loadCurrentWolWorkbookWeeks } from '../../backend/online/wolProgramSource';
 
-const importProgram = createMonthlyWolImporter(createOnlineWorkbookImporter(meetingService, loadCurrentWolProgram));
+const importProgram = createMonthlyWolImporter(createOnlineWorkbookImporter(meetingService, loadCurrentWolProgram), Date.now, loadCurrentWolWorkbookWeeks);
 
 export default function MeetingsScreen() {
   const model = useMeetings(meetingService, importProgram);

@@ -1597,3 +1597,18 @@ explicitly. Cancellation does not navigate to another week.
 Owner checks remain required: month/timezone/ISO-year boundaries, both types,
 configured/fallback weekdays, duplicate preservation, partial save then force-stop,
 offline relaunch, missing-week retry, cancellation and background/lock behavior.
+
+
+## Complete current workbook issue (2026-11-29 revision)
+
+Midweek WOL import now supersedes its monthly scope: it follows the current week's
+article to the full workbook issue contents and imports all verified agenda weeks.
+The cover's named issue months/year and every dated entry must agree, including
+first/last weeks and contiguous ISO Mondays. Malformed entries and conflicting
+explicit years fail discovery instead of silently importing an incomplete issue.
+Weekend remains monthly. Counts, local persistence, duplicate protection and
+explicit retry/cancellation retain their existing behavior. Saved PDF/local programs
+are preserved and can be reported already saved; a WOL duplicate is not created.
+
+Source review/static syntax passed. Owner tests, actual English/Waray import and
+offline relaunch/device proof remain pending. No build was run.

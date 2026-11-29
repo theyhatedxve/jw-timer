@@ -1,47 +1,47 @@
 # Graph Report - JW-Timer  (2026-11-29)
 
 ## Corpus Check
-- 322 files · ~177,057 words
+- 324 files · ~178,442 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 20 file(s) not represented in the graph (top: .toml 10, .xml 5, (none) 4)
 
 ## Summary
-- 1381 nodes · 3836 edges · 90 communities (66 shown, 24 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 78 edges (avg confidence: 0.85)
+- 1390 nodes · 3864 edges · 90 communities (66 shown, 24 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 79 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8053611f`
+- Built from commit: `9b8b8f7f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- TimerSessionView.tsx
+- useAppTheme
 - profile.ts
 - react-native-reanimated@4.7.1
 - TimerSessionView.tsx
 - meeting.types.ts
 - Meeting Week Navigation
-- useAppTheme
+- AppNavigator.tsx
 - Architecture Decisions and History
 - backupRepository.ts
-- meetingProgramsEn.ts
-- useMeetingEditor.ts
-- Product Contracts and Releases
-- @react-navigation/native
-- Runtime and Theme Dependencies
+- useTimerSession.ts
 - syncCodec.ts
+- Product Contracts and Releases
+- ref_node_assert
+- Runtime and Theme Dependencies
+- legacyStoredRecords.ts
 - WOL Website Import
-- useLocalProfile
+- syncTypes.ts
 - react-native
 - Runtime Package Dependencies
 - meetingValidation.ts
-- AppearanceContext.tsx
+- useTimerSession
 - App.tsx
-- expo-sqlite
+- backupRepository.ts
 - react-native-worklets@0.13.0
 - SQLite Schema and Migrations
-- SettingsView.tsx
+- useBackups
 - Development Package Dependencies
 - Release Lookup and Persistence
 - Onboarding Screens and Artwork
@@ -51,22 +51,22 @@
 - useMeetingEditor.ts
 - Android PDF Extraction
 - Native APK Verification
-- workbookTextService.ts
+- BackupArchive
 - sqliteDiagnostics.ts
-- AppNavigator.tsx
+- MeetingDraft
 - Android Schedule Picker
 - Native Backup Cryptography
 - Appearance Preferences and Storage
 - MeetingDraft
-- MeetingResult
+- restoreSession
 - TypeScript Compiler Configuration
 - Persona Walkthrough Methods
 - App Reset Safety
-- Reset and Download Cleanup
+- expo-system-ui@~58.0.7
 - Meeting Time Overlap
 - AppearanceContextValue
 - Expo Build Configuration
-- onboardingService.ts
+- NativeSchedulePicker
 - Design Tokens and Accessibility
 - getAppDatabase
 - Native Updater Bridge
@@ -87,18 +87,18 @@
 - Design System Handoff
 - Graph Query Guidance
 - Workbook Stopwatch App Icon
-- expo-status-bar
+- 2026-11-29-complete-workbook-import.md
 - expo-document-picker
 - useWorkbookFile.ts
 - Meeting Hall Illustration
 - expo-keep-awake
 - Claude Skill Routing
 - watchtowerParser.ts
-- Expo File Storage
+- expo-constants
 - External Link Dependency
+- react-native-svg
 - metro.config.js
 - CSS Module Declarations
-- @react-navigation/bottom-tabs
 
 ## God Nodes (most connected - your core abstractions)
 1. `react-native` - 66 edges
@@ -113,161 +113,165 @@
 10. `meetingWeek()` - 23 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `ThemedApplication()` --calls--> `useAppTheme()`  [EXTRACTED]
+  App.tsx → src/frontend/context/AppearanceContext.tsx
 - `document()` --calls--> `emptySyncDocument()`  [EXTRACTED]
   tests/legacySyncFormat.test.ts → src/backend/domain/legacy/syncCodec.ts
-- `parse()` --calls--> `buildWorkbookCandidates()`  [EXTRACTED]
-  tests/workbookParser.test.ts → src/backend/domain/imports/workbookParser.ts
-- `fixture()` --calls--> `createAppResetService()`  [EXTRACTED]
-  tests/appReset.test.ts → src/backend/services/appResetService.ts
 - `fixture()` --calls--> `createHomeService()`  [EXTRACTED]
   tests/home.test.ts → src/backend/services/homeService.ts
 - `home()` --calls--> `createHomeService()`  [EXTRACTED]
   tests/homeService.test.ts → src/backend/services/homeService.ts
+- `App()` --calls--> `AppResetProvider()`  [EXTRACTED]
+  App.tsx → src/frontend/context/AppResetContext.tsx
 
 ## Import Cycles
 - None detected.
 
 ## Communities (90 total, 24 thin omitted)
 
-### Community 0 - "TimerSessionView.tsx"
-Cohesion: 0.15
-Nodes (34): timerEn, timerPresentationEn, countdownColors, fullscreenPresentation, timerColors, timerLayout, timerPresentation, AppIcon() (+26 more)
+### Community 0 - "useAppTheme"
+Cohesion: 0.18
+Nodes (19): PROFILE_TEXT, AppIconName, icons, AppInput(), MeetingScheduleFields(), scheduleLabel(), Model, ProfileAction() (+11 more)
 
 ### Community 1 - "profile.ts"
 Cohesion: 0.05
-Nodes (61): AppDatabaseError, assignIds(), claim(), corrupt(), decodeHeader(), MeetingRow, MeetingStorageError, newId() (+53 more)
+Nodes (54): AppDatabaseError, assignIds(), claim(), corrupt(), decodeHeader(), localMeetingRepository, MeetingRow, MeetingStorageError (+46 more)
 
 ### Community 3 - "TimerSessionView.tsx"
-Cohesion: 0.07
-Nodes (40): fullscreenTimerRepository, DEFAULT_FULLSCREEN_TIMER, FULLSCREEN_TIMER_DISPLAYS, FULLSCREEN_TIMER_SIZES, FullscreenTimerDisplay, FullscreenTimerPreferences, FullscreenTimerSize, isFullscreenTimerPreferences() (+32 more)
+Cohesion: 0.06
+Nodes (80): fullscreenTimerRepository, DEFAULT_FULLSCREEN_TIMER, FULLSCREEN_TIMER_DISPLAYS, FULLSCREEN_TIMER_SIZES, FullscreenTimerDisplay, FullscreenTimerPreferences, FullscreenTimerSize, isFullscreenTimerPreferences() (+72 more)
 
 ### Community 4 - "meeting.types.ts"
-Cohesion: 0.12
-Nodes (34): blockingWarnings, planOnlineWorkbook(), prepareWorkbookCandidate(), withDuration(), WorkbookWeek, WorkbookWeekResult, PdfProgramPlan, planPdfPrograms() (+26 more)
+Cohesion: 0.13
+Nodes (32): blockingWarnings, planOnlineWorkbook(), prepareWorkbookCandidate(), withDuration(), WorkbookWeek, WorkbookWeekResult, PdfProgramPlan, planPdfPrograms() (+24 more)
 
 ### Community 5 - "Meeting Week Navigation"
-Cohesion: 0.13
-Nodes (23): MeetingType, isCalendarDate(), meetingWeek(), HomeMeeting, findSavedProgram(), MeetingService, MeetingSummary, SavedMeeting (+15 more)
+Cohesion: 0.19
+Nodes (16): isCalendarDate(), meetingWeek(), MeetingSummary, MeetingDateDialog(), State, useMeetings(), addTimer(), changePart() (+8 more)
 
-### Community 6 - "useAppTheme"
-Cohesion: 0.15
-Nodes (24): hero, homeTheme, diagnosticsEn, AppButton(), AppCard(), AppScreen(), AppToggleRow(), Props (+16 more)
+### Community 6 - "AppNavigator.tsx"
+Cohesion: 0.17
+Nodes (17): @react-navigation/native-stack, appearanceEn, AppButton(), AppCard(), AppScreen(), ProfileBoundary(), AddMeetingTimer(), MeetingActionsDialog() (+9 more)
 
 ### Community 7 - "Architecture Decisions and History"
 Cohesion: 0.06
 Nodes (25): ADR 0001: Accepted timer operation; hardware owner-reported, ADR 0002: Authorized local Phase 0 feasibility prototype, ADR 0003: React Navigation migration applied; runtime pending, ADR 0004: Historical read-only LAN copies, superseded by retirement, ADR 0005: Historical Phase 6 trusted publishing, superseded by retirement, ADR 0006: Retirement complete, owner verification reported 2026-11-26, Approved device-local System/Light/Dark appearance foundation, Design guidelines: proposed baseline with dated approved updates (+17 more)
 
 ### Community 8 - "backupRepository.ts"
-Cohesion: 0.06
-Nodes (49): checksum(), expectRejection(), requireCondition(), runBackupChecks(), backupRepository, checkMigrations(), createBackupRepository(), invalid() (+41 more)
+Cohesion: 0.08
+Nodes (26): checksum(), expectRejection(), requireCondition(), runBackupChecks(), backupRepository, createBackupRepository(), createMeetingRepository(), BACKUP_TABLES (+18 more)
 
-### Community 9 - "meetingProgramsEn.ts"
-Cohesion: 0.50
-Nodes (6): homeEn, formatCalendarDate(), formatCompactMeetingWeek(), formatMeetingWeek(), formatPickerMeetingWeek(), formatProgramDuration()
+### Community 9 - "useTimerSession.ts"
+Cohesion: 0.23
+Nodes (21): checkpoint(), createTimer(), elapsed(), formatTime(), next(), pause(), recover(), restart() (+13 more)
 
-### Community 10 - "useMeetingEditor.ts"
-Cohesion: 0.16
-Nodes (13): MeetingPartKind, MeetingValidationError, MEETING_LIMITS, MeetingTarget, MEETING_PLANNING_EN, LANGUAGES, MEETING_TYPES, PART_KINDS (+5 more)
+### Community 10 - "syncCodec.ts"
+Cohesion: 0.24
+Nodes (23): isDeviceFingerprint(), canonicalSync(), emptySyncDocument(), exact(), integer(), isSyncId(), parseSyncDataset(), claim() (+15 more)
 
 ### Community 11 - "Product Contracts and Releases"
 Cohesion: 0.09
 Nodes (31): App logo implementation context, App reset surface contract, Fullscreen Quiet Focus surface contract, Reference onboarding surface contract, Congregation profile surface contract, Quiet Focus design system, Quiet Focus reference-based visual identity, AI general communication reference (+23 more)
 
-### Community 12 - "@react-navigation/native"
-Cohesion: 0.21
-Nodes (9): @react-navigation/native, localMeetingRepository, localProfileRepository, timerCheckpointRepository, homeService, meetingService, profileService, timerSessionService (+1 more)
+### Community 12 - "ref_node_assert"
+Cohesion: 0.15
+Nodes (12): createHomeService(), HomeMeeting, HomeResult, HomeService, HomeSnapshot, SavedMeeting, TimerSessionService, fixture() (+4 more)
 
 ### Community 13 - "Runtime and Theme Dependencies"
-Cohesion: 0.13
-Nodes (22): appearancePalettes, AppPalette, startupEn, colors, dimensions, spacing, typography, StartupLoadingScreen() (+14 more)
+Cohesion: 0.10
+Nodes (30): react-native-safe-area-context, appearancePalettes, AppPalette, hero, homeTheme, startupEn, colors, dimensions (+22 more)
 
-### Community 14 - "syncCodec.ts"
-Cohesion: 0.06
-Nodes (69): corruptPublisher(), decodeDutyForBackup(), decodePublisherRecord(), DutyError, DutyRow, failDuty(), PublisherRow, PublisherStorageError (+61 more)
+### Community 14 - "legacyStoredRecords.ts"
+Cohesion: 0.11
+Nodes (25): validateData(), corruptPublisher(), decodeDutyForBackup(), decodePublisherRecord(), DutyError, DutyRow, failDuty(), PublisherRow (+17 more)
 
 ### Community 15 - "WOL Website Import"
-Cohesion: 0.13
-Nodes (26): ArticleBlock, articleBlocks(), currentWolMonthWeeks(), currentWolWeek(), libraries, readWolProgram(), source(), wolArticleUrl() (+18 more)
+Cohesion: 0.09
+Nodes (37): ArticleBlock, articleBlocks(), currentWolMonthWeeks(), currentWolWeek(), libraries, readWolProgram(), readWolWorkbookIssueWeeks(), source() (+29 more)
 
-### Community 16 - "useLocalProfile"
-Cohesion: 0.26
-Nodes (8): en, ProfileContext, useHomeDashboard(), useLocalProfile(), TABS, HomeScreen(), importProgram, MeetingsScreen()
+### Community 16 - "syncTypes.ts"
+Cohesion: 0.11
+Nodes (16): SharedSchedule, SYNC_ROLES, SyncBinding, SyncBody, SyncContext, SyncDocument, SyncEvent, SyncJob (+8 more)
 
 ### Community 17 - "react-native"
-Cohesion: 0.18
-Nodes (16): react, react-native, react-native-safe-area-context, meetingProgramsEn, Props, AppInput(), MeetingChoicesProps, MeetingField() (+8 more)
+Cohesion: 0.15
+Nodes (19): react, react-native, names, palettes, SectionColors, sectionColors(), sectionTone(), Tone (+11 more)
 
 ### Community 18 - "Runtime Package Dependencies"
 Cohesion: 0.10
-Nodes (21): dependencies, expo-constants@~58.0.16, expo-dev-client@~58.0.21, expo-navigation-bar@~58.0.4, expo-system-ui@~58.0.7, @js-temporal/polyfill@0.5.1, react@19.3.0, react-dom@19.3.0 (+13 more)
+Nodes (21): dependencies, expo-dev-client@~58.0.21, expo-file-system@~58.0.14, expo-navigation-bar@~58.0.4, expo-sqlite@~58.0.18, expo-status-bar@~58.0.5, lucide-react-native@1.82.0, react@19.3.0 (+13 more)
 
 ### Community 19 - "meetingValidation.ts"
-Cohesion: 0.33
+Cohesion: 0.31
 Nodes (11): buildWeekendProgram(), readWorkbookSource(), failure(), isRecord(), validateDraftId(), validateMeetingDraft(), validatePart(), validateSection() (+3 more)
 
-### Community 20 - "AppearanceContext.tsx"
-Cohesion: 0.23
-Nodes (10): names, palettes, SectionColors, sectionColors(), sectionTone(), Tone, tones, MeetingAgenda() (+2 more)
+### Community 20 - "useTimerSession"
+Cohesion: 0.27
+Nodes (13): useTimerSession(), advancePart(), canControl(), confirmReset(), confirmResetAll(), finish(), editLoadedProgram(), editPart() (+5 more)
 
 ### Community 21 - "App.tsx"
-Cohesion: 0.13
-Nodes (9): App(), ThemedApplication(), AppearanceProvider(), AppResetProvider(), AppUpdateProvider(), FullscreenTimerProvider(), OnboardingProvider(), ProfileProvider() (+1 more)
+Cohesion: 0.06
+Nodes (23): App(), ThemedApplication(), @react-navigation/native, onboardingRepository, createOnboardingService(), OnboardingRepository, OnboardingService, onboardingService (+15 more)
+
+### Community 22 - "backupRepository.ts"
+Cohesion: 0.26
+Nodes (14): expo-sqlite, checkMigrations(), invalid(), migrationRows(), quote(), readTables(), replaceRows(), restoreToken() (+6 more)
 
 ### Community 24 - "SQLite Schema and Migrations"
 Cohesion: 0.16
 Nodes (10): MEETING_SQL, MIGRATIONS, PROFILE_SQL, PUBLISHER_SQL, ASSIGNMENT_SQL, MEETING_DUTY_SQL, TECHNICAL_ASSIGNMENT_SQL, MEETING_END_TIME_SQL (+2 more)
 
-### Community 25 - "SettingsView.tsx"
-Cohesion: 0.24
-Nodes (9): settingsEn, AppIconName, Action, groups, Props, rowIcons, SettingsGroup(), SettingsRow() (+1 more)
+### Community 25 - "useBackups"
+Cohesion: 0.33
+Nodes (9): backupService, BackupsView(), useBackups(), exportBackup(), perform(), previewBackup(), restart(), restoreBackup() (+1 more)
 
 ### Community 26 - "Development Package Dependencies"
 Cohesion: 0.15
 Nodes (17): devDependencies, babel-preset-expo@~58.0.0, tailwindcss@3.4.17, tsx@^4.23.15, @types/node@^26.6.6, @types/react@~19.3.0, typescript@~6.0.3, main (+9 more)
 
 ### Community 27 - "Release Lookup and Persistence"
-Cohesion: 0.27
-Nodes (8): AppUpdateFailure, UpdateFailureReason, fetchLatestAppRelease(), createAppUpdateService(), isNewerVersion(), releaseResult(), versionParts(), setup()
+Cohesion: 0.22
+Nodes (10): AppUpdateFailure, UpdateFailureReason, fetchLatestAppRelease(), AppUpdateService, createAppUpdateService(), isNewerVersion(), releaseResult(), UpdateResult (+2 more)
 
 ### Community 28 - "Onboarding Screens and Artwork"
-Cohesion: 0.24
-Nodes (12): onboardingTheme, onboardingEn, OnboardingMark(), OnboardingWaves(), ProgramPreview(), styles, TimerPreview(), useOnboarding() (+4 more)
+Cohesion: 0.25
+Nodes (13): onboardingTheme, onboardingEn, AppIcon(), OnboardingMark(), OnboardingWaves(), ProgramPreview(), styles, TimerPreview() (+5 more)
 
 ### Community 29 - "SettingsScreen.tsx"
-Cohesion: 0.15
-Nodes (15): AppUpdateService, UpdateResult, appearanceEn, appResetEn, appUpdateEn, MainSection, nativewindPreviewEn, UpdateDownloadPhase (+7 more)
+Cohesion: 0.09
+Nodes (30): appResetEn, appUpdateEn, en, MainSection, homeEn, nativewindPreviewEn, settingsEn, HomeView() (+22 more)
 
 ### Community 30 - "Owner Diagnostics Screens"
-Cohesion: 0.26
-Nodes (8): DiagnosticResult, RunBackupChecks, RunSqliteChecks, BackupChecksView(), useBackupChecks(), useSqliteChecks(), BackupChecksScreen(), DiagnosticsScreen()
+Cohesion: 0.13
+Nodes (16): DiagnosticResult, RunBackupChecks, RunSqliteChecks, backupChecksEn, diagnosticsEn, BackupChecksView(), Props, DiagnosticsView() (+8 more)
 
 ### Community 32 - "useMeetingEditor.ts"
-Cohesion: 0.19
-Nodes (17): localDate(), moveItem(), toDraft(), toForm(), useMeetingEditor(), addPart(), addSection(), edit() (+9 more)
+Cohesion: 0.08
+Nodes (37): MeetingPartKind, MeetingValidationError, MEETING_LIMITS, MeetingTarget, MEETING_PLANNING_EN, AppToggleRow(), Props, MeetingChoices() (+29 more)
 
-### Community 35 - "workbookTextService.ts"
-Cohesion: 0.24
-Nodes (5): WorkbookFile, WorkbookTextResult, WorkbookTextService, NativeExtractor, workbookTextService
+### Community 35 - "BackupArchive"
+Cohesion: 0.38
+Nodes (3): BackupArchive, SyncDataset, Repository
 
 ### Community 36 - "sqliteDiagnostics.ts"
 Cohesion: 0.38
 Nodes (3): expectFailure(), requireCondition(), runSqliteDiagnostics()
 
-### Community 37 - "AppNavigator.tsx"
-Cohesion: 0.13
-Nodes (17): @react-navigation/native-stack, backupChecksEn, MeetingChoices(), MeetingEditorView(), Root, linking, MainTabParamList, ReactNavigation (+9 more)
+### Community 37 - "MeetingDraft"
+Cohesion: 0.33
+Nodes (7): WorkbookCandidate, WorkbookSource, SharedMeeting, SyncMeeting, MeetingDraft, SavedProgramInput, EditorForm
 
 ### Community 40 - "Appearance Preferences and Storage"
 Cohesion: 0.21
 Nodes (7): appearanceRepository, APPEARANCE_OPTIONS, AppearanceRepository, AppearanceResult, AppearanceService, createAppearanceService(), appearanceService
 
 ### Community 41 - "MeetingDraft"
-Cohesion: 0.19
-Nodes (13): WorkbookSource, MeetingDutyKey, exact(), parseSharedSchedule(), record(), SHARED_SCHEDULE_LIMITS, SharedDuty, SharedMeeting (+5 more)
+Cohesion: 0.29
+Nodes (8): isMeetingDutyKey(), MeetingDutyKey, exact(), parseSharedSchedule(), record(), SHARED_SCHEDULE_LIMITS, SharedDuty, duties
 
-### Community 42 - "MeetingResult"
-Cohesion: 0.47
-Nodes (3): MeetingResult, createMeetingService(), MeetingRepository
+### Community 42 - "restoreSession"
+Cohesion: 0.40
+Nodes (6): restoreSession(), recentSession(), restartRecoveredPart(), finish(), resetSavedPart(), restoreCheckpoint()
 
 ### Community 43 - "TypeScript Compiler Configuration"
 Cohesion: 0.18
@@ -278,16 +282,16 @@ Cohesion: 0.29
 Nodes (10): Cialdini's seven persuasion principles, Persona Walkthrough Specialist skill definition, Five-Second Test, Fogg Behavior Model, LIFT model (Chris Goward), Product-specific design contract and PASS/HOLD finish gate, UI Finish-Gate Reviewer skill definition, Persona Walkthrough Specialist Claude agent definition (+2 more)
 
 ### Community 45 - "App Reset Safety"
-Cohesion: 0.27
-Nodes (4): AppResetService, AppResetStorage, createAppResetService(), fixture()
+Cohesion: 0.18
+Nodes (8): deleteAppDatabase(), deleteTimerDatabase(), AppResetService, AppResetStorage, createAppResetService(), appResetService, marker(), fixture()
 
-### Community 46 - "Reset and Download Cleanup"
-Cohesion: 0.28
-Nodes (6): deleteAppDatabase(), deleteTimerDatabase(), appUpdateDownloader, UpdateAsset, appResetService, marker()
+### Community 46 - "expo-system-ui@~58.0.7"
+Cohesion: 0.33
+Nodes (4): expo-system-ui@~58.0.7, react-dom@19.3.0, expo-system-ui, react-dom
 
 ### Community 47 - "Meeting Time Overlap"
-Cohesion: 0.31
-Nodes (7): @js-temporal/polyfill, checkMeetingOverlap(), interval(), MeetingSchedule, OverlapResult, first, second
+Cohesion: 0.25
+Nodes (9): @js-temporal/polyfill@0.5.1, @js-temporal/polyfill, checkMeetingOverlap(), interval(), MeetingSchedule, OverlapResult, isTimezone(), first (+1 more)
 
 ### Community 48 - "AppearanceContextValue"
 Cohesion: 0.50
@@ -297,10 +301,6 @@ Nodes (3): AppearancePreference, AppearanceContextValue, AppearanceState
 Cohesion: 0.25
 Nodes (5): config, expo@58.0.26, { withAppBuildGradle }, { withAppBuildGradle, withProjectBuildGradle }, expo
 
-### Community 50 - "onboardingService.ts"
-Cohesion: 0.13
-Nodes (8): onboardingRepository, createOnboardingService(), OnboardingRepository, OnboardingService, onboardingService, OnboardingContext, State, Value
-
 ### Community 51 - "Design Tokens and Accessibility"
 Cohesion: 0.38
 Nodes (7): Design token and component system, UI Designer skill definition, WCAG AA accessibility, UX Architect skill definition, ThemeManager example and light/dark/system theming, UI Designer Claude agent definition, UX Architect Claude agent definition
@@ -309,13 +309,17 @@ Nodes (7): Design token and component system, UI Designer skill definition, WCAG
 Cohesion: 0.60
 Nodes (4): getAppDatabase(), readLastUpdateAttempt(), writeLastUpdateAttempt(), appUpdateService
 
+### Community 53 - "Native Updater Bridge"
+Cohesion: 0.18
+Nodes (3): appUpdateDownloader, NativeAppUpdater, UpdateAsset
+
 ### Community 54 - "Inclusive Image Prompting"
 Cohesion: 0.33
 Nodes (5): Image Prompt Engineer skill definition, Photography prompt structure framework, Inclusive Visuals Specialist skill definition, Image Prompt Engineer Claude agent definition, Inclusive Visuals Specialist Claude agent definition
 
 ### Community 55 - "timerProgram.ts"
-Cohesion: 0.06
-Nodes (71): checkpoint(), createTimer(), elapsed(), formatTime(), isCheckpoint(), MAX_TIMER_DURATION_MS, next(), PART_TITLES (+63 more)
+Cohesion: 0.14
+Nodes (20): timerCheckpointRepository, isCheckpoint(), MAX_TIMER_DURATION_MS, PART_TITLES, TimerStatus, createProgramTimer(), isRecord(), isSessionCheckpoint() (+12 more)
 
 ### Community 56 - "Project Command Scripts"
 Cohesion: 0.40
@@ -373,21 +377,17 @@ Nodes (3): Graphify repository agent guidance, Graphify query-first repository w
 Cohesion: 0.67
 Nodes (3): Teal rounded-square icon with an open book and stopwatch, Open book with checklist-like rows, Analog stopwatch with highlighted sector
 
-### Community 71 - "expo-status-bar"
-Cohesion: 0.33
-Nodes (4): expo-status-bar@~58.0.5, lucide-react-native@1.82.0, expo-status-bar, lucide-react-native
-
 ### Community 73 - "useWorkbookFile.ts"
-Cohesion: 0.17
-Nodes (13): MAX_WORKBOOK_BYTES, WorkbookFileResult, WorkbookFileService, workbookFileService, MonthlyWolImporter, importPdfPrograms(), PdfImportReport, workbookImportEn (+5 more)
+Cohesion: 0.11
+Nodes (20): MAX_WORKBOOK_BYTES, WorkbookFile, WorkbookFileResult, WorkbookFileService, WorkbookTextResult, WorkbookTextService, workbookFileService, NativeExtractor (+12 more)
 
 ### Community 74 - "Meeting Hall Illustration"
 Cohesion: 0.67
 Nodes (3): Central double-door entrance, large windows and pitched roof, Teal illustration of a single-story gabled building, Pale teal architecture, rounded shrubs and soft glow against dark background
 
 ### Community 78 - "watchtowerParser.ts"
-Cohesion: 0.24
-Nodes (10): buildWatchtowerCandidates(), clean(), compact(), dateHeaders(), readTitle(), singleSong(), songNumbers(), WatchtowerCandidate (+2 more)
+Cohesion: 0.23
+Nodes (11): buildWatchtowerCandidates(), clean(), compact(), dateHeaders(), readTitle(), singleSong(), songNumbers(), WatchtowerCandidate (+3 more)
 
 ### Community 82 - "metro.config.js"
 Cohesion: 0.33
@@ -395,23 +395,23 @@ Nodes (5): config, { getDefaultConfig }, { withNativeWind }, nativewind@4.2.7, n
 
 ## Knowledge Gaps
 - **43 isolated node(s):** `expo/tsconfig.base`, `Permanent Android release identity and EAS APK builds`, `Assignment and device-sharing retirement`, `Historical proposed 29-table relational catalog`, `App logo implementation context` (+38 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 351 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 356 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react-native` connect `react-native` to `TimerSessionView.tsx`, `profile.ts`, `TimerSessionView.tsx`, `Meeting Week Navigation`, `useAppTheme`, `AppNavigator.tsx`, `backupRepository.ts`, `useWorkbookFile.ts`, `useMeetingEditor.ts`, `Runtime and Theme Dependencies`, `Runtime Package Dependencies`, `AppearanceContext.tsx`, `timerProgram.ts`, `SettingsView.tsx`, `Development Package Dependencies`, `Onboarding Screens and Artwork`, `SettingsScreen.tsx`, `Owner Diagnostics Screens`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Why does `react-native` connect `react-native` to `useAppTheme`, `useMeetingEditor.ts`, `profile.ts`, `TimerSessionView.tsx`, `Meeting Week Navigation`, `AppNavigator.tsx`, `backupRepository.ts`, `useTimerSession.ts`, `ref_node_assert`, `Runtime and Theme Dependencies`, `WOL Website Import`, `Runtime Package Dependencies`, `Development Package Dependencies`, `Onboarding Screens and Artwork`, `SettingsScreen.tsx`, `Owner Diagnostics Screens`?**
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._
 - **What connects `expo/tsconfig.base`, `Permanent Android release identity and EAS APK builds`, `Assignment and device-sharing retirement` to the rest of the system?**
   _43 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `TimerSessionView.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.14708603145235893 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react-native` to `TimerSessionView.tsx`, `profile.ts`, `TimerSessionView.tsx`, `Meeting Week Navigation`, `useAppTheme`, `backupRepository.ts`, `useMeetingEditor.ts`, `@react-navigation/native`, `Runtime and Theme Dependencies`, `useLocalProfile`, `Runtime Package Dependencies`, `AppearanceContext.tsx`, `Development Package Dependencies`, `Onboarding Screens and Artwork`, `SettingsScreen.tsx`, `Owner Diagnostics Screens`, `AppNavigator.tsx`, `onboardingService.ts`, `timerProgram.ts`, `useWorkbookFile.ts`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Should `profile.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.051770451770451774 - nodes in this community are weakly interconnected._
-- **Why does `MeetingDraft` connect `MeetingDraft` to `profile.ts`, `meeting.types.ts`, `Meeting Week Navigation`, `AppNavigator.tsx`, `MeetingResult`, `useMeetingEditor.ts`, `syncCodec.ts`, `WOL Website Import`, `meetingValidation.ts`, `timerProgram.ts`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+  _Cohesion score 0.05480277024992472 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react-native` to `useAppTheme`, `profile.ts`, `useMeetingEditor.ts`, `TimerSessionView.tsx`, `Meeting Week Navigation`, `AppNavigator.tsx`, `backupRepository.ts`, `useTimerSession.ts`, `useWorkbookFile.ts`, `ref_node_assert`, `Runtime and Theme Dependencies`, `WOL Website Import`, `Runtime Package Dependencies`, `App.tsx`, `Development Package Dependencies`, `Onboarding Screens and Artwork`, `SettingsScreen.tsx`, `Owner Diagnostics Screens`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Should `TimerSessionView.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07402031930333818 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0562478366216684 - nodes in this community are weakly interconnected._
+- **Why does `validateMeetingDraft()` connect `meetingValidation.ts` to `useMeetingEditor.ts`, `profile.ts`, `meeting.types.ts`, `Meeting Week Navigation`, `backupRepository.ts`, `MeetingDraft`, `syncCodec.ts`, `WOL Website Import`, `Meeting Time Overlap`, `timerProgram.ts`?**
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Should `meeting.types.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.12560975609756098 - nodes in this community are weakly interconnected._

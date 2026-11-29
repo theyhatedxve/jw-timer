@@ -571,3 +571,13 @@ backup format, cloud service or PDF network fallback is added.
 The Meetings hook cancels on navigation blur and AppState leaving active; stale
 controllers cannot update the current view. Completed writes remain durable.
 Source/static checks do not prove physical-device SQLite or lifecycle behavior.
+
+
+## Complete Midweek workbook discovery
+
+loadCurrentWolWorkbookWeeks reads the trusted WOL meetings index, article and
+same-language library breadcrumb under the existing bounded HTML requests and
+a30second cancellation timeout. wolWorkbookIssueUrl and readWolWorkbookIssueWeeks
+validate discovery; issue period boundaries and dated contents determine weeks.
+The existing batch coordinator accepts optional issue discovery, used only by
+Midweek, and reports scope workbook or month. Weekly save/dedup logic is unchanged.

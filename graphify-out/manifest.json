@@ -318,9 +318,9 @@
     "semantic_hash": "70164743f0bc3bc3783ed89b0fca4f33"
   },
   "src/backend/domain/imports/wolProgram.ts": {
-    "mtime": 1795945480.087368,
-    "seen": 1795945622.988977,
-    "ast_hash": "766ee911d8ef2ec4178285ce99bf4fc7",
+    "mtime": 1795946605.0723042,
+    "seen": 1795946613.749356,
+    "ast_hash": "563a35abe2917cf085e9dcd361526d15",
     "semantic_hash": ""
   },
   "src/backend/domain/imports/workbookCoverage.ts": {
@@ -492,9 +492,9 @@
     "semantic_hash": ""
   },
   "src/backend/online/wolProgramSource.ts": {
-    "mtime": 1795945480.0919266,
-    "seen": 1795945622.9890578,
-    "ast_hash": "4cdcc1da64d6349613f4fffd1a27d84b",
+    "mtime": 1795946261.507008,
+    "seen": 1795946474.522993,
+    "ast_hash": "46400c9605148b293b36b6e86e988036",
     "semantic_hash": ""
   },
   "src/backend/services/appResetService.ts": {
@@ -552,9 +552,9 @@
     "semantic_hash": "6aba0c3004d82761fe51b7dc1161b3cb"
   },
   "src/backend/services/onlineWorkbookImport.ts": {
-    "mtime": 1795945480.1027632,
-    "seen": 1795945622.9890814,
-    "ast_hash": "0e35b50dc2c2d65edf2cc69888e34885",
+    "mtime": 1795946261.5136106,
+    "seen": 1795946474.5230172,
+    "ast_hash": "e7f59d1296308125c46cb9fa4a5cd304",
     "semantic_hash": ""
   },
   "src/backend/services/pdfWorkbookImport.ts": {
@@ -774,9 +774,9 @@
     "semantic_hash": "73e2a65d7f419ae10dde21e896ccf0ff"
   },
   "src/constants/strings/workbookImportEn.ts": {
-    "mtime": 1795945505.7835479,
-    "seen": 1795945622.989162,
-    "ast_hash": "b2a05f17691314f2c48f6aaebef5da95",
+    "mtime": 1795946261.51922,
+    "seen": 1795946474.5230982,
+    "ast_hash": "2f86286355f57d5601371b9f8833f9ca",
     "semantic_hash": ""
   },
   "src/constants/strings/workbookParsingEn.ts": {
@@ -1104,9 +1104,9 @@
     "semantic_hash": ""
   },
   "src/frontend/hooks/useOnlineWorkbookImport.ts": {
-    "mtime": 1795945576.8207142,
-    "seen": 1795945622.98928,
-    "ast_hash": "141f0ed0af707b9d46798c165ce3d951",
+    "mtime": 1795946261.5166633,
+    "seen": 1795946474.5233107,
+    "ast_hash": "f97f5492b8c6aac4538a1d61a468fbd6",
     "semantic_hash": ""
   },
   "src/frontend/hooks/useProfileForm.ts": {
@@ -1224,9 +1224,9 @@
     "semantic_hash": "6f2678a95a8a5cdbfd0894d4f37b473e"
   },
   "src/frontend/screens/MeetingsScreen.tsx": {
-    "mtime": 1795945480.105764,
-    "seen": 1795945622.9893286,
-    "ast_hash": "ea92cd5dc63f3f67c293024c15b55d26",
+    "mtime": 1795946261.515664,
+    "seen": 1795946474.5233848,
+    "ast_hash": "02481795ad6142ddfe8baa7de9ccba12",
     "semantic_hash": ""
   },
   "src/frontend/screens/NativewindPreviewScreen.tsx": {
@@ -1716,9 +1716,9 @@
     "semantic_hash": "221be679ded9c653fae6066da0f4eb92"
   },
   "README.md": {
-    "mtime": 1795945614.667289,
-    "seen": 1795945622.9895244,
-    "ast_hash": "626c3204887beebc06028c5269aba4f8",
+    "mtime": 1795946465.4324334,
+    "seen": 1795946474.5238075,
+    "ast_hash": "b9d58ef4908b3b0e0c96271bdee30753",
     "semantic_hash": ""
   },
   "docs/AI-General-Instructions.md": {
@@ -1734,9 +1734,9 @@
     "semantic_hash": ""
   },
   "docs/API.md": {
-    "mtime": 1795945614.6662571,
-    "seen": 1795945622.9895318,
-    "ast_hash": "75d7784417e7428b695c5af42db41e14",
+    "mtime": 1795946465.431917,
+    "seen": 1795946474.5238235,
+    "ast_hash": "25c8154a56b7be6d9478903ee6a45a15",
     "semantic_hash": ""
   },
   "docs/CI_CD_ROADMAP.md": {
@@ -1770,9 +1770,9 @@
     "semantic_hash": "101cb33b8ffe742ca9ba5a917e7a95dd"
   },
   "docs/SCREEN_FLOWS.md": {
-    "mtime": 1795945614.6662571,
-    "seen": 1795945622.9895444,
-    "ast_hash": "26f0fd69ee85a679681f0f3e271caa30",
+    "mtime": 1795946465.4309154,
+    "seen": 1795946474.5238435,
+    "ast_hash": "348fa063335989b3f598e91d63ee6c0a",
     "semantic_hash": ""
   },
   "docs/SYSTEM_DESIGN.md": {
@@ -1962,9 +1962,21 @@
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-29-monthly-wol-import.md": {
-    "mtime": 1795945614.6685183,
-    "seen": 1795945622.989586,
-    "ast_hash": "de2ea79c5b797ed3ad917aa114e0def0",
+    "mtime": 1795945643.0942125,
+    "seen": 1795946474.5239198,
+    "ast_hash": "ff78078945bbaacb180f94bd8043a29a",
+    "semantic_hash": ""
+  },
+  "tests/wolWorkbookIssue.test.ts": {
+    "mtime": 1795946388.8006644,
+    "seen": 1795946474.5236306,
+    "ast_hash": "57edc8a055efcb5f1e8fd93363d14a78",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-11-29-complete-workbook-import.md": {
+    "mtime": 1795946605.4227407,
+    "seen": 1795946613.7499628,
+    "ast_hash": "39ea0b13adcfbfc2354ae183bd73370a",
     "semantic_hash": ""
   },
   "package-lock.json": {

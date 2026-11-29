@@ -179,3 +179,67 @@ export function readWolProgram(
   if (!result.ok) throw new Error(result.error.message);
   return result.value;
 }
+
+/** Follow the current article's own issue breadcrumb, never construct an issue from month names. */
+export function wolWorkbookIssueUrl(html: string, request: WolProgramRequest): string {
+  const library = request.language === 'war' ? '/war/wol/library/r110/lp-sa/' : '/en/wol/library/r1/lp-e/';
+  const links = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
+    .filter(match => match[1]?.startsWith(library) && /^mwb\d{2}\b/i.test(wolText(match[2] ?? '')))
+    .map(match => match[1] ?? '');
+  const unique = [...new Set(links)];
+  if (unique.length !== 1) throw new Error('The workbook issue link could not be verified.');
+  return 'https://wol.jw.org' + unique[0];
+}
+
+/** Parse explicit dated contents entries; reject gaps rather than silently import a partial issue. */
+export function readWolWorkbookIssueWeeks(html: string, request: WolProgramRequest, current: WolWeek): readonly WolWeek[] {
+  const prefix = request.language === 'war' ? '/war/wol/d/r110/lp-sa/' : '/en/wol/d/r1/lp-e/';
+  const entries = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
+    .filter(match => match[1]?.startsWith(prefix) && /^\d{9}$/.test((match[1] ?? '').slice(prefix.length)))
+    .map(match => ({ href: match[1] ?? '', title: wolText(match[2] ?? '') }));
+  const covers = entries.filter(entry => /workbook/i.test(entry.title) && /\b\d{4}\b/.test(entry.title));
+  const cover = covers[0];
+  if (!cover || new Set(covers.map(entry => entry.href)).size !== 1) throw new Error('The workbook issue period could not be verified.');
+  const years = cover.title.match(/\b\d{4}\b/g) ?? [];
+  const year = years[0];
+  if (!year) throw new Error('The workbook issue year is missing.');
+  const months = cover.title.split(/[^\p{L}]+/u).flatMap(word => {
+    const date = readWorkbookDate(word + ' 1-2', year);
+    return date ? [Temporal.PlainDate.from(date).month] : [];
+  });
+  const firstMonth = months[0];
+  const lastMonth = months.at(-1);
+  if (!firstMonth || !lastMonth) throw new Error('The workbook issue months could not be verified.');
+  const firstDate = Temporal.PlainDate.from({ year: Number(year), month: firstMonth, day: 1 });
+  const lastDate = Temporal.PlainDate.from({
+    year: Number(years.at(-1) ?? year), month: lastMonth, day: 1,
+  }).add({ months: 1 }).subtract({ days: 1 });
+  const firstMonday = firstDate.add({ days: (8 - firstDate.dayOfWeek) % 7 }).toString();
+  const lastMonday = lastDate.subtract({ days: lastDate.dayOfWeek - 1 }).toString();
+  const dates = new Set<string>();
+  for (const entry of entries) {
+    const firstWord = entry.title.match(/^\p{L}+/u)?.[0] ?? '';
+    const monthDate = readWorkbookDate(firstWord + ' 1-2', year);
+    if (!monthDate) continue; // Non-agenda supplementary article.
+    // WOL document IDs are opaque; the issue period owns calendar years.
+    const month = Temporal.PlainDate.from(monthDate).month;
+    const issueYear = String(firstDate.year + (month < firstMonth ? 1 : 0));
+    const explicitYear = entry.title.match(/^\p{L}+\s+\d{1,2},?\s+(\d{4})\s*[-\u2013\u2014]/u)?.[1];
+    if (explicitYear && explicitYear !== issueYear) throw new Error('The workbook meeting year conflicts with its publication.');
+    const date = readWorkbookDate(entry.title.replace(/,?\s+\d{4}(?=\s*[-\u2013\u2014])/g, ''), explicitYear ?? issueYear);
+    if (!date || wolWeekForDate(request, date).monday !== date) throw new Error('A workbook agenda date could not be verified.');
+    dates.add(date);
+  }
+  const sorted = [...dates].sort();
+  if (!dates.has(current.monday) || sorted.length < 4 || sorted.length > 10 ||
+      sorted[0] !== firstMonday || sorted.at(-1) !== lastMonday) {
+    throw new Error('The complete current workbook contents could not be verified.');
+  }
+  for (let index = 1; index < sorted.length; index++) {
+    const previous = sorted[index - 1];
+    if (!previous || Temporal.PlainDate.from(previous).add({ days: 7 }).toString() !== sorted[index]) {
+      throw new Error('The workbook contents have a missing week.');
+    }
+  }
+  return sorted.map(date => wolWeekForDate(request, date));
+}

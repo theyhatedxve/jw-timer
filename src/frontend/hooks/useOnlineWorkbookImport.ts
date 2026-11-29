@@ -44,7 +44,7 @@ export function useOnlineWorkbookImport(
         return;
       }
       if (!result.value) return;
-      setMessage(text.wolMonthSummary(result.value.month, result.value.imported, result.value.alreadySaved, result.value.unavailable.length, result.value.cancelled));
+      setMessage(text.wolMonthSummary(result.value.scope === 'workbook' ? text.workbookIssue : result.value.month, result.value.imported, result.value.alreadySaved, result.value.unavailable.length, result.value.cancelled));
       if (result.value.unavailable.length) setError(text.wolMissingWeeks(result.value.unavailable.join(", ")));
       if (!result.value.cancelled) showWeek(result.value.monday);
     } catch {

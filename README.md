@@ -8,7 +8,7 @@ The app stores its data locally. Timing, saved programs, and supported local PDF
 
 - Home dashboard with quick access to Meetings and Timer.
 - Midweek and Weekend programs with calendar-based week selection.
-- Current-month online import from the Watchtower Online Library, with saved offline programs.
+- Complete current Midweek workbook issue and current-month Weekend import from WOL, with saved offline programs.
 - Local Meeting Workbook and Watchtower PDF imports.
 - Program editing, including adding, changing, and deleting timer parts.
 - Start, pause, resume, restart, part selection, overtime, and estimated finish time.
@@ -52,7 +52,7 @@ New PDF and WOL programs are scheduled on that weekday within their original pub
 
 ### Online
 
-Use **WOL** in Meetings to import the current month for the selected Midweek or Weekend type, congregation time zone and language. Completed weeks stay saved offline after closing the app; retry skips existing programs and checks missing weeks. The app reads the website and creates the timers automatically. Browsing another week still lets you open its saved programs.
+Use **WOL** in Meetings to import the complete current Midweek workbook issue, or the current month for Weekend, using the congregation time zone and language. Completed weeks stay saved offline after closing the app; retry skips existing programs and checks missing weeks. The app reads the website and creates the timers automatically. Browsing another week still lets you open its saved programs.
 
 ### Local PDF
 

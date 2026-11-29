@@ -4,6 +4,8 @@ import {
   currentWolWeek,
   readWolProgram,
   wolArticleUrl,
+  wolWorkbookIssueUrl,
+  readWolWorkbookIssueWeeks,
   type WolProgramRequest,
   type WolWeek,
 } from '../domain/imports/wolProgram';
@@ -15,7 +17,7 @@ function requireWolUrl(value: string): void {
   const url = new URL(value);
   if (
     url.origin !== 'https://wol.jw.org' || url.username || url.password ||
-    !/^\/(?:en|war)\/wol\/(?:meetings|d)\//.test(url.pathname)
+    !/^\/(?:en|war)\/wol\/(?:meetings|d|library)\//.test(url.pathname)
   ) {
     throw new Error('The program link is outside the supported WOL pages.');
   }
@@ -91,6 +93,31 @@ export async function loadCurrentWolProgram(
     if (signal.aborted) return null;
     if (controller.signal.aborted) throw new Error('WOL import timed out. Check your connection and try again.');
     throw error;
+  } finally {
+    clearTimeout(timeout);
+    signal.removeEventListener('abort', cancel);
+    controller.abort();
+  }
+}
+
+/** Resolve the complete issue through the current week article and its contents breadcrumb. */
+export async function loadCurrentWolWorkbookWeeks(
+  request: WolProgramRequest, signal: AbortSignal,
+): Promise<readonly WolWeek[]> {
+  if (signal.aborted) return [];
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  signal.addEventListener('abort', cancel, { once: true });
+  const timeout = setTimeout(cancel, 30_000);
+  try {
+    const current = currentWolWeek(request);
+    const index = await readHtml(current.url, controller.signal);
+    const articleUrl = wolArticleUrl(index, request, current);
+    const article = await readHtml(articleUrl, controller.signal);
+    const issueUrl = wolWorkbookIssueUrl(article, request);
+    const contents = await readHtml(issueUrl, controller.signal);
+    if (controller.signal.aborted) throw new Error('Workbook discovery was cancelled or timed out.');
+    return readWolWorkbookIssueWeeks(contents, request, current);
   } finally {
     clearTimeout(timeout);
     signal.removeEventListener('abort', cancel);

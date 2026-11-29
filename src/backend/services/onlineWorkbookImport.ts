@@ -71,6 +71,7 @@ export type OnlineWorkbookImporter = ReturnType<typeof createOnlineWorkbookImpor
 export interface MonthlyWolImportReport {
   readonly monday: string;
   readonly month: string;
+  readonly scope?: 'workbook' | 'month';
   readonly imported: number;
   readonly alreadySaved: number;
   readonly unavailable: readonly string[];
@@ -81,11 +82,16 @@ export interface MonthlyWolImportReport {
 export function createMonthlyWolImporter(
   importWeek: OnlineWorkbookImporter,
   now: () => number = Date.now,
+  discoverWorkbookWeeks?: (request: WolProgramRequest, signal: AbortSignal) => Promise<readonly WolWeek[]>,
 ) {
   return async (request: WolProgramRequest, signal: AbortSignal): Promise<MeetingResult<MonthlyWolImportReport | null>> => {
     if (signal.aborted) return { ok: true, value: null };
     const instant = now();
-    const weeks = currentWolMonthWeeks(request, instant);
+    const scope = request.meetingType === 'midweek' && discoverWorkbookWeeks ? 'workbook' : 'month';
+    const weeks = scope === 'workbook' && discoverWorkbookWeeks
+      ? await discoverWorkbookWeeks(request, signal)
+      : currentWolMonthWeeks(request, instant);
+    if (signal.aborted) return { ok: true, value: null };
     const month = Temporal.Instant.fromEpochMilliseconds(instant).toZonedDateTimeISO(request.timezone).toPlainDate().toString().slice(0, 7);
     let imported = 0;
     let alreadySaved = 0;
@@ -105,7 +111,7 @@ export function createMonthlyWolImporter(
     const current = currentWolWeek(request, instant).monday;
     return { ok: true, value: {
       monday: weeks.find(week => week.monday === current)?.monday ?? weeks[0]?.monday ?? current,
-      month, imported, alreadySaved, unavailable, cancelled: signal.aborted,
+      month, scope, imported, alreadySaved, unavailable, cancelled: signal.aborted,
     } };
   };
 }

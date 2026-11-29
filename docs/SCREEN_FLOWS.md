@@ -1687,3 +1687,23 @@ checks remain pending. Check both themes, long titles, narrow/large-text layouts
 TalkBack, running selection locks, session edits, restart/reset confirmation,
 warning/overtime, time facts and fullscreen regression. Graphify was not used at
 the owner's request. No tests, builds or app launches were run by the agent.
+
+
+## Calm Console fullscreen redesign (2026-11-29)
+
+Fullscreen uses an independent deep-green default stage, mint primary control
+with dark ink, and quiet green Restart/Program controls. Portrait Exit is a
+48 dp icon at top-right; landscape retains Exit beside status and Program on
+the left of the action row. Actions can wrap on constrained widths. The old
+decorative landscape rail is removed. Meeting titles keep their natural case.
+
+Digital, stacked portrait Hybrid, side-by-side landscape Hybrid and Analog-only
+retain existing measurements and sizing. Saved custom colors, contrast correction,
+semantic thresholds, title/progress toggles, preview, manual start/advance, running
+selection locks, reset confirmation, awake and Android Back behavior are unchanged.
+No orientation, engine, preference-storage or normal Timer behavior changed.
+
+Source review and four-file syntax checks passed; owner tests and rendered checks
+remain pending. Check all modes and sizes in both orientations, custom light/dark
+backgrounds, warning/overtime, long titles, large text, wrapped controls and Back.
+The missing Graphify index was rebuilt with AST-only extraction and queried.

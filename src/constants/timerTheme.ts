@@ -44,16 +44,17 @@ export const timerPresentation = {
 } as const;
 
 export const fullscreenPresentation = {
-  background: '#122C34',
+  background: '#0D2B28',
   text: '#FFFFFF',
   muted: '#B8E8DE',
   overtime: '#FFB4B8',
   track: '#45656D',
   accent: '#00898B',
   remaining: '#7DE36D',
-  panel: '#24464F',
-  start: '#00767A',
-  restart: '#B54D52',
+  panel: '#204B43',
+  start: '#77E9C5',
+  onStart: '#092522',
+  restart: '#204B43',
   pausedBackground: '#514536',
   pausedText: '#FFD693',
   railWidth: 3,

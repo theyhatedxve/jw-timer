@@ -139,7 +139,7 @@ export default function TimerControls({
         accessibilityState={{ expanded: expanded && !selectionLocked, disabled: selectionLocked }}
         disabled={selectionLocked}
         onPress={() => setExpanded(true)}
-        className="min-h-app-touch flex-row items-center gap-app-small rounded-app-card px-app-medium py-app-small active:opacity-75 disabled:opacity-50"
+        className="min-h-app-touch flex-row items-center gap-app-small rounded-app-button px-app-medium py-app-small active:opacity-75 disabled:opacity-50"
         style={{ backgroundColor: fullscreenTheme.panel, flex: landscape ? 1 : undefined, minHeight: landscape ? undefined : fullscreenTheme.portraitProgramHeight }}
       >
         <AppIcon name="list" color={fullscreenTheme.muted} size={20} />
@@ -155,7 +155,7 @@ export default function TimerControls({
 
     return (
       <View className="gap-app-small">
-        <View className="flex-row items-stretch gap-app-small">
+        <View className="flex-row flex-wrap items-stretch gap-app-small">
           {landscape ? programButton : null}
           {actions.map(action => (
             <Pressable
@@ -164,11 +164,11 @@ export default function TimerControls({
               accessibilityState={{ disabled: action.disabled }}
               disabled={action.disabled}
               onPress={action.onPress}
-              className="min-h-app-touch flex-1 flex-row items-center justify-center gap-app-small rounded-app-card px-app-medium py-app-small active:opacity-75 disabled:opacity-50"
+              className="min-h-app-touch min-w-app-stat flex-1 flex-row items-center justify-center gap-app-small rounded-app-button px-app-medium py-app-small active:opacity-75 disabled:opacity-50"
               style={{ backgroundColor: action.key === 'running' ? fullscreenTheme.start : fullscreenTheme.restart, minHeight: landscape ? undefined : fullscreenTheme.portraitControlHeight }}
             >
-              <AppIcon name={action.icon} color={fullscreenTheme.text} size={18} />
-              <Text className="flex-shrink text-center text-sm font-bold" style={{ color: fullscreenTheme.text }}>
+              <AppIcon name={action.icon} color={action.key === 'running' ? fullscreenTheme.onStart : fullscreenTheme.text} size={18} />
+              <Text className="flex-shrink text-center text-sm font-bold" style={{ color: action.key === 'running' ? fullscreenTheme.onStart : fullscreenTheme.text }}>
                 {landscape ? action.label.toUpperCase() : action.label}
               </Text>
             </Pressable>

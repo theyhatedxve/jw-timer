@@ -32,12 +32,6 @@ export default function FullscreenTimerView({
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {landscape ? (
-        <View
-          accessible={false} pointerEvents="none"
-          style={{ position: 'absolute', left: spacing.small, top: spacing.medium, bottom: spacing.medium, width: theme.railWidth, borderRadius: theme.railWidth, backgroundColor: model.overtime ? colors.overtime : theme.accent }}
-        />
-      ) : null}
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1, minHeight: landscape ? theme.landscapeMinHeight : theme.portraitMinHeight,
@@ -46,16 +40,16 @@ export default function FullscreenTimerView({
       >
         {!landscape ? (
           <View className="flex-row flex-wrap items-center justify-between gap-app-small">
+            <FullscreenTimerStatus stateLabel={model.stateLabel} status={model.timer.status} overtime={model.overtime} />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={text.exitFullscreen}
               onPress={model.toggleFullscreen}
-              className="min-h-app-touch flex-row items-center gap-app-small active:opacity-75"
+              className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button active:opacity-75"
+              style={{ backgroundColor: theme.panel }}
             >
-              <AppIcon name="chevronLeft" color={colors.muted} size={20} />
-              <Text className="text-xs font-semibold" style={{ color: colors.muted }}>{text.exitFullscreen.toUpperCase()}</Text>
+              <AppIcon name="close" color={theme.text} size={20} />
             </Pressable>
-            <FullscreenTimerStatus stateLabel={model.stateLabel} status={model.timer.status} overtime={model.overtime} />
           </View>
         ) : null}
 

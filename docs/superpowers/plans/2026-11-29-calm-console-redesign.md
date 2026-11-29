@@ -133,3 +133,29 @@ Owner acceptance remains pending:
   continuity while paused/overtime; fullscreen portrait/landscape regression.
 
 Next bounded batch: Fullscreen design after owner validation.
+
+
+## Fullscreen batch execution
+
+Owner reported Timer/agenda checks complete and requested Graphify again.
+Fullscreen defaults now follow the Calm Console green stage and mint primary
+action with dark ink. Restart/Program are quieter; actions wrap and retain 48 dp
+touch areas. Portrait Exit is top-right, landscape placement remains beside
+status. Decorative landscape rail removed; meeting title retains natural case.
+Existing sizing, analog geometry, customization, preview, commands and locks remain.
+
+Source gate: PASS. Four changed TypeScript files parsed without syntax diagnostics.
+Scoped whitespace checks passed. Owner typecheck, tests and visual proof remain
+pending. No tests, typecheck, builds or app launches were run by the agent.
+Graph query initially failed because the saved index was absent. AST-only update
+rebuilt 2461 nodes and a subsequent fullscreen query succeeded; document semantic
+indexing was not run.
+
+Owner acceptance:
+- npm.cmd run typecheck
+- npx.cmd --no-install tsx --test tests/fullscreenTimer.test.ts tests/timerPresentation.test.ts
+- Digital/Hybrid/Analog, all digit sizes, title/progress toggles, custom colors,
+  normal/warning/overtime, portrait/landscape, narrow/200 percent text, TalkBack,
+  selection locks, manual advance, reset confirmation, awake and Android Back.
+
+Next bounded batch: Settings and supporting detail routes after owner validation.

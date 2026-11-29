@@ -91,7 +91,7 @@ export default function FullscreenTimerFace({
       }}>
         <View style={{ flex: landscape ? 1 : undefined, gap: spacing.small }}>
           <Text className="text-sm font-semibold" style={{ color: colors.muted, textAlign: landscape ? 'left' : 'center' }}>
-            {meetingTitle.toUpperCase()}
+            {meetingTitle}
           </Text>
           {preferences.showCurrentPart ? (
             <Text accessibilityRole="header" className="text-app-title font-bold" style={{ color: colors.digits, textAlign: landscape ? 'left' : 'center' }}>

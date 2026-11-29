@@ -1,6 +1,6 @@
 # Calm Console / Dark Console Implementation Plan
 
-Status: owner approved sequence; foundation source implementation in progress.
+Status: all seven UI batches implemented; owner reported each batch completed. Final release validation remains pending.
 Mode: Operate, native Android. No app/domain behavior or schema changes.
 Visual authority: SPEC.md Concept2.0 and four boards under the owner's
 Downloads/JW_Timer_Quiet_Focus_V2_Design_Pack/New folder. Concept1 is historical.
@@ -206,3 +206,21 @@ Owner commands: npm.cmd run typecheck;
 npx.cmd --no-install tsx --test tests/onboarding.test.ts tests/appReset.test.ts.
 
 Next: final feature-parity and owner verification before release preparation.
+
+
+## Final handoff and release gate (2026-11-29)
+
+Owner reported onboarding completed. This handoff records the final acceptance
+checklist in docs/ANDROID_RELEASE_BUILDS.md. Current package.json, app.config.ts
+and generated android/app/build.gradle all declare 0.0.4 / Android code 4 where
+applicable. EAS production-apk remains standalone APK with local credentials,
+local version source and automatic increments disabled. No release identity or
+signing settings were changed. This is source inspection, not build verification.
+
+Earlier source gates and owner reports remain historical evidence. No tests,
+semantic/syntax checks, builds, app launches, Git commands or Graphify operations
+were run in this final handoff. No full visual, feature-parity or release pass
+is claimed. Owner acceptance must cover the final release checklist before
+distribution. The local build copy is not synchronized by this handoff.
+
+Next: owner final checks, then the existing EAS production-apk build flow.

@@ -228,3 +228,44 @@ copy; changing its version alone would not bring in the new features.
 Owner final typecheck, complete tests and physical-device release checks remain
 required. No build was started or APK produced by this preparation. Use the
 production-apk command above from the active checkout after validation.
+
+
+## Calm Console redesign: final owner checklist
+
+All seven redesign batches are implemented. The owner reported each batch
+completed. Final APK/device acceptance remains pending; this checklist does not
+assert that tests or release verification passed. Run from the active checkout:
+
+```powershell
+cd "D:\App Project to build\JW-Timer"
+npm.cmd run typecheck
+npx.cmd --no-install tsx --test tests/*.test.ts
+```
+
+Record results against the exact source used for the release build. The npm test
+script selects a subset; use the full-suite command above for this release gate.
+
+| Area | Owner acceptance |
+|---|---|
+| Appearance and navigation | Light/Dark/System, cold launch, theme changes while timing, every route, narrow screens, landscape, 200 percent text and TalkBack. |
+| Home | Real next-meeting/profile/session data, shortcuts, empty/error states and bundled artwork offline. |
+| Programs | Both meeting types, calendar/week navigation, source selection, part add/edit/delete and Open timer. |
+| Online and PDF import | Whole current Midweek workbook issue, monthly Weekend, supported English/Waray PDFs, songs/durations, saved/skipped counts, retry/cancel and offline relaunch. Saved programs remain intact. |
+| Timer | Manual Start/Pause/Resume/Restart, running chooser locks, per-part elapsed history, session-only edits, threshold colors, overtime and stable estimated finish. |
+| Recovery | Tab changes retain progress; up-to-one-hour running recovery includes downtime; over-one-hour recovery restores a paused checkpoint excluding downtime. |
+| Agenda | Selected part, menu actions, retained elapsed time, reset-to-program-defaults confirmation and cancellation. |
+| Fullscreen | Digital/Hybrid/Analog, portrait/landscape, independent colors/sizes/toggles, previews, keep awake, overtime advance, Exit and Android Back without stuck orientation. |
+| Profile | Setup later, profile-required imports, validation/review, weekday/time/timezone changes and existing-program rescheduling with conflict handling. |
+| Backup and restore | Shared password for export/decryption, export confirmation, invalid-file/password feedback, preview, destructive confirmation/cancel and isolated restore/restart. Use disposable data for restore acceptance. |
+| Updates and reset | Download/cancel/install states and integrity rejection; reset cancellation and confirmed reset with disposable data, returning to onboarding. |
+| Onboarding | Four pages/artworks, Get started/Next/Set up now/Do it later, Back, completion persistence and reachable actions with large text. |
+
+After checks pass, follow the existing archive inspection and production-apk
+build steps above. Keep the current package/signing key. Install the resulting
+APK over the previous signed release without uninstalling, verify saved data and
+version, then repeat the critical offline/timer/orientation flows on the APK.
+Do not assume an EAS build proves runtime or upgrade compatibility.
+
+If version code 4 has already shipped, choose a higher code before distributing
+a further update; do not silently reuse a published release identity. This
+handoff keeps 0.0.4 / code 4 unchanged. No credentials were read or changed.

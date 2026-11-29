@@ -1759,3 +1759,26 @@ at the bottom for short content and scrolls with long content so it stays reacha
 Only onboarding presentation, strings, eight bundled PNGs and relevant docs changed.
 Owner requested no tests, Git commands or Graphify; none were run. Automated,
 rendered and device validation remain pending.
+
+
+## Startup loading readiness (2026-11-29)
+
+The existing branded loading surface and version label now remain above the
+initial navigation tree until local profile loading settles and NavigationContainer
+signals readiness, followed by the initial animation frame. The navigator stays
+mounted beneath the surface so it can finish initialization. Touch and screen
+reader access to the covered content are disabled while loading. The navigation
+linking fallback uses the same loading surface. No fixed-duration timeout is used.
+
+Reset checking retains its existing loader. Appearance/fullscreen/onboarding
+preferences use their existing synchronous initialization. Profile or onboarding
+load failures expose the existing error/retry UI instead of being hidden forever.
+Reset unmounts the application and starts a fresh readiness gate. Startup does not
+wait for optional network update checks or lazy, unopened routes. This gate covers
+React application initialization; native/JavaScript bundle startup still uses the
+platform launch surface. No new native dependency or persistence is introduced.
+
+Owner requested edits only: no tests, typecheck, builds, Git or Graphify ran.
+Owner should cold-launch configured and first-use installs, open a deep link,
+exercise profile retry and reset, and confirm no Home/onboarding flash while
+loading. Check version label, both themes, TalkBack and offline startup.

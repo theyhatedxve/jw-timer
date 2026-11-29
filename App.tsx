@@ -1,5 +1,10 @@
 import './global.css';
 
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import StartupLoadingScreen from './src/frontend/components/common/StartupLoadingScreen';
+import { useLocalProfile } from './src/frontend/hooks/useLocalProfile';
+
 import { AppUpdateProvider } from './src/frontend/context/AppUpdateContext';
 import { appUpdateService } from './src/bootstrap/appUpdateDependencies';
 
@@ -26,7 +31,53 @@ import { linking } from './src/frontend/navigation/linking';
 import { profileService } from './src/bootstrap/profileDependencies';
 import { appearanceService } from './src/bootstrap/appearanceDependencies';
 import { onboardingService } from './src/bootstrap/onboardingDependencies';
-import { OnboardingProvider } from './src/frontend/context/OnboardingContext';
+import { OnboardingProvider, useOnboarding } from './src/frontend/context/OnboardingContext';
+
+function StartupNavigation({ navigationTheme }: {
+  readonly navigationTheme: typeof DefaultTheme;
+}) {
+  const { resolved } = useAppTheme();
+  const { state: profile } = useLocalProfile();
+  const { state: onboarding } = useOnboarding();
+  const [navigationReady, setNavigationReady] = useState(false);
+  const frame = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+  }, []);
+
+  // Failed initialization must expose the existing recovery UI, not an endless loader.
+  const failed = profile.status === 'error' ||
+    (profile.status === 'ready' && profile.profile === null && !onboarding.ok);
+  const loading = !failed && (profile.status === 'loading' || !navigationReady);
+
+  return (
+    <View style={startupStyles.fill}>
+      <View style={startupStyles.fill} pointerEvents={loading ? 'none' : 'auto'}
+        accessibilityElementsHidden={loading}
+        importantForAccessibility={loading ? 'no-hide-descendants' : 'auto'}>
+        <NavigationContainer theme={navigationTheme} linking={linking}
+          fallback={<StartupLoadingScreen scheme={resolved} />}
+          onReady={() => {
+            // Keep the loading surface through the initial navigation commit.
+            frame.current = requestAnimationFrame(() => {
+              frame.current = null;
+              setNavigationReady(true);
+            });
+          }}>
+          <AppNavigator />
+        </NavigationContainer>
+      </View>
+      {loading ? (
+        <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
+          <StartupLoadingScreen scheme={resolved} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const startupStyles = StyleSheet.create({ fill: { flex: 1 } });
 
 function ThemedApplication() {
   const { resolved, palette } = useAppTheme();
@@ -51,9 +102,7 @@ function ThemedApplication() {
       <ProfileProvider service={profileService}>
         <OnboardingProvider service={onboardingService}>
           <AppUpdateProvider service={appUpdateService}>
-            <NavigationContainer theme={navigationTheme} linking={linking}>
-              <AppNavigator />
-            </NavigationContainer>
+            <StartupNavigation navigationTheme={navigationTheme} />
           </AppUpdateProvider>
         </OnboardingProvider>
       </ProfileProvider>

@@ -88,3 +88,22 @@ content flow and displacing text/actions. Background now sits inside an explicit
 absolute, noninteractive wrapper; Image width/height are100percent of that bounded
 layer. Card height remains content-driven. No data/handlers changed. Static syntax
 passed; owner visual rerun pending.
+
+
+## Meetings batch execution
+
+Owner reported Home checks complete. Meetings now uses themed segmented tabs,
+Lucide calendar navigation, a saved-program summary, source choices when needed
+and numbered rows with allotted time below the title. Existing model commands,
+part editor/removal, import cancellation and Open timer behavior are preserved.
+No services, persistence, timer logic or import discovery rules changed.
+
+Source gate: PASS after correcting the summary action's accessible label. Static
+syntax parse of four changed TypeScript files: zero diagnostics. Scoped diff
+whitespace checks passed. Owner automated and rendered checks remain pending:
+- npm.cmd run typecheck
+- npx.cmd --no-install tsx --test tests/meetingPlanning.test.ts tests/meetingWeek.test.ts tests/meetingCalendar.test.ts
+- Light/Dark, narrow and large text, TalkBack, calendar/source selection, part
+  editing/removal, WOL/PDF import and cancellation, Open timer.
+
+Next bounded batch: Timer and agenda, after owner validation.

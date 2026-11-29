@@ -7,8 +7,11 @@ import {
 
 export const meetingProgramsEn = {
   title: 'Meeting programs',
-  screenTitle: 'Meetings',
+  screenTitle: 'Meeting programs',
   subtitle: 'Browse and edit weekly programs',
+  storedLocally: 'Programs stored locally',
+  programsCount: (count: number): string => count + (count === 1 ? ' PROGRAM' : ' PROGRAMS'),
+  allotted: (duration: string): string => duration + ' allotted',
   addOrImport: 'Add or import',
   programTitle: { midweek: 'Midweek program', weekend: 'Weekend program' },
   sourcesCount: (count: number) => count + (count === 1 ? ' SOURCE' : ' SOURCES'),

@@ -19,7 +19,7 @@ type Props = ReturnType<typeof useMeetings>;
 const types = ['midweek', 'weekend'] as const;
 
 export default function MeetingsListView(model: Props) {
-  const { palette } = useAppTheme();
+  const { palette, resolved } = useAppTheme();
   const [actionsOpen, setActionsOpen] = useState(false);
   const saved = model.state.status === 'ready' ? model.state.meeting : null;
   const matches = model.state.status === 'ready' ? model.state.matches : [];
@@ -36,7 +36,7 @@ export default function MeetingsListView(model: Props) {
     const label = text.programSources[source] + (sources[source] > 1 ? ' ' + sources[source] : '');
     return { meeting, label };
   });
-  const sourceCount = Object.values(sources).filter(count => count > 0).length;
+  const selectedSource = choices.find(choice => choice.meeting.id === saved?.id)?.label;
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-app-canvas">
@@ -52,13 +52,13 @@ export default function MeetingsListView(model: Props) {
             accessibilityState={{ disabled: model.online.busy }}
             disabled={model.online.busy}
             onPress={() => setActionsOpen(true)}
-            className="min-h-app-touch min-w-app-touch items-center justify-center rounded-full border border-app-border bg-app-surface active:opacity-75 disabled:opacity-50"
+            className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button border border-app-divider bg-app-surface active:opacity-75 disabled:opacity-50"
           >
             <AppIcon name="plus" color={palette.brand} size={spacing.large} />
           </Pressable>
         </View>
 
-        <View accessibilityRole="tablist" className="flex-row rounded-app-card border border-app-border bg-app-surface p-1">
+        <View accessibilityRole="tablist" className="flex-row rounded-app-button bg-app-selection p-1">
           {types.map(type => {
             const selected = model.meetingType === type;
             return (
@@ -67,9 +67,9 @@ export default function MeetingsListView(model: Props) {
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
                 onPress={() => model.selectType(type)}
-                className={'min-h-app-touch flex-1 items-center justify-center rounded-app-card px-app-small py-app-small active:opacity-75 ' + (selected ? 'bg-app-brand' : 'bg-app-surface')}
+                className={'min-h-app-touch flex-1 items-center justify-center rounded-app-button px-app-small py-app-small active:opacity-75 ' + (selected ? (resolved === 'dark' ? 'bg-app-brand' : 'bg-app-surface') : '')}
               >
-                <Text className={'text-center text-app-body font-bold ' + (selected ? 'text-app-onBrand' : 'text-app-secondary')}>{text.types[type]}</Text>
+                <Text className={'text-center text-app-body font-bold ' + (selected ? (resolved === 'dark' ? 'text-app-onBrand' : 'text-app-onSelection') : 'text-app-secondary')}>{text.types[type]}</Text>
               </Pressable>
             );
           })}
@@ -104,12 +104,12 @@ export default function MeetingsListView(model: Props) {
           <>
             <View className="gap-app-small">
               <View className="flex-row flex-wrap items-center justify-between gap-app-small">
-                <Text accessibilityRole="header" className="text-xl font-bold text-app-text">{text.chooseProgram}</Text>
+                <Text className="flex-shrink text-sm text-app-secondary">{text.storedLocally}</Text>
                 <View className="rounded-full px-app-medium py-app-small" style={{ backgroundColor: palette.selection }}>
-                  <Text className="text-xs font-semibold text-app-secondary">{text.sourcesCount(sourceCount)}</Text>
+                  <Text className="text-xs font-semibold text-app-onSelection">{text.programsCount(matches.length)}</Text>
                 </View>
               </View>
-              <View className="flex-row flex-wrap gap-app-small">
+              {choices.length > 1 ? <View className="flex-row flex-wrap gap-app-small">
                 {choices.map(({ meeting, label }) => {
                   const selected = meeting.id === saved.id;
                   return (
@@ -126,11 +126,21 @@ export default function MeetingsListView(model: Props) {
                     </Pressable>
                   );
                 })}
-              </View>
+              </View> : null}
             </View>
-            <View className="gap-app-small">
-              <Text accessibilityRole="header" className="text-2xl font-bold text-app-text">{text.programTitle[model.meetingType]}</Text>
+            <View className="gap-app-small rounded-app-card bg-app-selection p-app-medium">
+              <View className="flex-row flex-wrap items-center justify-between gap-app-small">
+                <Text className="text-sm font-semibold text-app-onSelection">{selectedSource}</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={text.addOrImport}
+                  disabled={model.online.busy} accessibilityState={{ disabled: model.online.busy }}
+                  onPress={() => setActionsOpen(true)}
+                  className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button active:opacity-75 disabled:opacity-50">
+                  <AppIcon name="plus" color={palette.onSelection} size={20} />
+                </Pressable>
+              </View>
+              <Text accessibilityRole="header" className="text-xl font-bold text-app-text">{saved.draft.title}</Text>
               <Text className="text-sm text-app-secondary">{text.timedSummary(timedParts.length, seconds)}</Text>
+              <Text className="text-sm text-app-secondary">{text.editPartHint}</Text>
             </View>
             <MeetingAgenda
               key={saved.id + ':' + saved.revision}
@@ -151,7 +161,7 @@ export default function MeetingsListView(model: Props) {
             accessibilityState={{ disabled: !canOpenTimer }}
             disabled={!canOpenTimer}
             onPress={() => model.openTimer(saved.id)}
-            className="min-h-app-touch flex-row items-center justify-center gap-app-small rounded-app-card bg-app-brand p-app-medium active:opacity-75 disabled:opacity-50"
+            className="min-h-app-touch flex-row items-center justify-center gap-app-small rounded-app-button bg-app-brand px-app-medium py-app-small active:opacity-75 disabled:opacity-50"
           >
             <AppIcon name="play" color={palette.onBrand} size={spacing.medium} />
             <Text className="text-center text-app-body font-bold text-app-onBrand">{text.timer}</Text>

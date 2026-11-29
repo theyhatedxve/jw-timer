@@ -3,6 +3,8 @@ import { Pressable, Text, View } from 'react-native';
 
 import { meetingProgramsEn as text } from '../../../constants/strings/meetingProgramsEn';
 import MeetingDateDialog from './MeetingDateDialog';
+import AppIcon from '../common/AppIcon';
+import { useAppTheme } from '../../context/AppearanceContext';
 
 interface Props {
   readonly week: string | null;
@@ -15,9 +17,10 @@ interface Props {
 
 export default function MeetingWeekPicker(model: Props) {
   const [dateDialog, setDateDialog] = useState(false);
+  const { palette } = useAppTheme();
   return (
     <>
-      <View className="flex-row items-center gap-app-small rounded-app-card border border-app-border bg-app-surface p-app-small">
+      <View className="flex-row items-center gap-app-small rounded-app-button border border-app-divider bg-app-surface p-app-small">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={text.previous}
@@ -26,7 +29,7 @@ export default function MeetingWeekPicker(model: Props) {
           onPress={model.previousWeek}
           className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button active:opacity-75 disabled:opacity-50"
         >
-          <Text accessible={false} className="text-app-title text-app-secondary">{text.previousSymbol}</Text>
+          <AppIcon name="chevronLeft" color={palette.secondary} size={20} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -47,7 +50,7 @@ export default function MeetingWeekPicker(model: Props) {
           onPress={model.nextWeek}
           className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button active:opacity-75 disabled:opacity-50"
         >
-          <Text accessible={false} className="text-app-title text-app-secondary">{text.nextSymbol}</Text>
+          <AppIcon name="chevronRight" color={palette.secondary} size={20} />
         </Pressable>
       </View>
       {dateDialog ? (

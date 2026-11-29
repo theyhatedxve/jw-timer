@@ -1647,3 +1647,19 @@ Source/static checks do not prove visual fidelity. Owner checks include both
 themes, long names, 200percent font, TalkBack, actual callback routes, loading/
 empty/error cases and offline bundled assets. Services, SQLite, timer lifecycle
 and import rules were not changed by this batch.
+
+
+## Calm Console Meetings redesign (2026-11-29)
+
+Meetings uses themed Midweek/Weekend tabs, the existing calendar picker, a local
+program count and a tinted summary of the selected saved program. Multiple saved
+sources retain their selection controls; one source is identified in the summary.
+Numbered agenda rows show each title and allotted duration with expandable editing.
+Existing add/import, part save/removal, busy/cancel/error states and Open timer
+actions retain their handlers. WOL issue/month rules and PDF persistence are unchanged.
+
+Source review passed after correcting the summary action label to Add or import.
+Four changed TypeScript files parsed without syntax diagnostics; scoped whitespace
+checks passed. Semantic typecheck, tests and device checks remain owner-run.
+Check both themes, narrow screens, large text, TalkBack, source switching, calendar,
+part editing/removal and import cancellation. No tests, builds or app launches ran.

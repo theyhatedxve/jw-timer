@@ -1292,3 +1292,27 @@ OnboardingMark. General interface icons remain Lucide.
 Owner-run typecheck, native rebuild/install, launcher and onboarding
 visual checks remain pending. A Metro reload updates JS content but
 does not replace an installed launcher's native icon.
+
+## Timer session editing - 0.0.3
+
+In the regular Timer screen, expand Choose timer. Each timer name has a separate
+Edit button on the right, including the selected row. Editing is available only
+while the session is Ready or Paused. Running, completed, recovery, and storage
+error states cannot save edits.
+
+The editor changes the title and allotted duration (minutes and seconds,
+1 second through 24 hours). Save validates the existing session snapshot, preserves
+part IDs, selection, status, and all elapsed progress, and writes only the timer
+checkpoint. A shortened duration may put existing progress into overtime.
+Saved meeting records and their revisions remain unchanged.
+
+Cancel discards the draft. Switching screens, backgrounding, or replacing the
+program closes the editor; a stale editor cannot save into another program.
+Recovery retains the session edits. Reset all timers or reopening the saved
+program from Meetings restores saved defaults. Fullscreen controls stay as before.
+
+Owner checks: edit selected and other parts while paused, preserve elapsed time,
+shorten below elapsed for overtime, verify remaining/estimated finish, recover
+the checkpoint, cancel drafts, reject blank titles/invalid durations, and confirm
+Meetings is unchanged. Confirm no edits while running and no stale saves after
+navigation or reset. Typecheck and timerAgenda tests remain owner-run.

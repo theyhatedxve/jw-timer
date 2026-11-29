@@ -19,6 +19,7 @@ import {
 } from '../src/backend/domain/timer/timerProgram';
 
 import {
+  editSessionPart,
   estimatedProgramFinishMs,
   remainingProgramMs,
   selectProgramPart,
@@ -188,4 +189,56 @@ test('initial ready estimate includes all upcoming parts and completion retains 
   assert.equal(estimatedProgramFinishMs(program, ready, 5000, 105000, 130000), 135000);
   const completed = next(next(ready, 0, [10000, 20000]), 0, [10000, 20000]);
   assert.equal(estimatedProgramFinishMs(program, completed, 60000, 160000, 130000), 130000);
+});
+
+test('editing the active session timer preserves elapsed time, progress and source program', () => {
+  let timer = pause(start(selectProgramPart(program, 0), 0), 4000);
+  timer = { ...timer, partElapsedMs: [4000, 7000] };
+  const before = structuredClone(program);
+  const edited = editSessionPart(program, timer, 0, '  Updated timer  ', 3000, 4000);
+  assert.deepEqual(program, before);
+  assert.equal(edited.program.parts[0]?.title, 'Updated timer');
+  assert.equal(edited.program.parts[0]?.durationMs, 3000);
+  assert.equal(edited.program.parts[0]?.id, program.parts[0]?.id);
+  assert.equal(edited.timer.status, 'paused');
+  assert.equal(edited.timer.durationMs, 3000);
+  assert.equal(elapsed(edited.timer, 50_000), 4000);
+  assert.deepEqual(edited.timer.partElapsedMs, [4000, 7000]);
+  const saved = makeSessionCheckpoint(edited.program, edited.timer, 4000, 123);
+  assert.equal(parseSessionCheckpoint(saved).program.parts[0]?.durationMs, 3000);
+  assert.equal(elapsed(restoreSession(saved), 50_000), 4000);
+});
+
+test('editing a different session part leaves the current timer untouched and updates remaining time', () => {
+  const timer = pause(start(selectProgramPart(program, 0), 0), 4000);
+  const edited = editSessionPart(program, timer, 1, 'Later part', 50_000, 4000);
+  assert.equal(edited.timer, timer);
+  assert.equal(edited.program.parts[0], program.parts[0]);
+  assert.equal(edited.program.parts[1]?.id, program.parts[1]?.id);
+  assert.equal(remainingProgramMs(edited.program, edited.timer, 4000), 56_000);
+  assert.equal(remainingProgramMs(program, timer, 4000), 26_000);
+});
+
+test('session edits reject running, completed, invalid input and incompatible snapshots', () => {
+  const ready = selectProgramPart(program, 0);
+  assert.throws(() => editSessionPart(program, start(ready, 0), 0, 'Title', 1000, 100));
+  assert.throws(() => editSessionPart(program, { ...ready, status: 'completed' }, 0, 'Title', 1000, 100));
+  for (const index of [-1, 0.5, 2]) {
+    assert.throws(() => editSessionPart(program, ready, index, 'Title', 1000, 0));
+  }
+  for (const duration of [0, -1, 86_400_001, 1.5, NaN, Infinity]) {
+    assert.throws(() => editSessionPart(program, ready, 0, 'Title', duration, 0));
+  }
+  for (const title of ['', '  ', 'x'.repeat(201)]) {
+    assert.throws(() => editSessionPart(program, ready, 0, title, 1000, 0));
+  }
+  assert.throws(() => editSessionPart(program, { ...ready, durationMs: 999 }, 0, 'Title', 1000, 0));
+});
+
+test('ready session edits keep the timer ready and allow the duration limit', () => {
+  const ready = selectProgramPart(program, 0);
+  const edited = editSessionPart(program, ready, 0, 'Full day', 86_400_000, 0);
+  assert.equal(edited.timer.status, 'ready');
+  assert.equal(elapsed(edited.timer, 99_000), 0);
+  assert.equal(edited.timer.durationMs, 86_400_000);
 });

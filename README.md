@@ -68,6 +68,8 @@ Open a saved program's actions in Meetings to edit its parts, add a timer, or de
 4. Pause before using the program picker to select a different part. Each part retains its elapsed time.
 5. At zero, timing continues into overtime until you advance or finish the program.
 
+While Ready or Paused, expand **Choose timer** and tap **Edit** beside a timer to change its title and duration for this session only. Elapsed time is kept, including overtime. Saved meeting programs stay unchanged. Edits remain in the recoverable session checkpoint; **Reset all timers** or reopening the program from Meetings restores saved meeting defaults.
+
 The timer keeps running when you switch app tabs. Leaving the app pauses it. Saved checkpoints let you recover the previous session after reopening. Abrupt interruptions can recover from the most recent checkpoint.
 
 The agenda shows all parts and an estimated finish time. **Reset all timers** reloads saved meeting defaults and clears session progress.

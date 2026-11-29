@@ -47,6 +47,7 @@ import type {
 } from '../navigation/types';
 
 import {
+  editSessionPart,
   switchProgramPart,
 } from '../../backend/domain/timer/timerAgenda';
 
@@ -626,6 +627,16 @@ function selectPart(index: number) {
   );
 }
 
+  function editPart(index: number, title: string, durationMs: number, expectedProgram: TimerProgram): boolean {
+    if (!canControl() || !navigation.isFocused() || AppState.currentState !== 'active' ||
+        current.current.program !== expectedProgram) return false;
+    try {
+      const value = current.current;
+      return commit(editSessionPart(value.program, value.timer, index, title, durationMs, performance.now()));
+    } catch {
+      return false;
+    }
+  }
   function openPartMenu(index: number) {
     if (!canControl()) return;
 
@@ -755,6 +766,7 @@ function selectPart(index: number) {
 
     nowMs: now,
     openPartMenu,
+    editPart,
     openSettings: () => navigation.navigate('Settings'),
   };
 }

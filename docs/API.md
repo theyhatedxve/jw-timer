@@ -466,3 +466,17 @@ remain owner-run device acceptance checks. A new native build is required.
 
 References: [Android install-source permission](https://developer.android.com/reference/android/content/pm/PackageManager#canRequestPackageInstalls()),
 [FileProvider](https://developer.android.com/reference/androidx/core/content/FileProvider).
+
+## Session-only timer editing - 0.0.3
+
+The owner chose session-only edits from the regular Timer screen. The pure
+editSessionPart policy in backend/domain/timer/timerAgenda.ts accepts a valid
+Ready/Paused snapshot, part index, title, and duration. It returns a new program
+snapshot and matching timer state without changing meeting records or elapsed
+history. Existing timer-program validation and duration limits apply.
+
+useTimerSession.editPart requires an active focused screen and the same program
+snapshot that opened the editor. It persists through the existing checkpoint
+service before publishing the new UI state. Failed writes keep the previous
+snapshot and use the existing storage-error recovery path. No database migration
+or new meeting-write capability is introduced.

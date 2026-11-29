@@ -1,11 +1,10 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { sectionColors } from '../../../constants/meetingProgramTheme';
 import { timerEn as text } from '../../../constants/strings/timerEn';
-import { timerPresentationEn } from '../../../constants/strings/timerPresentationEn';
 
 import { useAppTheme } from '../../context/AppearanceContext';
 import type { TimerAgendaRow } from '../../hooks/useTimerAgenda';
+import AppIcon from '../common/AppIcon';
 
 export default function TimerAgendaCard({
   row,
@@ -16,27 +15,14 @@ export default function TimerAgendaCard({
   readonly disabled: boolean;
   readonly onMenu: (index: number) => void;
 }) {
-  const { palette, resolved } = useAppTheme();
-  const section = sectionColors(row.sectionTitle, resolved, palette);
+  const { palette } = useAppTheme();
 
   return (
     <View className="gap-app-small pb-app-medium">
       {row.startsSection ? (
-        <View
-          className="rounded-app-button border p-app-small"
-          style={{
-            backgroundColor: section.background,
-            borderColor: section.border,
-          }}
-        >
-          <Text
-            accessibilityRole="header"
-            className="text-app-body font-bold"
-            style={{ color: section.text }}
-          >
-            {row.sectionTitle}
-          </Text>
-        </View>
+        <Text accessibilityRole="header" className="text-sm font-semibold text-app-secondary">
+          {row.sectionTitle}
+        </Text>
       ) : null}
 
       <View
@@ -45,15 +31,18 @@ export default function TimerAgendaCard({
           backgroundColor: row.current
             ? palette.selection
             : palette.surface,
-          borderColor: row.current ? palette.brand : palette.border,
+          borderColor: row.current ? palette.brand : palette.divider,
         }}
       >
-        <Text className="text-app-body font-semibold text-app-text">
-          {row.title}
-        </Text>
+        <View className="flex-row items-start gap-app-small">
+          <View accessible={false} className="min-w-8 items-center rounded-app-button bg-app-selection p-1">
+            <Text className="text-xs font-bold text-app-onSelection">{String(row.index + 1).padStart(2, '0')}</Text>
+          </View>
+          <Text className="flex-1 text-app-body font-semibold text-app-text">{row.title}</Text>
+        </View>
 
         {row.current ? (
-          <Text className="text-app-body text-app-secondary">
+          <Text className="text-sm font-semibold text-app-onSelection">
             {text.selectedPart}
           </Text>
         ) : null}
@@ -88,9 +77,7 @@ export default function TimerAgendaCard({
             onPress={() => onMenu(row.index)}
             className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button active:opacity-75 disabled:opacity-50"
           >
-            <Text accessible={false} className="text-app-title text-app-text">
-              {timerPresentationEn.menuSymbol}
-            </Text>
+            <AppIcon name="list" color={palette.onSelection} size={20} />
           </Pressable>
         </View>
       </View>

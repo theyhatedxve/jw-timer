@@ -1663,3 +1663,27 @@ Four changed TypeScript files parsed without syntax diagnostics; scoped whitespa
 checks passed. Semantic typecheck, tests and device checks remain owner-run.
 Check both themes, narrow screens, large text, TalkBack, source switching, calendar,
 part editing/removal and import cancellation. No tests, builds or app launches ran.
+
+
+## Calm Console Timer and agenda redesign (2026-11-29)
+
+The regular Timer screen uses a deep-green countdown stage in both app themes.
+Part position precedes the digits; the title and allotted duration sit below.
+Existing semantic green/yellow/red digits and elapsed progress remain. Start,
+Pause and Resume stay primary; Restart part and fullscreen use quieter controls.
+The full-width Choose timer control retains the existing locked-while-running
+chooser and session-only edit actions. The header agenda shortcut remains.
+
+Next-part selection retains its running lock. Estimated finish and current time
+share a wrapping facts row, preserving estimate notes and the actual timezone.
+Agenda rows use neutral section headings, numbered parts, a tinted selected row
+with a full outline and explicit selected text, plus the existing part-menu action.
+Reset all and Close agenda use secondary button presentation; reset confirmation
+and all callbacks remain unchanged. Fullscreen layout/customization and all timer,
+recovery, checkpoint and estimated-finish rules are unchanged.
+
+Source review and syntax checks passed. Owner typecheck, timer tests and rendered
+checks remain pending. Check both themes, long titles, narrow/large-text layouts,
+TalkBack, running selection locks, session edits, restart/reset confirmation,
+warning/overtime, time facts and fullscreen regression. Graphify was not used at
+the owner's request. No tests, builds or app launches were run by the agent.

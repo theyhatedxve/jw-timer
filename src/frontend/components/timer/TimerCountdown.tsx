@@ -26,12 +26,9 @@ export default function TimerCountdown({
       className="gap-app-large p-app-large"
       style={{ backgroundColor: timerPresentation.sessionBackground, borderRadius: timerPresentation.sessionRadius }}
     >
-      <View className="gap-app-small">
-        <Text className="text-center text-xs font-bold" style={{ color: timerPresentation.sessionMuted }}>{text.current.toUpperCase()}</Text>
-        <Text accessibilityRole="header" className="text-center text-xl font-bold" style={{ color: timerPresentation.sessionText }}>
-          {model.partTitle}
-        </Text>
-      </View>
+      <Text className="text-sm" style={{ color: timerPresentation.sessionMuted }}>
+        {text.partPosition(model.timer.partIndex + 1, model.program.parts.length)}
+      </Text>
       <Text
         accessibilityLabel={model.stateLabel + ': ' + model.digits}
         accessibilityLiveRegion="none"
@@ -42,7 +39,12 @@ export default function TimerCountdown({
       >
         {model.digits}
       </Text>
-      <Text className="text-center text-app-body" style={{ color: timerPresentation.sessionMuted }}>{text.allotted(durationLabel)}</Text>
+      <View className="gap-app-small">
+        <Text accessibilityRole="header" className="text-center text-xl font-bold" style={{ color: timerPresentation.sessionText }}>
+          {model.partTitle}
+        </Text>
+        <Text className="text-center text-sm" style={{ color: timerPresentation.sessionMuted }}>{text.allotted(durationLabel)}</Text>
+      </View>
       <View className="gap-app-small">
         <View
           accessibilityRole="progressbar"

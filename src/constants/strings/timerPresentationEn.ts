@@ -1,6 +1,6 @@
 export const timerPresentationEn = {
   title: 'Meeting timer',
-  screenTitle: 'Timer',
+  screenTitle: 'Meeting timer',
   meetingTypes: { midweek: 'Midweek', weekend: 'Weekend' },
   enterFullscreen: 'Enter fullscreen',
   fullscreenMeetingTypes: { midweek: 'Midweek meeting', weekend: 'Weekend meeting' },
@@ -22,6 +22,7 @@ export const timerPresentationEn = {
     'Every part waits for Start. At zero, timing continues into overtime until you advance.',
   loading: 'Loading your timer…',
   current: 'Current part',
+  partPosition: (index: number, count: number): string => `Part ${index} of ${count}`,
   next: 'Next part',
   progress: 'Elapsed portion of allotted time',
   showAgenda: 'Show program agenda',

@@ -26,12 +26,12 @@ export const timerLayout = {
 } as const;
 
 export const timerPresentation = {
-  sessionBackground: '#16323B',
+  sessionBackground: '#163F3B',
   sessionText: '#FFFFFF',
   sessionMuted: '#B8E8DE',
   sessionTrack: '#45656D',
   sessionOvertime: '#FFB4B8',
-  sessionRadius: 28,
+  sessionRadius: 20,
   sessionRestartBackground: '#B54D52',
   sessionControlHeight: 64,
   progressHeight: 10,

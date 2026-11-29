@@ -14,7 +14,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useKeepAwake } from 'expo-keep-awake';
 
 import { timerEn as text } from '../../../constants/strings/timerEn';
-import { timerPresentation } from '../../../constants/timerTheme';
 import { formatCompactMeetingWeek } from '../../../constants/strings/programFormatting';
 import { meetingWeek } from '../../../backend/domain/meetings/meetingWeek';
 import { timerPresentationEn as presentation } from '../../../constants/strings/timerPresentationEn';
@@ -28,7 +27,6 @@ import type { useTimerSession } from '../../hooks/useTimerSession';
 import { styles } from '../../styles/timer/timerPresentation.styles';
 
 import AppButton from '../common/AppButton';
-import AppCard from '../common/AppCard';
 import AppIcon from '../common/AppIcon';
 import TimerAgendaCard from './TimerAgendaCard';
 import TimerControls from './TimerControls';
@@ -113,7 +111,7 @@ export default function TimerSessionView(model: Model) {
                     accessibilityState={{ disabled: !showCountdown }}
                     disabled={!showCountdown}
                     onPress={() => setShowAgenda(true)}
-                    className="min-h-app-touch min-w-app-touch items-center justify-center rounded-full border border-app-border bg-app-surface active:opacity-75 disabled:opacity-50"
+                    className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button border border-app-divider bg-app-surface active:opacity-75 disabled:opacity-50"
                   >
                     <AppIcon name="list" color={palette.brand} size={20} />
                   </Pressable>
@@ -146,27 +144,24 @@ export default function TimerSessionView(model: Model) {
 
             {!model.fullscreen && showCountdown && next ? (
               <View className="gap-app-small">
-                <Text className="text-xs font-bold text-app-secondary">{presentation.upNext}</Text>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={text.chooseTimer + '. ' + next.title}
                   accessibilityState={{ disabled: model.locked || model.timer.status === 'running' }}
                   disabled={model.locked || model.timer.status === 'running'}
                   onPress={() => model.selectPart(model.timer.partIndex + 1)}
-                  className="min-h-app-touch flex-row items-center gap-app-medium rounded-app-card border border-app-border bg-app-surface p-app-medium active:opacity-75 disabled:opacity-50"
+                  className="min-h-app-touch flex-row items-center gap-app-medium rounded-app-card border border-app-divider bg-app-surface p-app-medium active:opacity-75 disabled:opacity-50"
                 >
-                  <View className="rounded-full p-app-small" style={{ backgroundColor: palette.selection }}>
-                    <AppIcon name="list" color={palette.brand} size={24} />
-                  </View>
                   <View className="flex-1 gap-app-small">
-                    <Text className="text-xl font-bold text-app-text">{next.title}</Text>
+                    <Text className="text-sm font-bold text-app-text">{presentation.next}</Text>
+                    <Text className="text-app-body text-app-text">{next.title}</Text>
                     <Text className="text-sm text-app-secondary">
                       {next.durationLabel}{' · '}
                       {(model.timer.partElapsedMs?.[model.timer.partIndex + 1] ?? 0) > 0
                         ? presentation.savedPart : presentation.nextReady}
                     </Text>
                   </View>
-                  <Text accessible={false} className="text-app-title text-app-secondary">{presentation.nextSymbol}</Text>
+                  <AppIcon name="chevronRight" color={palette.secondary} size={20} />
                 </Pressable>
               </View>
             ) : null}
@@ -178,11 +173,10 @@ export default function TimerSessionView(model: Model) {
                 accessibilityState={{ disabled: model.locked }}
                 disabled={model.locked}
                 onPress={model.toggleFullscreen}
-                className="min-h-app-touch flex-row items-center justify-center gap-app-small rounded-app-card p-app-medium active:opacity-75 disabled:opacity-50"
-                style={{ backgroundColor: timerPresentation.sessionBackground }}
+                className="min-h-app-touch flex-row items-center justify-center gap-app-small rounded-app-button border border-app-border bg-app-surface px-app-medium py-app-small active:opacity-75 disabled:opacity-50"
               >
-                <AppIcon name="fullscreen" color={timerPresentation.sessionText} size={22} />
-                <Text className="flex-shrink text-center text-app-body font-bold" style={{ color: timerPresentation.sessionText }}>{presentation.enterFullscreen}</Text>
+                <AppIcon name="fullscreen" color={palette.text} size={20} />
+                <Text className="flex-shrink text-center text-app-body font-bold text-app-text">{presentation.enterFullscreen}</Text>
               </Pressable>
             ) : null}
 
@@ -204,25 +198,18 @@ export default function TimerSessionView(model: Model) {
                   />
                 </View>
 
-                <AppCard>
-                  <Text className="text-app-body text-app-secondary">
-                    {text.currentTime}
-                    {' · '}
-                    {agenda.timezone}
-                  </Text>
-                  <Text accessibilityLiveRegion="none" className="text-app-body font-bold text-app-text">
-                    {agenda.clock}
-                  </Text>
-                </AppCard>
-
-                <AppCard>
-                  <Text accessibilityLiveRegion="none" className="text-app-body text-app-text">
-                    {text.estimatedFinish}: {agenda.estimatedFinish}
-                  </Text>
-                  <Text className="text-app-body text-app-secondary">
-                    {agenda.estimateNote}
-                  </Text>
-                </AppCard>
+                <View className="flex-row flex-wrap gap-app-small">
+                  <View className="min-w-app-stat flex-1 gap-app-small rounded-app-card border border-app-divider bg-app-surface p-app-medium">
+                    <Text className="text-sm text-app-secondary">{text.estimatedFinish}</Text>
+                    <Text accessibilityLiveRegion="none" className="text-xl font-bold tabular-nums text-app-text">{agenda.estimatedFinish}</Text>
+                    <Text className="text-sm text-app-secondary">{agenda.estimateNote}</Text>
+                  </View>
+                  <View className="min-w-app-stat flex-1 gap-app-small rounded-app-card border border-app-divider bg-app-surface p-app-medium">
+                    <Text className="text-sm text-app-secondary">{text.currentTime}</Text>
+                    <Text accessibilityLiveRegion="none" className="text-xl font-bold tabular-nums text-app-text">{agenda.clock}</Text>
+                    <Text className="text-sm text-app-secondary">{agenda.timezone}</Text>
+                  </View>
+                </View>
 
                 <Text className="text-app-body text-app-secondary">
                   {text.snapshotNote}
@@ -263,11 +250,12 @@ export default function TimerSessionView(model: Model) {
                 </Text>
                 <Text className="text-app-body text-app-secondary">{model.program.title}</Text>
                 <AppButton
+                  variant="secondary"
                   label={text.resetAll}
                   disabled={model.locked || model.timer.status === 'running'}
                   onPress={model.confirmResetAll}
                 />
-                <AppButton label={presentation.closeAgenda} onPress={() => setShowAgenda(false)} />
+                <AppButton variant="secondary" label={presentation.closeAgenda} onPress={() => setShowAgenda(false)} />
               </View>
             }
             renderItem={({ item }) => (

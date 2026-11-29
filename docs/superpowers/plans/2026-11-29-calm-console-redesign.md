@@ -107,3 +107,29 @@ whitespace checks passed. Owner automated and rendered checks remain pending:
   editing/removal, WOL/PDF import and cancellation, Open timer.
 
 Next bounded batch: Timer and agenda, after owner validation.
+
+
+## Timer and agenda batch execution
+
+Owner reported Meetings checks complete and authorized this next bounded batch.
+The regular Timer now follows the approved console hierarchy: deep-green stage,
+part position, dominant digits, title/allotment, progress, primary running control
+and quieter restart/fullscreen actions. Next part remains selectable only under
+its existing rules. Time facts use a wrapping row. Agenda uses calm section
+headings, numbered parts, explicit selected styling and the existing part menu.
+
+Source gate: PASS from the finish-gate reviewer. Six changed TypeScript files
+parsed with zero syntax diagnostics. Fullscreen rendering files, engine, hooks,
+services and persistence are unchanged. Shared control changes are confined to
+the regular presentation; independent fullscreen preferences retain precedence.
+Ruling: skip Graphify query/update at the owner's explicit request. Keep owner-only
+test execution and stop after this approved screen batch.
+
+Owner acceptance remains pending:
+- npm.cmd run typecheck
+- npx.cmd --no-install tsx --test tests/timer.test.ts tests/timerProgram.test.ts tests/timerAgenda.test.ts tests/timerPartPresentation.test.ts tests/timerPresentation.test.ts
+- Both themes; long titles; narrow and 200 percent text; TalkBack; chooser locks;
+  session edits; agenda menu and confirmed reset; threshold colors; estimate
+  continuity while paused/overtime; fullscreen portrait/landscape regression.
+
+Next bounded batch: Fullscreen design after owner validation.

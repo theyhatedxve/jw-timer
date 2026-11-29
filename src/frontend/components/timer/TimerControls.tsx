@@ -66,8 +66,8 @@ export default function TimerControls({
       label: model.fullscreen ? text.restart : presentation.restart,
       onPress: model.confirmReset,
       disabled: model.locked,
-      background: model.fullscreen ? timerPresentation.restartBackground : timerPresentation.sessionRestartBackground,
-      foreground: timerPresentation.restartText,
+      background: model.fullscreen ? timerPresentation.restartBackground : palette.raised,
+      foreground: model.fullscreen ? timerPresentation.restartText : palette.text,
     },
   ];
 
@@ -228,16 +228,16 @@ export default function TimerControls({
               accessibilityState={{ disabled: action.disabled }}
               disabled={action.disabled}
               onPress={action.onPress}
-              className="min-h-app-touch flex-row items-center justify-center gap-app-small rounded-app-card p-app-medium active:opacity-75 disabled:opacity-50"
+              className="min-h-app-touch flex-row items-center justify-center gap-app-small rounded-app-button border px-app-medium py-app-small active:opacity-75"
               style={{
-                backgroundColor: action.background,
-                minHeight: timerPresentation.sessionControlHeight,
+                backgroundColor: action.disabled ? palette.disabledSurface : action.background,
+                borderColor: action.key === 'restart' ? palette.border : 'transparent',
               }}
             >
-              <AppIcon name={action.icon} color={action.foreground} size={24} />
+              <AppIcon name={action.icon} color={action.disabled ? palette.disabled : action.foreground} size={20} />
               <Text
                 className="flex-shrink text-center text-app-body font-bold"
-                style={{ color: action.foreground }}
+                style={{ color: action.disabled ? palette.disabled : action.foreground }}
               >
                 {action.label}
               </Text>

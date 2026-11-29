@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Image, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Image, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,7 +11,6 @@ import { useProfileStyles } from '../../styles/profile/profileForm.styles';
 
 import AppIcon, { type AppIconName } from '../common/AppIcon';
 import AppInput from '../common/AppInput';
-import { OnboardingWaves } from '../onboarding/OnboardingArtwork';
 import TimezonePicker from './TimezonePicker';
 import MeetingScheduleFields, { scheduleLabel } from './MeetingScheduleFields';
 
@@ -80,10 +79,8 @@ function ReviewDetail({ label, value, icon }: {
 
 export default function ProfileForm(model: Model) {
   const { draft, saving, reviewing } = model;
-  const { palette } = useAppTheme();
+  const { palette, resolved } = useAppTheme();
   const styles = useProfileStyles();
-  const { width, fontScale } = useWindowDimensions();
-  const stackedHero = width < 360 || fontScale > 1.25;
   const [timezoneOpen, setTimezoneOpen] = useState(false);
   const [nameFocused, setNameFocused] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -124,15 +121,18 @@ export default function ProfileForm(model: Model) {
               </View>
             </View>
 
-            <View style={[styles.hero, stackedHero && styles.stackedHero]}>
-              <View style={[styles.heroCopy, stackedHero && styles.stackedHeroCopy]}>
+            <View style={styles.hero}>
+              <View accessible={false} pointerEvents="none" className="absolute inset-0 overflow-hidden"
+                style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}>
+                <Image source={resolved === 'dark'
+                  ? require('../../assets/illustrations/dark/profile-card-background.png')
+                  : require('../../assets/illustrations/light/profile-card-background.png')}
+                  resizeMode="cover" accessible={false} className="h-full w-full" style={{ width: '100%', height: '100%' }} />
+              </View>
+              <View style={styles.heroCopy}>
                 <Text accessibilityRole="header" style={styles.heroTitle}>{reviewing ? text.reviewTitle : text.title}</Text>
                 <Text style={styles.body}>{text.introduction}</Text>
               </View>
-              <View style={[styles.heroArtwork, stackedHero && styles.stackedHeroArtwork]}>
-                <Image source={require('../../assets/onboarding/meeting-hall.png')} resizeMode="contain" accessible={false} style={styles.hall} />
-              </View>
-              <View accessible={false} pointerEvents="none" style={styles.waves}><OnboardingWaves /></View>
             </View>
 
             <View style={styles.form}>

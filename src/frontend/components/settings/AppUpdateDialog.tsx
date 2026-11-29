@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { appUpdateEn as text } from '../../../constants/strings/appUpdateEn';
 import { spacing } from '../../../constants/theme';
 import AppButton from '../common/AppButton';
+import AppIcon from '../common/AppIcon';
+import { useAppTheme } from '../../context/AppearanceContext';
 
 export type UpdateDownloadPhase = 'offer' | 'downloading' | 'ready' | 'error';
 
@@ -18,14 +20,18 @@ export default function AppUpdateDialog({ version, size, phase, progress, notice
   readonly onInstall: () => void;
   readonly onClose: () => void;
 }) {
+  const { palette } = useAppTheme();
   const title = phase === 'downloading' ? text.downloading
     : phase === 'ready' ? text.ready : text.availableTitle;
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose} supportedOrientations={['portrait', 'landscape']}>
       <SafeAreaView className="flex-1 bg-black/60">
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: spacing.large }}>
-          <View accessibilityViewIsModal className="w-full max-w-lg self-center gap-app-medium rounded-app-card border border-app-border bg-app-surface p-app-large">
-            <Text accessibilityRole="header" className="text-app-title font-bold text-app-text">{title}</Text>
+          <View accessibilityViewIsModal className="w-full max-w-lg self-center gap-app-medium rounded-app-card border border-app-divider bg-app-surface p-app-large">
+            <View className="flex-row items-center gap-app-small">
+              <AppIcon name="bell" color={palette.brand} size={24} />
+              <Text accessibilityRole="header" className="flex-1 text-app-title font-bold text-app-text">{title}</Text>
+            </View>
             <Text className="text-app-body text-app-secondary">{text.availableMessage(version)}</Text>
             <Text className="text-sm text-app-secondary">{text.fileSize(size)}</Text>
             {phase === 'downloading' ? (

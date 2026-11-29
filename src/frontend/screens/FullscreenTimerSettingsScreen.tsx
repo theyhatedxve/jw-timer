@@ -17,6 +17,7 @@ import AppScreen from '../components/common/AppScreen';
 import FullscreenTimerFace from '../components/timer/FullscreenTimerFace';
 import { fullscreenColors } from '../utils/timerPresentation';
 import { useFullscreenTimer } from '../context/FullscreenTimerContext';
+import { useAppTheme } from '../context/AppearanceContext';
 
 const colorFields = ['background', 'digits', 'overtime'] as const;
 const switches = ['showCurrentPart', 'showProgress'] as const;
@@ -29,6 +30,7 @@ const previewSamples = {
 
 export default function FullscreenTimerSettingsScreen() {
   const model = useFullscreenTimer();
+  const { palette } = useAppTheme();
   const [draft, setDraft] = useState(model.preferences);
   const [previewMode, setPreviewMode] = useState<typeof previewModes[number]>('normal');
   const sample = previewSamples[previewMode];
@@ -97,6 +99,7 @@ export default function FullscreenTimerSettingsScreen() {
         {FULLSCREEN_TIMER_DISPLAYS.map(displayMode => (
           <AppButton
             key={displayMode}
+            variant="secondary"
             label={text.displays[displayMode]}
             selected={draft.displayMode === displayMode}
             onPress={() => setDraft(current => ({ ...current, displayMode }))}
@@ -108,10 +111,11 @@ export default function FullscreenTimerSettingsScreen() {
       ) : null}
 
       <Text accessibilityRole="header" className="text-app-body font-bold text-app-text">{text.size}</Text>
-      <View className="flex-row gap-app-small">
+      <View className="flex-row flex-wrap gap-app-small">
         {FULLSCREEN_TIMER_SIZES.map(size => (
-          <View key={size} className="flex-1">
+          <View key={size} className="min-w-app-stat flex-1">
             <AppButton
+              variant="secondary"
               label={text.sizes[size]}
               selected={draft.textSize === size}
               onPress={() => setDraft(current => ({ ...current, textSize: size }))}
@@ -145,6 +149,8 @@ export default function FullscreenTimerSettingsScreen() {
             <Switch
               accessibilityLabel={label}
               value={draft[field]}
+              trackColor={{ false: palette.border, true: palette.brand }}
+              thumbColor={palette.surface}
               onValueChange={value => setDraft(current => ({ ...current, [field]: value }))}
             />
           </View>
@@ -162,7 +168,7 @@ export default function FullscreenTimerSettingsScreen() {
         </Text>
       ) : null}
       <AppButton label={text.save} onPress={() => apply(draft)} />
-      <AppButton label={text.reset} onPress={() => apply(DEFAULT_FULLSCREEN_TIMER)} />
+      <AppButton variant="secondary" label={text.reset} onPress={() => apply(DEFAULT_FULLSCREEN_TIMER)} />
       {model.loadFailed ? (
         <AppButton label={text.retry} onPress={() => {
           const restored = model.reload();

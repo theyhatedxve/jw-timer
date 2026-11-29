@@ -14,5 +14,5 @@ export const appearanceEn = {
     'Appearance could not be saved. Your previous selection remains active.',
   retry: 'Reload saved appearance',
   partial:
-    'Navigation and new components support both themes. Older screens will be updated in later steps.',
+    'System follows your device appearance. Fullscreen timer colors are configured separately.',
 } as const;

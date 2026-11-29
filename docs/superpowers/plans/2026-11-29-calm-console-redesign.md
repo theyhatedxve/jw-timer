@@ -159,3 +159,30 @@ Owner acceptance:
   selection locks, manual advance, reset confirmation, awake and Android Back.
 
 Next bounded batch: Settings and supporting detail routes after owner validation.
+
+
+## Settings and supporting detail batch execution
+
+Owner reported fullscreen checks complete. Settings now follows grouped console
+rows with consistent icons and visible current choices. Appearance uses checked
+radio controls. Fullscreen preferences keep existing preview/save/reset behavior
+with quieter options and wrapping sizes. Profile uses two supplied background
+PNGs and preserves form/review/schedule logic. PDF import and update surfaces use
+existing shared styling and callbacks. Backup export/restore have clear groups;
+the shared password remains above both, and confirmation is export-only.
+
+Source gate: PASS after correcting the shared password placement identified in
+review. Twelve changed TypeScript files parsed without syntax diagnostics; the
+two corrected backup files were parsed again. Scoped whitespace checks passed.
+No services, hooks, schema, import parsers, update integrity checks or security
+policies changed. Graphify code index updated; semantic document indexing not run.
+
+Owner acceptance remains pending:
+- npm.cmd run typecheck
+- npx.cmd --no-install tsx --test tests/appearance.test.ts tests/fullscreenTimer.test.ts tests/profileScope.test.ts tests/profileSchedulePresentation.test.ts tests/meetingSchedule.test.ts tests/backupFormat.test.ts tests/appUpdate.test.ts tests/appReset.test.ts tests/workbookParser.test.ts
+- Both themes/System persistence, narrow/large text and TalkBack; every Settings
+  route; optional/profile-required paths; profile edit/review/schedule save;
+  fullscreen preferences/preview; password focus and backup preview/cancel;
+  PDF import reports/errors; update phases and reset cancellation.
+
+Next bounded batch: Onboarding artwork and composition after owner validation.

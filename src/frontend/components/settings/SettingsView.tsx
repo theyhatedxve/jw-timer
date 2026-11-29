@@ -20,7 +20,7 @@ const groups: readonly {
   readonly key: keyof typeof text.groups;
   readonly ids: readonly string[];
 }[] = [
-  { key: 'general', ids: ['appearance', 'profile', 'app-updates'] },
+  { key: 'general', ids: ['profile', 'appearance', 'app-updates'] },
   { key: 'programs', ids: ['workbook-import'] },
   { key: 'timerData', ids: ['timer-display', 'backups'] },
   { key: 'developer', ids: ['diagnostics', 'backup-checks', 'nativewind-preview'] },
@@ -28,13 +28,13 @@ const groups: readonly {
 ];
 
 const rowIcons: Readonly<Record<string, AppIconName>> = {
-  'app-updates': 'restart',
+  'app-updates': 'bell',
   appearance: 'moon',
-  profile: 'target',
+  profile: 'profile',
   'workbook-import': 'document',
   'timer-display': 'fullscreen',
-  backups: 'database',
-  'reset-app': 'restart',
+  backups: 'shield',
+  'reset-app': 'trash',
   diagnostics: 'target',
   'backup-checks': 'restart',
   'nativewind-preview': 'laptop',
@@ -43,10 +43,11 @@ const labels: Readonly<Record<string, string>> = text.labels;
 const descriptions: Readonly<Record<string, string>> = text.descriptions;
 
 function SettingsRow({
-  action, values,
+  action, values, first,
 }: {
   readonly action: Action;
   readonly values: Props['values'];
+  readonly first: boolean;
 }) {
   const { palette } = useAppTheme();
   const destructive = action.id === 'reset-app';
@@ -59,10 +60,10 @@ function SettingsRow({
       disabled={action.disabled}
       accessibilityState={{ disabled: action.disabled ?? false, busy: action.id === 'app-updates' && action.disabled === true }}
       onPress={action.onPress}
-      style={destructive ? { borderColor: palette.danger } : undefined}
-      className="min-h-app-touch flex-row items-center gap-app-small rounded-app-card border border-app-border bg-app-surface p-app-medium active:opacity-75"
+      style={{ borderTopWidth: first ? 0 : 1, borderTopColor: palette.divider }}
+      className="min-h-app-touch flex-row items-center gap-app-medium bg-app-surface p-app-medium active:opacity-75 disabled:opacity-50"
     >
-      <View className="rounded-full p-app-small" style={{ backgroundColor: palette.selection }}>
+      <View className="rounded-app-button p-app-small" style={{ backgroundColor: palette.selection }}>
         <AppIcon name={rowIcons[action.id] ?? 'settings'} color={destructive ? palette.danger : palette.brand} size={spacing.large} />
       </View>
       <View className="flex-1 gap-1">
@@ -70,8 +71,9 @@ function SettingsRow({
         {action.id === 'app-updates' ? (
           <Text accessibilityLiveRegion="polite" className="text-sm text-app-secondary">{values[action.id]}</Text>
         ) : description ? <Text className="text-sm text-app-secondary">{description}</Text> : null}
+        {action.id !== 'app-updates' && values[action.id] ? <Text className="text-sm font-semibold text-app-onSelection">{values[action.id]}</Text> : null}
       </View>
-      <Text accessible={false} className="text-app-title text-app-secondary">{text.chevron}</Text>
+      <AppIcon name="chevronRight" color={destructive ? palette.danger : palette.secondary} size={20} />
     </Pressable>
   );
 }
@@ -87,7 +89,9 @@ function SettingsGroup({
   return (
     <View className="gap-app-small">
       <Text accessibilityRole="header" className="pb-app-small text-xs font-bold text-app-secondary">{title.toUpperCase()}</Text>
-      {actions.map(action => <SettingsRow key={action.id} action={action} values={values} />)}
+      <View className="overflow-hidden rounded-app-card border border-app-divider bg-app-surface">
+        {actions.map((action, index) => <SettingsRow key={action.id} action={action} values={values} first={index === 0} />)}
+      </View>
     </View>
   );
 }

@@ -2,6 +2,10 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Bell,
+  Circle,
+  CircleDot,
+  Trash2,
   CalendarDays,
   Check,
   ChevronDown,
@@ -41,6 +45,10 @@ import {
 
 const icons = {
   close: X,
+  bell: Bell,
+  circle: Circle,
+  selectedRadio: CircleDot,
+  trash: Trash2,
   edit: Pencil,
   arrowLeft: ArrowLeft,
   clock: Clock,

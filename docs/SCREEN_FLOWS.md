@@ -1707,3 +1707,35 @@ Source review and four-file syntax checks passed; owner tests and rendered check
 remain pending. Check all modes and sizes in both orientations, custom light/dark
 backgrounds, warning/overtime, long titles, large text, wrapped controls and Back.
 The missing Graphify index was rebuilt with AST-only extraction and queried.
+
+
+## Calm Console Settings and detail routes (2026-11-29)
+
+Settings groups Profile, Appearance and Updates above Programs, Timer/Data and
+Reset. Groups use one outlined surface with dividers, Lucide icons and native
+wrapping labels. Current appearance and profile language remain visible. All
+existing route ids, update busy state, developer hiding and reset confirmation
+remain unchanged. Appearance uses native radio roles with explicit checked state,
+the existing persisted choice and existing error/retry feedback. Fullscreen
+display choices use quieter unselected controls and wrapping size choices;
+preview, custom colors, switches, saving, reset and retry retain their handlers.
+
+Profile uses supplied theme-specific profile-card backgrounds as bundled,
+noninteractive absolute artwork. Native content defines hero height. The form,
+review step, local schedule/timezone validation, atomic rescheduling, leave/back
+and save behavior remain intact. No new profile state is introduced.
+
+Backup password and guidance appear above both export and restore. The same
+password state still encrypts/decrypts; only export requires confirmation. Grouped
+export and restore surfaces retain busy locks, preview counts, destructive
+replacement notice, confirmation and restart. Shared AppInput supplies focus and
+disabled styles while preserving secure entry and the 128-character limit.
+Local PDF keeps automatic import, profile gating, errors, saved/skipped counts,
+warnings and Open Meetings. Updates retain all download/install phases and
+security callbacks; only the dialog header/icon and divider styling change.
+
+Source review passed after moving the shared backup password out of the export
+card. Twelve changed TypeScript files parsed without syntax diagnostics; corrected
+backup files were parsed again. Scoped whitespace checks passed. AST-only Graphify
+update ran; document semantic indexing did not. Owner tests and rendered checks
+remain pending. No tests, semantic typecheck, build or app launch ran.

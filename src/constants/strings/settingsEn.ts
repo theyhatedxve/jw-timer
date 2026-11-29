@@ -24,7 +24,7 @@ export const settingsEn = {
   },
   descriptions: {
     appearance: 'Light, Dark, or System',
-    profile: 'Name, language, and time zone',
+    profile: 'Name, meeting schedule, language, time zone',
     programs: 'View and manage saved meeting programs',
     'workbook-import': 'Workbook and Watchtower files',
     'timer-display': 'Digits, colors, visibility',

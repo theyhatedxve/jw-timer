@@ -1,6 +1,9 @@
 export const backupEn = {
   title: 'Backup and restore',
+  exportTitle: 'Encrypted local backup',
+  restoreTitle: 'Restore a protected backup',
   password: 'Backup password',
+  passwordHint: 'Use this password to create a backup or unlock the backup you select below.',
   confirmation: 'Repeat password for export',
   export: 'Export encrypted backup',
   preview: 'Select backup and preview',

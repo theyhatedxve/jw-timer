@@ -15,6 +15,8 @@ import {
   Clock,
   Database,
   FileText,
+  Eye,
+  EyeOff,
   Globe,
   Heart,
   House,
@@ -45,6 +47,8 @@ import {
 
 const icons = {
   close: X,
+  showDetails: Eye,
+  hideDetails: EyeOff,
   bell: Bell,
   circle: Circle,
   selectedRadio: CircleDot,

@@ -35,7 +35,7 @@ export function FullscreenTimerStatus({
 
 export default function FullscreenTimerFace({
   preferences, digits, remainingMs, durationMs, stateLabel, durationLabel, partTitle, progress, overtime,
-  fontSize, meetingTitle, layout, status, onExitFullscreen,
+  fontSize, meetingTitle, layout, status, onExitFullscreen, detailsHidden = false, onToggleDetails,
 }: {
   readonly preferences: FullscreenTimerPreferences;
   readonly digits: string;
@@ -51,6 +51,8 @@ export default function FullscreenTimerFace({
   readonly layout: 'preview' | 'portrait' | 'landscape';
   readonly status: TimerStatus;
   readonly onExitFullscreen?: () => void;
+  readonly detailsHidden?: boolean;
+  readonly onToggleDetails?: () => void;
 }) {
   const { fontScale, width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [area, setArea] = useState({ width: 0, height: 0 });
@@ -90,6 +92,7 @@ export default function FullscreenTimerFace({
         gap: spacing.small,
       }}>
         <View style={{ flex: landscape ? 1 : undefined, gap: spacing.small }}>
+          {!detailsHidden ? <>
           <Text className="text-sm font-semibold" style={{ color: colors.muted, textAlign: landscape ? 'left' : 'center' }}>
             {meetingTitle}
           </Text>
@@ -98,10 +101,20 @@ export default function FullscreenTimerFace({
               {partTitle}
             </Text>
           ) : null}
+          </> : null}
         </View>
         {landscape || preview ? (
           <View className="flex-row items-center gap-app-small">
             <FullscreenTimerStatus stateLabel={stateLabel} status={status} overtime={overtime} />
+            {landscape && onToggleDetails ? (
+              <Pressable accessibilityRole="button"
+                accessibilityLabel={detailsHidden ? text.showDetails : text.hideDetails}
+                accessibilityState={{ expanded: !detailsHidden }} onPress={onToggleDetails}
+                className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button active:opacity-75"
+                style={{ backgroundColor: theme.panel }}>
+                <AppIcon name={detailsHidden ? 'showDetails' : 'hideDetails'} color={theme.text} size={20} />
+              </Pressable>
+            ) : null}
             {landscape && onExitFullscreen ? (
               <Pressable
                 accessibilityRole="button"
@@ -179,14 +192,14 @@ export default function FullscreenTimerFace({
             />
           ) : null}
         </View>
-        {!showAnalog ? (
+        {!showAnalog && !detailsHidden ? (
           <Text className="text-center text-app-body" style={{ color: colors.muted }}>
             {text.allotted(durationLabel)}{' · '}{stateLabel}
           </Text>
         ) : null}
       </View>
 
-      {preferences.showProgress ? (
+      {preferences.showProgress && !detailsHidden ? (
         <View
           accessibilityRole="progressbar"
           accessibilityLabel={text.progress}

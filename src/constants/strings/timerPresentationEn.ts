@@ -3,6 +3,8 @@ export const timerPresentationEn = {
   screenTitle: 'Meeting timer',
   meetingTypes: { midweek: 'Midweek', weekend: 'Weekend' },
   enterFullscreen: 'Enter fullscreen',
+  hideDetails: 'Hide timer details and controls',
+  showDetails: 'Show timer details and controls',
   displayHeading: 'Presentation',
   fullscreenDescription: 'A focused display for the current timer.',
   awakeDescription: 'Prevent sleep while presenting in fullscreen.',

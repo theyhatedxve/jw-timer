@@ -1963,3 +1963,15 @@ Draft, sample preview states, colors, sizing, visibility switches, validation,
 persistence, retry and immediate default-reset semantics remain unchanged.
 No tests, Git or Graphify ran. Owner checks: every group/option, preview updates,
 save/reopen, reset/retry, both themes, narrow/large text and TalkBack.
+
+
+## Landscape fullscreen detail toggle
+
+An accessible eye toggle sits between status and Close in landscape fullscreen.
+It hides meeting/part text, allotted caption, progress and the bottom controls.
+The selected Digital/Hybrid/Analog face, status, toggle and Close remain visible;
+errors/recovery messages remain accessible. Tap again to restore details/controls.
+This is temporary presentation state only; no timer state or saved customization
+is changed. Portrait rotation restores details, and exiting fullscreen discards
+the toggle state. No tests, Git or Graphify ran. Owner checks all display modes,
+running/paused/overtime, restore controls, rotation, Close/Back and TalkBack.

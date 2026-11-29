@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import { fullscreenPresentation as theme } from '../../../constants/timerTheme';
@@ -26,6 +26,9 @@ export default function FullscreenTimerView({
   const { preferences } = useFullscreenTimer();
   const colors = useMemo(() => fullscreenDisplayColors(preferences), [preferences]);
   const landscape = width > height;
+  const [detailsHidden, setDetailsHidden] = useState(false);
+  const hideDetails = landscape && detailsHidden;
+  useEffect(() => { if (!landscape) setDetailsHidden(false); }, [landscape]);
   const meetingTitle = model.program.meetingType
     ? presentation.fullscreenMeetingTypes[model.program.meetingType]
     : model.program.title;
@@ -71,9 +74,11 @@ export default function FullscreenTimerView({
             status={model.timer.status}
             layout={landscape ? 'landscape' : 'portrait'}
             onExitFullscreen={model.toggleFullscreen}
+            detailsHidden={hideDetails}
+            onToggleDetails={landscape ? () => setDetailsHidden(value => !value) : undefined}
           />
         ) : <View style={{ flex: 1 }} />}
-        <TimerControls model={model} />
+        {!hideDetails ? <TimerControls model={model} /> : null}
         {!landscape && (model.timer.status === 'paused' || model.timer.status === 'ready') ? (
           <Text className="text-center text-xs" style={{ color: colors.muted }}>
             {model.timer.status === 'paused' ? presentation.fullscreenPausedHint : presentation.fullscreenReadyHint}

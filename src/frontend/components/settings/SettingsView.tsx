@@ -20,7 +20,7 @@ const groups: readonly {
   readonly key: keyof typeof text.groups;
   readonly ids: readonly string[];
 }[] = [
-  { key: 'general', ids: ['profile', 'appearance', 'app-updates'] },
+  { key: 'general', ids: ['profile', 'appearance', 'app-updates', 'about'] },
   { key: 'programs', ids: ['workbook-import'] },
   { key: 'timerData', ids: ['timer-display', 'backups'] },
   { key: 'developer', ids: ['diagnostics', 'backup-checks', 'nativewind-preview'] },
@@ -28,6 +28,7 @@ const groups: readonly {
 ];
 
 const rowIcons: Readonly<Record<string, AppIconName>> = {
+  about: 'book',
   'app-updates': 'bell',
   appearance: 'moon',
   profile: 'profile',

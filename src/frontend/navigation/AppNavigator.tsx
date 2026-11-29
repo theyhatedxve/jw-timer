@@ -15,6 +15,8 @@ import { useLocalProfile } from '../hooks/useLocalProfile';
 import ProfileBoundary from '../components/common/ProfileBoundary';
 
 import AppearanceScreen from '../screens/AppearanceScreen';
+import AboutScreen from '../screens/AboutScreen';
+import { aboutEn } from '../../constants/strings/aboutEn';
 import FullscreenTimerSettingsScreen from '../screens/FullscreenTimerSettingsScreen';
 import NativewindPreviewScreen from '../screens/NativewindPreviewScreen';
 import DiagnosticsScreen from '../screens/DiagnosticsScreen';
@@ -120,6 +122,9 @@ export default function AppNavigator() {
               title: fullscreenTimerEn.title,
             }}
           />
+
+          <Root.Screen name="About" component={AboutScreen}
+            options={{ headerShown: true, title: aboutEn.title }} />
 
           <Root.Screen
             name="Settings"

@@ -17,6 +17,7 @@ export interface TimerProgramRequest {
 }
 
 export type RootStackParamList = {
+  About: undefined;
   Appearance: undefined;
   FullscreenTimerSettings: undefined;
   NativewindPreview: undefined;

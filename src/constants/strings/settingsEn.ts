@@ -12,6 +12,7 @@ export const settingsEn = {
     reset: 'Reset app',
   },
   labels: {
+    about: 'About JW Timer',
     appearance: 'Appearance',
     profile: 'Congregation profile',
     'workbook-import': 'Import meeting PDF',
@@ -23,6 +24,7 @@ export const settingsEn = {
     'nativewind-preview': 'Style preview',
   },
   descriptions: {
+    about: 'Version, app information and project details',
     appearance: 'Light, Dark, or System',
     profile: 'Name, meeting schedule, language, time zone',
     programs: 'View and manage saved meeting programs',

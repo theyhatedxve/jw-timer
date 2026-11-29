@@ -1,0 +1,21 @@
+export const aboutEn = {
+  title: 'About JW Timer',
+  appName: 'JW Timer',
+  tagline: 'Meeting programs. Clear timing. Local control.',
+  version: (value: string): string => 'Version ' + value,
+  versionUnavailable: 'Version unavailable',
+  purposeTitle: 'Made for the meeting',
+  purpose: 'Prepare Midweek and Weekend programs and operate each part with a clear countdown. Start, pause and advance when you are ready.',
+  capabilitiesTitle: 'Your meeting toolkit',
+  capabilities: [
+    'Import meeting programs from WOL online or supported local PDFs.',
+    'Keep saved programs available offline and adjust their parts.',
+    'Use Digital, Digital + Analog or Analog-only fullscreen timers.',
+    'Keep congregation schedules and create encrypted local backups.',
+  ],
+  localTitle: 'Stored on your device',
+  localBody: 'Your profile, programs and timer sessions are stored locally. Saved programs and timers work offline. Online imports and update checks require an internet connection.',
+  projectTitle: 'Project and support',
+  projectBody: 'Find the source, release notes and issue tracker in the project repository. When reporting a problem, include your app version and Android version. Keep personal congregation details and backup passwords private.',
+  repository: 'https://github.com/theyhatedxve/jw-timer',
+} as const;

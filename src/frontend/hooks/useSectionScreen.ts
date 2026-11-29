@@ -50,6 +50,11 @@ export function useSectionScreen(section: MainSection) {
 
     settings: [
       {
+        id: 'about',
+        label: settingsEn.labels.about,
+        onPress: () => navigation.navigate('About'),
+      },
+      {
         id: 'appearance',
         label: appearanceEn.title,
         onPress: () => navigation.navigate('Appearance'),

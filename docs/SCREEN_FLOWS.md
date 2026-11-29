@@ -1782,3 +1782,15 @@ Owner requested edits only: no tests, typecheck, builds, Git or Graphify ran.
 Owner should cold-launch configured and first-use installs, open a deep link,
 exercise profile retry and reset, and confirm no Home/onboarding flash while
 loading. Check version label, both themes, TalkBack and offline startup.
+
+
+## Settings About page (2026-11-29)
+
+Settings > General > About JW Timer opens a native stack detail route with Back.
+The themed page shows the existing logo, version from Expo build configuration
+(with an explicit unavailable fallback), purpose, supported features, local-storage
+and internet requirements, and the selectable public repository address. No
+version is hard-coded, external request is made, or personal data is displayed.
+The page uses shared scrolling/native text and the existing semantic palette.
+Owner-only typecheck, visual and navigation checks remain pending; no tests,
+Git commands or Graphify were run for this addition.

@@ -7,6 +7,7 @@ import { useAppTheme } from '../../context/AppearanceContext';
 import type { useSectionScreen } from '../../hooks/useSectionScreen';
 import AppIcon, { type AppIconName } from '../common/AppIcon';
 import AppScreen from '../common/AppScreen';
+import TutorialTarget from '../onboarding/TutorialTarget';
 
 type Action = ReturnType<typeof useSectionScreen>['actions'][number] & { readonly disabled?: boolean };
 
@@ -20,7 +21,7 @@ const groups: readonly {
   readonly key: keyof typeof text.groups;
   readonly ids: readonly string[];
 }[] = [
-  { key: 'general', ids: ['profile', 'appearance', 'app-updates', 'about'] },
+  { key: 'general', ids: ['profile', 'appearance', 'app-updates', 'tutorial', 'about'] },
   { key: 'programs', ids: ['workbook-import'] },
   { key: 'timerData', ids: ['timer-display', 'backups'] },
   { key: 'developer', ids: ['diagnostics', 'backup-checks', 'nativewind-preview'] },
@@ -29,6 +30,7 @@ const groups: readonly {
 
 const rowIcons: Readonly<Record<string, AppIconName>> = {
   about: 'book',
+  tutorial: 'book',
   'app-updates': 'bell',
   appearance: 'moon',
   profile: 'profile',
@@ -54,7 +56,7 @@ function SettingsRow({
   const destructive = action.id === 'reset-app';
   const label = labels[action.id] ?? action.label;
   const description = descriptions[action.id];
-  return (
+  const row = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[label, values[action.id], description].filter(Boolean).join('. ')}
@@ -77,6 +79,7 @@ function SettingsRow({
       <AppIcon name="chevronRight" color={destructive ? palette.danger : palette.secondary} size={20} />
     </Pressable>
   );
+  return action.id === 'profile' ? <TutorialTarget id="settings-overview">{row}</TutorialTarget> : row;
 }
 
 function SettingsGroup({

@@ -1975,3 +1975,73 @@ This is temporary presentation state only; no timer state or saved customization
 is changed. Portrait rotation restores details, and exiting fullscreen discards
 the toggle state. No tests, Git or Graphify ran. Owner checks all display modes,
 running/paused/overtime, restore controls, rotation, Close/Back and TalkBack.
+
+
+## First-use practical tutorial
+
+After startup and completed onboarding/profile entry, five tutorial lessons cover
+Profile, Imports, Timer, Agenda editing and Fullscreen. Each identifies the real
+route, explains actions and provides a relevant operational hint. Next/Previous,
+Skip, scrollable large text, accessible progress and Android Back are supported.
+The guide contains no fake programs and performs no import or timer mutation.
+
+Completing or skipping saves tutorial_complete in app_preferences through the
+existing validated completion-flag service. Missing/invalid/unreadable state
+shows the guide rather than pretending completion. Save failures offer retry or
+session-only dismissal. Reset clears the local flag with other preferences.
+The guide appears once on installations without that flag, including existing
+users receiving this feature. Settings > How to use JW Timer replays it without
+changing the saved flag. What's New and automatic update checks wait until the
+automatic tutorial is dismissed. No tests, Git commands or Graphify ran.
+
+Owner checks: initial setup and setup-later, all lessons/Back/Skip, completion
+relaunch, replay route, reset, offline startup, both themes, large text/TalkBack,
+persistence failures and sequencing with What's New/update offers.
+
+
+## Contextual tap tour (replaces tutorial screens)
+
+The separate lesson screen and tutorial modal are removed. First-use guidance
+now highlights actual controls and attaches contextual tap instructions directly
+to them: Home profile, meeting type, week/calendar, import plus, timer agenda and
+Settings profile. Next/Previous hint navigate existing tabs without performing
+imports, changing programs or starting/resetting timers. Actual highlighted
+controls remain usable. Return from a picker/profile/dialog to continue hints.
+Compact header targets use bounded floating callouts; larger targets use inline
+callouts. Disabled agenda controls explain that a saved program must be opened.
+
+Setup-later users receive a targeted Set up now hint instead of instructions for
+unavailable program controls. After configuration the full tour is replayable
+from Settings > How to use JW Timer. Completion/Skip keep the existing local
+tutorial_complete preference; persistence errors offer retry/session dismissal.
+What's New and automatic update offers remain sequenced after completion.
+No tutorial-only navigation route or dummy program remains. No tests, Git or
+Graphify ran. Owner checks actual target taps, all hint routes, setup-later,
+return navigation, rotation/large text, replay and completion persistence.
+
+
+## Owner-specified fourteen-step tap tour (supersedes earlier lesson order)
+
+Automatic teaching now waits for a saved congregation profile. Choosing setup
+later does not start or complete the tour flag; after configuration the pending
+completion state is read. What's New/update notices may proceed independently
+while setup is deferred. Tutorial completion remains a local preference.
+
+The ordered hints are: Home overview; Home Programs shortcut; Home Timer shortcut;
+Meetings overview; Midweek/Weekend tabs; import plus; Meeting week; local-program
+area; Timer overview/agenda; Start/Pause/Resume; Choose timer; edit duration;
+fullscreen; Settings overview. Each is attached to the actual control/region.
+No saved programs are fabricated to demonstrate unavailable Timer actions.
+
+A persistent guidance panel sits below the real app viewport, so tapping a
+shortcut or opening a destination does not strand the tour. Next/Previous route
+to the next actual tab. The active target is outlined and revealed in its screen
+scroll view; guidance scrolls separately for large text. Actual controls retain
+their handlers, validation and locks. Imports, starting timers and edits are never
+automatically executed. Picker/action dialogs retain native dismissal behavior.
+The main app has no separate tutorial route or instructional full-screen page.
+
+Owner checks remain pending: all fourteen hints in order, both Home shortcuts,
+modal return, no-profile deferral then save, empty/local program states, disabled
+Timer actions, choice/duration/fullscreen targets, replay, completion persistence,
+rotation, large text and TalkBack. No tests, Git commands or Graphify ran.

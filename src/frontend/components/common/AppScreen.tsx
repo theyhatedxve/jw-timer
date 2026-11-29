@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import TutorialScrollView from '../onboarding/TutorialScrollView';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { spacing } from '../../../constants/theme';
@@ -12,7 +13,7 @@ export default function AppScreen({
   const insets = useSafeAreaInsets();
 
   return (
-    <ScrollView
+    <TutorialScrollView
       className="flex-1 bg-app-canvas"
       contentContainerClassName="grow p-app-large"
       contentContainerStyle={{
@@ -25,6 +26,6 @@ export default function AppScreen({
       <View className="w-full max-w-app-content self-center gap-app-medium">
         {children}
       </View>
-    </ScrollView>
+    </TutorialScrollView>
   );
 }

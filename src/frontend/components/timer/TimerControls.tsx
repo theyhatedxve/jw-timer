@@ -13,6 +13,7 @@ import type { useTimerSession } from '../../hooks/useTimerSession';
 
 import AppIcon from '../common/AppIcon';
 import SessionTimerEditor from './SessionTimerEditor';
+import TutorialTarget from '../onboarding/TutorialTarget';
 import { timerPartSummaries } from '../../utils/timerPartPresentation';
 
 type Model = ReturnType<typeof useTimerSession>;
@@ -220,6 +221,7 @@ export default function TimerControls({
 
   return (
     <View className="gap-app-small">
+      <TutorialTarget id="timer-start">
       <View className="flex-row flex-wrap gap-app-small">
         {actions.map(action => (
           <View key={action.key} className="min-w-app-stat flex-1">
@@ -245,6 +247,8 @@ export default function TimerControls({
           </View>
         ))}
       </View>
+      </TutorialTarget>
+      <TutorialTarget id="timer-choose" aliases={['timer-duration']}>
       <View className="overflow-hidden rounded-app-button border border-app-border bg-app-surface">
         <Pressable
           accessibilityRole="button"
@@ -262,6 +266,7 @@ export default function TimerControls({
           timerList
         ) : null}
       </View>
+      </TutorialTarget>
       {model.timer.status === 'running' ? (
         <Text className="text-sm text-app-secondary">{text.pauseToChoose}</Text>
       ) : null}

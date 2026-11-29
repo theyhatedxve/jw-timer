@@ -13,6 +13,7 @@ import AppButton from '../common/AppButton';
 import AppCard from '../common/AppCard';
 import AppIcon from '../common/AppIcon';
 import AppScreen from '../common/AppScreen';
+import TutorialTarget from '../onboarding/TutorialTarget';
 
 const heroAssets = {
   light: require('../../assets/illustrations/light/hero-card-background.png'),
@@ -52,11 +53,13 @@ export default function HomeView({
     <SafeAreaView edges={['top']} className="flex-1 bg-app-canvas">
       <AppScreen>
         <View className="flex-row items-center gap-app-medium">
-          <Text accessibilityRole="header" className="flex-1 text-app-title font-bold text-app-text">{text.overview}</Text>
+          <TutorialTarget id="home-overview" grow><Text accessibilityRole="header" className="text-app-title font-bold text-app-text">{text.overview}</Text></TutorialTarget>
+          <TutorialTarget id="home-profile">
           <Pressable accessibilityRole="button" accessibilityLabel={text.profile} onPress={openProfile}
             className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button border border-app-divider bg-app-surface active:opacity-75">
             <AppIcon name="profile" color={palette.text} size={22} />
           </Pressable>
+          </TutorialTarget>
         </View>
 
         <View className="flex-row flex-wrap items-center justify-between gap-app-small rounded-app-button border border-app-divider bg-app-surface px-app-medium py-app-small">
@@ -117,7 +120,8 @@ export default function HomeView({
         <Text accessibilityRole="header" className="text-xl font-bold text-app-text">{text.quickActions}</Text>
         <View style={{ flexDirection: width < 340 || fontScale > 1.4 ? 'column' : 'row', gap: spacing.small }}>
           {quickActions.map(action => (
-            <Pressable key={action.icon} accessibilityRole="button" accessibilityLabel={action.label}
+            <TutorialTarget key={action.icon} id={action.icon === 'meetings' ? 'home-programs' : 'home-timer'} grow>
+            <Pressable accessibilityRole="button" accessibilityLabel={action.label}
               accessibilityHint={action.hint} onPress={action.onPress}
               className="min-h-app-touch flex-1 items-start gap-app-small rounded-app-card border border-app-divider bg-app-surface p-app-medium active:opacity-75">
               <View className="rounded-app-button p-app-small" style={{ backgroundColor: palette.selection }}>
@@ -126,6 +130,7 @@ export default function HomeView({
               <Text className="text-app-body font-bold text-app-text">{action.label}</Text>
               <Text className="text-sm text-app-secondary">{action.hint}</Text>
             </Pressable>
+            </TutorialTarget>
           ))}
         </View>
 

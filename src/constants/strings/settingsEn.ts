@@ -12,6 +12,7 @@ export const settingsEn = {
     reset: 'Reset app',
   },
   labels: {
+    tutorial: 'How to use JW Timer',
     about: 'About JW Timer',
     appearance: 'Appearance',
     profile: 'Congregation profile',
@@ -24,6 +25,7 @@ export const settingsEn = {
     'nativewind-preview': 'Style preview',
   },
   descriptions: {
+    tutorial: 'Replay the step-by-step tutorial',
     about: 'Version, app information and project details',
     appearance: 'Light, Dark, or System',
     profile: 'Name, meeting schedule, language, time zone',

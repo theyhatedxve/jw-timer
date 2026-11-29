@@ -4,7 +4,6 @@ import {
   FlatList,
   Modal,
   Pressable,
-  ScrollView,
   Switch,
   Text,
   View,
@@ -28,6 +27,8 @@ import { styles } from '../../styles/timer/timerPresentation.styles';
 
 import AppIcon from '../common/AppIcon';
 import TimerAgendaCard from './TimerAgendaCard';
+import TutorialTarget from '../onboarding/TutorialTarget';
+import TutorialScrollView from '../onboarding/TutorialScrollView';
 import TimerControls from './TimerControls';
 import TimerCountdown from './TimerCountdown';
 import TimerSessionMessages from './TimerSessionMessages';
@@ -97,7 +98,7 @@ export default function TimerSessionView(model: Model) {
       {model.fullscreen ? (
         <FullscreenTimerView model={model} durationLabel={current?.durationLabel ?? presentation.durationMissing} />
       ) : (
-      <ScrollView
+      <TutorialScrollView
         key={model.fullscreen ? 'fullscreen' : 'session'}
         className="flex-1"
         contentContainerStyle={[
@@ -113,6 +114,7 @@ export default function TimerSessionView(model: Model) {
                   <View className="rounded-full px-app-medium py-app-small" style={{ backgroundColor: statusBackground }}>
                     <Text className="text-xs font-bold" style={{ color: statusColor }}>{model.stateLabel.toUpperCase()}</Text>
                   </View>
+                  <TutorialTarget id="timer-agenda">
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={presentation.showAgenda}
@@ -123,6 +125,7 @@ export default function TimerSessionView(model: Model) {
                   >
                     <AppIcon name="list" color={palette.brand} size={20} />
                   </Pressable>
+                  </TutorialTarget>
                 </View>
                 <Text className="text-app-body text-app-secondary">{caption}</Text>
               </View>
@@ -179,6 +182,7 @@ export default function TimerSessionView(model: Model) {
                 <View className="gap-app-small">
                   <Text accessibilityRole="header" className="text-app-body font-bold text-app-text">{presentation.displayHeading}</Text>
                   <View className="overflow-hidden rounded-app-card border border-app-divider bg-app-surface">
+                    <TutorialTarget id="timer-fullscreen">
                     <Pressable accessibilityRole="button" accessibilityLabel={presentation.enterFullscreen}
                       accessibilityState={{ disabled: model.locked }} disabled={model.locked}
                       onPress={model.toggleFullscreen}
@@ -192,6 +196,7 @@ export default function TimerSessionView(model: Model) {
                       </View>
                       <AppIcon name="chevronRight" color={palette.secondary} size={20} />
                     </Pressable>
+                    </TutorialTarget>
                     <View className="flex-row flex-wrap items-center gap-app-medium border-t border-app-divider p-app-medium">
                       <View className="min-w-app-stat flex-1 gap-1">
                         <Text className="text-app-body font-semibold text-app-text">{text.keepAwake}</Text>
@@ -237,7 +242,7 @@ export default function TimerSessionView(model: Model) {
               </View>
             ) : null}
           </View>
-      </ScrollView>
+      </TutorialScrollView>
       )}
       <Modal
         visible={showAgenda && model.active && !model.fullscreen && showCountdown}

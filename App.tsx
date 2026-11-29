@@ -1,4 +1,8 @@
 import './global.css';
+import { TutorialProvider } from './src/frontend/context/TutorialContext';
+import TutorialCoachmark from './src/frontend/components/onboarding/TutorialCoachmark';
+import type { RootStackParamList } from './src/frontend/navigation/types';
+import { tutorialService } from './src/bootstrap/tutorialDependencies';
 
 import { useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
@@ -19,6 +23,7 @@ import {
   DarkTheme,
   DefaultTheme,
   NavigationContainer,
+  useNavigationContainerRef,
 } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -41,12 +46,14 @@ function StartupNavigation({ navigationTheme }: {
   readonly navigationTheme: typeof DefaultTheme;
 }) {
   const { resolved } = useAppTheme();
+  const navigationRef = useNavigationContainerRef<RootStackParamList>();
   const { state: profile } = useLocalProfile();
   const { state: onboarding } = useOnboarding();
   const [navigationReady, setNavigationReady] = useState(false);
   const frame = useRef<number | null>(null);
   const [releaseState, setReleaseState] = useState<'pending' | 'visible' | 'done'>('pending');
   const [releaseSaveFailed, setReleaseSaveFailed] = useState(false);
+  const [tutorialState, setTutorialState] = useState<'pending' | 'visible' | 'done'>('pending');
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const version = Constants.expoConfig?.version;
   const canEnter = profile.status === 'ready' &&
@@ -58,10 +65,28 @@ function StartupNavigation({ navigationTheme }: {
   }, []);
 
   useEffect(() => {
-    if (!navigationReady || !canEnter || releaseState !== 'pending') return;
+    if (!navigationReady || !canEnter || profile.status !== 'ready' || profile.profile === null || tutorialState !== 'pending') return;
+    const saved = tutorialService.load();
+    setTutorialState(saved.ok && saved.completed ? 'done' : 'visible');
+  }, [navigationReady, canEnter, tutorialState, profile]);
+
+  useEffect(() => {
+    if (navigationReady && canEnter && tutorialState === 'visible' && navigationRef.isReady()) {
+      navigationRef.navigate('Main', { screen: 'Home' });
+    }
+  }, [navigationReady, canEnter, tutorialState, navigationRef]);
+
+  function finishTutorial(): boolean {
+    if (!tutorialService.complete()) return false;
+    setTutorialState('done');
+    return true;
+  }
+
+  useEffect(() => {
+    if (!navigationReady || !canEnter || (profile.status === 'ready' && profile.profile !== null && tutorialState !== 'done') || releaseState !== 'pending') return;
     setReleaseState(version && whatsNewEn.releases[version]?.length && whatsNewService.shouldShow(version)
       ? 'visible' : 'done');
-  }, [navigationReady, canEnter, releaseState, version]);
+  }, [navigationReady, canEnter, tutorialState, releaseState, version, profile]);
 
   function closeRelease() {
     if (version && whatsNewService.acknowledge(version)) {
@@ -80,12 +105,17 @@ function StartupNavigation({ navigationTheme }: {
   const loading = !failed && (profile.status === 'loading' || !navigationReady);
 
   return (
-    <AppUpdateProvider service={appUpdateService} automaticChecksEnabled={navigationReady && canEnter && releaseState === 'done'}>
+    <TutorialProvider active={navigationReady && canEnter && tutorialState === 'visible'}
+      hasProfile={profile.status === 'ready' && profile.profile !== null}
+      onStart={() => setTutorialState('visible')} onFinish={finishTutorial}
+      onLater={() => setTutorialState('done')}
+      onNavigate={screen => { if (navigationRef.isReady()) navigationRef.navigate('Main', { screen }); }}>
+    <AppUpdateProvider service={appUpdateService} automaticChecksEnabled={navigationReady && canEnter && (profile.status === 'ready' && profile.profile === null || tutorialState === 'done') && releaseState === 'done'}>
     <View style={startupStyles.fill}>
       <View style={startupStyles.fill} pointerEvents={loading ? 'none' : 'auto'}
         accessibilityElementsHidden={loading}
         importantForAccessibility={loading ? 'no-hide-descendants' : 'auto'}>
-        <NavigationContainer theme={navigationTheme} linking={linking}
+        <NavigationContainer ref={navigationRef} theme={navigationTheme} linking={linking}
           fallback={<StartupLoadingScreen scheme={resolved} />}
           onReady={() => {
             // Keep the loading surface through the initial navigation commit.
@@ -97,10 +127,11 @@ function StartupNavigation({ navigationTheme }: {
           <AppNavigator />
         </NavigationContainer>
       </View>
-      {!loading && !failed && canEnter && foreground && releaseState === 'visible' && version ? (
+      {!loading && !failed && canEnter && foreground && (profile.status === 'ready' && profile.profile === null || tutorialState === 'done') && releaseState === 'visible' && version ? (
         <WhatsNewDialog version={version} failed={releaseSaveFailed} onClose={closeRelease}
           onLater={() => setReleaseState('done')} />
       ) : null}
+      {!loading && !failed && foreground ? <TutorialCoachmark /> : null}
       {loading ? (
         <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
           <StartupLoadingScreen scheme={resolved} />
@@ -108,6 +139,7 @@ function StartupNavigation({ navigationTheme }: {
       ) : null}
     </View>
     </AppUpdateProvider>
+    </TutorialProvider>
   );
 }
 

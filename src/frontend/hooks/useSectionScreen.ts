@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { useTutorial } from '../context/TutorialContext';
 import { AccessibilityInfo } from 'react-native';
 import {
   useFocusEffect,
@@ -24,6 +25,7 @@ interface SectionAction {
 
 export function useSectionScreen(section: MainSection) {
   const navigation = useNavigation();
+  const tutorial = useTutorial();
   const content = en.sections[section];
 
   useFocusEffect(
@@ -49,6 +51,7 @@ export function useSectionScreen(section: MainSection) {
     timer: [],
 
     settings: [
+      { id: 'tutorial', label: settingsEn.labels.tutorial, onPress: () => { tutorial.start(); navigation.navigate('Main', { screen: 'Home' }); } },
       {
         id: 'about',
         label: settingsEn.labels.about,

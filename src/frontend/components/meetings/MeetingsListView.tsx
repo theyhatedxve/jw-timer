@@ -14,6 +14,7 @@ import AppScreen from '../common/AppScreen';
 import MeetingWeekPicker from './MeetingWeekPicker';
 import MeetingAgenda from './MeetingAgenda';
 import MeetingActionsDialog from './MeetingActionsDialog';
+import TutorialTarget from '../onboarding/TutorialTarget';
 
 type Props = ReturnType<typeof useMeetings>;
 const types = ['midweek', 'weekend'] as const;
@@ -42,10 +43,13 @@ export default function MeetingsListView(model: Props) {
     <SafeAreaView edges={['top']} className="flex-1 bg-app-canvas">
       <AppScreen>
         <View className="flex-row items-center gap-app-medium">
-          <View className="flex-1 gap-app-small">
+          <TutorialTarget id="meetings-overview" grow>
+          <View className="gap-app-small">
             <Text accessibilityRole="header" className="text-app-title font-bold text-app-text">{text.screenTitle}</Text>
             <Text className="text-sm text-app-secondary">{text.subtitle}</Text>
           </View>
+          </TutorialTarget>
+          <TutorialTarget id="meeting-import">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={text.addOrImport}
@@ -56,8 +60,10 @@ export default function MeetingsListView(model: Props) {
           >
             <AppIcon name="plus" color={palette.brand} size={spacing.large} />
           </Pressable>
+          </TutorialTarget>
         </View>
 
+        <TutorialTarget id="meeting-types">
         <View accessibilityRole="tablist" className="flex-row gap-app-small">
           {types.map(type => {
             const selected = model.meetingType === type;
@@ -82,11 +88,15 @@ export default function MeetingsListView(model: Props) {
           })}
         </View>
 
+        </TutorialTarget>
+
+        <TutorialTarget id="meeting-week">
         <MeetingWeekPicker
           week={model.week} canPrevious={model.canPrevious} canNext={model.canNext}
           previousWeek={model.previousWeek} nextWeek={model.nextWeek}
           selectDate={model.selectDate}
         />
+        </TutorialTarget>
 
         {model.online.busy ? <AppButton label={importText.cancelDownload} onPress={model.online.cancel} /> : null}
         {model.online.message ? <Text accessibilityLiveRegion="polite" className="text-sm text-app-secondary">{model.online.message}</Text> : null}
@@ -103,19 +113,21 @@ export default function MeetingsListView(model: Props) {
             <AppButton label={text.retry} onPress={model.reload} />
           </AppCard>
         ) : !saved ? (
-          <AppCard>
+          <TutorialTarget id="meeting-local"><AppCard>
             <Text accessibilityLiveRegion="polite" className="text-app-body text-app-secondary">{text.empty}</Text>
             <AppButton label={importText.importProgram} disabled={model.online.busy} onPress={() => setActionsOpen(true)} />
-          </AppCard>
+          </AppCard></TutorialTarget>
         ) : (
           <>
             <View className="gap-app-small">
+              <TutorialTarget id="meeting-local">
               <View className="flex-row flex-wrap items-center justify-between gap-app-small">
                 <Text className="flex-shrink text-sm text-app-secondary">{text.storedLocally}</Text>
                 <View className="rounded-full px-app-medium py-app-small" style={{ backgroundColor: palette.selection }}>
                   <Text className="text-xs font-semibold text-app-onSelection">{text.programsCount(matches.length)}</Text>
                 </View>
               </View>
+              </TutorialTarget>
               {choices.length > 1 ? <View className="flex-row flex-wrap gap-app-small">
                 {choices.map(({ meeting, label }) => {
                   const selected = meeting.id === saved.id;

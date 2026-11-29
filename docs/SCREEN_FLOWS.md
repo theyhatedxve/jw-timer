@@ -1794,3 +1794,25 @@ version is hard-coded, external request is made, or personal data is displayed.
 The page uses shared scrolling/native text and the existing semantic palette.
 Owner-only typecheck, visual and navigation checks remain pending; no tests,
 Git commands or Graphify were run for this addition.
+
+
+## Per-version What's New (2026-11-29)
+
+After startup readiness and entry into the configured/setup-later app, a themed
+What's New modal shows bundled notes for the actual Expo app version. First-use
+onboarding is not interrupted. Notes are explicitly keyed by version in
+src/constants/strings/whatsNewEn.ts; versions without an entry do not show stale
+notes. Add the matching release entry when preparing the next app version.
+
+Got it and Android Back save a seen-version preference in the existing local
+app_preferences table. Reopening the same version does not show the modal again.
+Persistence failure leaves an actionable message, retry and Close for now; the
+latter dismisses for this session and may show again next launch. Existing app
+reset clears app preferences as before. No schema or backup format change.
+
+The popup waits for foreground and navigation readiness. Automatic update checks
+wait until What's New has been resolved, preventing two startup offer dialogs.
+Manual update checks and download/install validation retain existing behavior.
+No tests, Git commands or Graphify were run, per owner instructions. Owner checks:
+first launch/update, onboarding completion, dismissal/relaunch, offline mode,
+Android Back, both themes, large text, reset and failed preference persistence.

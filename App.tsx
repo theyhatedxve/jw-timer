@@ -1,7 +1,11 @@
 import './global.css';
 
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
+import Constants from 'expo-constants';
+import WhatsNewDialog from './src/frontend/components/settings/WhatsNewDialog';
+import { whatsNewService } from './src/bootstrap/whatsNewDependencies';
+import { whatsNewEn } from './src/constants/strings/whatsNewEn';
 import StartupLoadingScreen from './src/frontend/components/common/StartupLoadingScreen';
 import { useLocalProfile } from './src/frontend/hooks/useLocalProfile';
 
@@ -41,6 +45,30 @@ function StartupNavigation({ navigationTheme }: {
   const { state: onboarding } = useOnboarding();
   const [navigationReady, setNavigationReady] = useState(false);
   const frame = useRef<number | null>(null);
+  const [releaseState, setReleaseState] = useState<'pending' | 'visible' | 'done'>('pending');
+  const [releaseSaveFailed, setReleaseSaveFailed] = useState(false);
+  const [foreground, setForeground] = useState(AppState.currentState === 'active');
+  const version = Constants.expoConfig?.version;
+  const canEnter = profile.status === 'ready' &&
+    (profile.profile !== null || (onboarding.ok && onboarding.completed));
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => setForeground(state === 'active'));
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    if (!navigationReady || !canEnter || releaseState !== 'pending') return;
+    setReleaseState(version && whatsNewEn.releases[version]?.length && whatsNewService.shouldShow(version)
+      ? 'visible' : 'done');
+  }, [navigationReady, canEnter, releaseState, version]);
+
+  function closeRelease() {
+    if (version && whatsNewService.acknowledge(version)) {
+      setReleaseSaveFailed(false);
+      setReleaseState('done');
+    } else setReleaseSaveFailed(true);
+  }
 
   useEffect(() => () => {
     if (frame.current !== null) cancelAnimationFrame(frame.current);
@@ -52,6 +80,7 @@ function StartupNavigation({ navigationTheme }: {
   const loading = !failed && (profile.status === 'loading' || !navigationReady);
 
   return (
+    <AppUpdateProvider service={appUpdateService} automaticChecksEnabled={navigationReady && canEnter && releaseState === 'done'}>
     <View style={startupStyles.fill}>
       <View style={startupStyles.fill} pointerEvents={loading ? 'none' : 'auto'}
         accessibilityElementsHidden={loading}
@@ -68,12 +97,17 @@ function StartupNavigation({ navigationTheme }: {
           <AppNavigator />
         </NavigationContainer>
       </View>
+      {!loading && !failed && canEnter && foreground && releaseState === 'visible' && version ? (
+        <WhatsNewDialog version={version} failed={releaseSaveFailed} onClose={closeRelease}
+          onLater={() => setReleaseState('done')} />
+      ) : null}
       {loading ? (
         <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
           <StartupLoadingScreen scheme={resolved} />
         </View>
       ) : null}
     </View>
+    </AppUpdateProvider>
   );
 }
 
@@ -101,9 +135,7 @@ function ThemedApplication() {
 
       <ProfileProvider service={profileService}>
         <OnboardingProvider service={onboardingService}>
-          <AppUpdateProvider service={appUpdateService}>
-            <StartupNavigation navigationTheme={navigationTheme} />
-          </AppUpdateProvider>
+          <StartupNavigation navigationTheme={navigationTheme} />
         </OnboardingProvider>
       </ProfileProvider>
     </>

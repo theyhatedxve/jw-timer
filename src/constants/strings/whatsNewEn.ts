@@ -1,0 +1,16 @@
+export const whatsNewEn = {
+  title: "What's new",
+  version: (version: string): string => 'JW Timer ' + version,
+  continue: 'Got it',
+  later: 'Close for now',
+  saveError: 'Your choice could not be saved. Try again, or close for now; this notice may appear next launch.',
+  // Add a release entry when shipping a new version. Never show old notes as a new release.
+  releases: {
+    '0.0.4': [
+      { title: 'A calmer meeting console', body: 'Refreshed Home, Meetings, Timer and Settings with matching Light and Dark themes.' },
+      { title: 'Fullscreen your way', body: 'Digital, Hybrid and Analog layouts with custom colors, sizes and clear timer controls.' },
+      { title: 'Programs ready offline', body: 'Import the complete current Midweek workbook issue or the current month of Weekend programs from WOL.' },
+      { title: 'A clearer first launch', body: 'New onboarding artwork, a startup loading screen and app details in Settings > About JW Timer.' },
+    ],
+  } as Readonly<Record<string, readonly { readonly title: string; readonly body: string }[]>>,
+} as const;

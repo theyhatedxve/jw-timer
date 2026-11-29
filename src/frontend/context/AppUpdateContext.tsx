@@ -16,8 +16,9 @@ const AppUpdateContext = createContext<{
   readonly checkForUpdates: () => void;
 } | null>(null);
 
-export function AppUpdateProvider({ service, children }: {
+export function AppUpdateProvider({ service, children, automaticChecksEnabled = true }: {
   readonly service: AppUpdateService;
+  readonly automaticChecksEnabled?: boolean;
   readonly children: ReactNode;
 }) {
   const [checking, setChecking] = useState(false);
@@ -34,7 +35,7 @@ export function AppUpdateProvider({ service, children }: {
   const alive = useRef(true);
   const { state: profile } = useLocalProfile();
   const { state: onboarding } = useOnboarding();
-  const enabled = profile.status === 'ready' &&
+  const enabled = automaticChecksEnabled && profile.status === 'ready' &&
     (profile.profile !== null || (onboarding.ok && onboarding.completed));
 
   const check = useCallback((manual: boolean): void => {

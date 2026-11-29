@@ -113,10 +113,34 @@ export default function MeetingsListView(model: Props) {
             <AppButton label={text.retry} onPress={model.reload} />
           </AppCard>
         ) : !saved ? (
-          <TutorialTarget id="meeting-local"><AppCard>
-            <Text accessibilityLiveRegion="polite" className="text-app-body text-app-secondary">{text.empty}</Text>
-            <AppButton label={importText.importProgram} disabled={model.online.busy} onPress={() => setActionsOpen(true)} />
-          </AppCard></TutorialTarget>
+          <TutorialTarget id="meeting-local">
+              <View className="gap-app-medium rounded-app-card border border-app-divider bg-app-surface p-app-medium">
+                <View className="flex-row flex-wrap items-center justify-between gap-app-small">
+                  <Text accessibilityRole="header" className="text-sm font-semibold text-app-text">{text.storedLocally}</Text>
+                  <Text className="text-xs font-bold text-app-onSelection">{text.tutorialPreview}</Text>
+                </View>
+                <Text accessibilityLiveRegion="polite" className="text-sm text-app-secondary">{text.empty}</Text>
+                <Text className="text-sm text-app-secondary">{text.tutorialPreviewHint}</Text>
+                <View accessible={false} importantForAccessibility="no-hide-descendants" pointerEvents="none" className="gap-app-medium">
+                  <View className="gap-app-small rounded-app-button bg-app-selection p-app-medium">
+                    <View className="h-3 w-20 rounded-full bg-app-border" />
+                    <View className="h-4 w-3/4 rounded-full bg-app-border" />
+                    <View className="h-3 w-1/2 rounded-full bg-app-divider" />
+                  </View>
+                  {[1, 2, 3].map(index => (
+                    <View key={index} className="flex-row items-center gap-app-small py-app-small">
+                      <View className="h-8 w-8 rounded-app-button bg-app-selection" />
+                      <View className="flex-1 gap-app-small">
+                        <View className="h-3 w-3/4 rounded-full bg-app-divider" />
+                        <View className="h-2 w-1/3 rounded-full bg-app-divider" />
+                      </View>
+                    </View>
+                  ))}
+                </View>
+                <AppButton label={importText.importProgram} disabled={model.online.busy} onPress={() => setActionsOpen(true)} />
+              </View>
+
+          </TutorialTarget>
         ) : (
           <>
             <View className="gap-app-small">

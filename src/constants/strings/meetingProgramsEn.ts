@@ -10,6 +10,8 @@ export const meetingProgramsEn = {
   screenTitle: 'Meeting programs',
   subtitle: 'Browse and edit weekly programs',
   storedLocally: 'Programs stored locally',
+  tutorialPreview: 'Layout preview',
+  tutorialPreviewHint: 'After importing, this area shows the program source, title, duration and parts. No program is saved for this selection yet.',
   programsCount: (count: number): string => count + (count === 1 ? ' PROGRAM' : ' PROGRAMS'),
   allotted: (duration: string): string => duration + ' allotted',
   addOrImport: 'Add or import',

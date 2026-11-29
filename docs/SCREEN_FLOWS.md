@@ -2045,3 +2045,26 @@ Owner checks remain pending: all fourteen hints in order, both Home shortcuts,
 modal return, no-profile deferral then save, empty/local program states, disabled
 Timer actions, choice/duration/fullscreen targets, replay, completion persistence,
 rotation, large text and TalkBack. No tests, Git commands or Graphify ran.
+
+
+### Local program tutorial skeleton
+
+When the local-program lesson is active and no program exists, Meetings shows
+a static skeleton illustrating the source/title/summary and part rows. It is
+explicitly labeled Layout preview, with no saved record, timer or invented
+program count. Decorative bars are noninteractive and hidden from screen
+readers. The real Import program action remains available. Saved programs and
+normal empty/loading/error states remain unchanged outside that lesson.
+No tests, Git or Graphify ran. Owner checks the empty tutorial lesson, next/skip,
+saved-program case, both themes and large text.
+
+
+### Empty-selection preview visibility correction
+
+The labeled local-program skeleton now appears whenever the selected type/week
+has no saved program, including during online import. It no longer depends on
+the active tutorial lesson. Empty-selection feedback remains explicit; programs
+saved for other dates are not described as missing. Real saved programs replace
+the preview automatically through the existing read model. No tests, Git or
+Graphify ran. Owner should check empty weeks before/during/after import and a
+week with a saved program.

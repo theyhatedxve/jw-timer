@@ -8,7 +8,7 @@ The app display name is **JW Timer**, replacing **JW Timer Prototype**. The Andr
 
 Keep the Android package `com.jwtimer.feasibility` and the existing permanent signing key. Do not let EAS generate a replacement key: it would prevent updates over existing installs.
 
-Version 0.0.3 uses Android version code 3. EAS reads versions from `app.config.ts`; automatic version increments are disabled. Future releases need a higher version code. Keep the generated local `android/app/build.gradle` version aligned.
+Version 0.0.4 uses Android version code 4. EAS reads versions from `app.config.ts`; automatic version increments are disabled. Future releases need a higher version code. Keep the generated local `android/app/build.gradle` version aligned.
 
 ## 1. Link the Expo project
 
@@ -210,3 +210,21 @@ After checks, build with the existing production-apk profile and verify native
 picker cancellation, profile persistence, existing/new PDF/WOL schedule alignment,
 preservation of parts/manual programs/active sessions, and rollback on a custom
 end-time conflict. Prior APK/build success does not validate this new module.
+
+
+## Version 0.0.4 preparation
+
+The active checkout is D:/App Project to build/JW-Timer. Its Expo config, package
+metadata, lockfile root entries and generated Android Gradle version now agree on
+0.0.4 / code 4. EAS production-apk keeps local version sourcing and disabled
+automatic increments. Package identity, Expo project and signing configuration
+are unchanged. Generated Graphify output and agent metadata are excluded from
+EAS upload; native module source remains included.
+
+The separate C:/Users/chrst/JWTimer short-path copy was not synchronized by this
+preparation. Synchronize current public source/config before building from that
+copy; changing its version alone would not bring in the new features.
+
+Owner final typecheck, complete tests and physical-device release checks remain
+required. No build was started or APK produced by this preparation. Use the
+production-apk command above from the active checkout after validation.

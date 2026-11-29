@@ -38,3 +38,9 @@ credentials.json
 .impeccable/
 .agents/
 .codex/
+
+graphify-out/
+
+.claude/
+
+.dsh/

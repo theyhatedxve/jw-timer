@@ -18,10 +18,10 @@
     "semantic_hash": "e14b7b75c96866a2f86eb798259d0063"
   },
   "app.config.ts": {
-    "mtime": 1795930077.011229,
-    "seen": 1795942679.3181708,
-    "ast_hash": "ca9459462e5c93b8c56f0d0dc1086beb",
-    "semantic_hash": "ca9459462e5c93b8c56f0d0dc1086beb"
+    "mtime": 1795944952.7991657,
+    "seen": 1795945010.119374,
+    "ast_hash": "5bc2df748217c862f457d5a1a141a402",
+    "semantic_hash": ""
   },
   "babel.config.js": {
     "mtime": 1795363062.2289946,
@@ -150,10 +150,10 @@
     "semantic_hash": "c73fa5ab0d5495070ace374bd3f994a1"
   },
   "package.json": {
-    "mtime": 1795930077.025741,
-    "seen": 1795942679.3182194,
-    "ast_hash": "c7a192c7aceeb51af4ed097b424c5448",
-    "semantic_hash": "c7a192c7aceeb51af4ed097b424c5448"
+    "mtime": 1795944952.7991657,
+    "seen": 1795945010.1194746,
+    "ast_hash": "0c554edde3551b92e03a6b019374d4f3",
+    "semantic_hash": ""
   },
   "plugins/withReleaseSigning.cjs": {
     "mtime": 1795882204.7298012,
@@ -1716,10 +1716,10 @@
     "semantic_hash": "221be679ded9c653fae6066da0f4eb92"
   },
   "README.md": {
-    "mtime": 1795932787.1704645,
-    "seen": 1795942679.3187315,
-    "ast_hash": "19523d5e300a61625fab206c1e534d0b",
-    "semantic_hash": "19523d5e300a61625fab206c1e534d0b"
+    "mtime": 1795945003.4669006,
+    "seen": 1795945010.120636,
+    "ast_hash": "5c1a87149c03e854d557650b69ab5724",
+    "semantic_hash": ""
   },
   "docs/AI-General-Instructions.md": {
     "mtime": 1794727852.7653537,
@@ -1728,10 +1728,10 @@
     "semantic_hash": "2eb79d85ccbe70c1a431cd3aeab59bf8"
   },
   "docs/ANDROID_RELEASE_BUILDS.md": {
-    "mtime": 1795931990.685444,
-    "seen": 1795942679.318735,
-    "ast_hash": "cf9d22ef0b110ad71b8c6959d994001f",
-    "semantic_hash": "cf9d22ef0b110ad71b8c6959d994001f"
+    "mtime": 1795944952.8201506,
+    "seen": 1795945010.1206431,
+    "ast_hash": "d6e02fc77a94ced219dc93cae891996c",
+    "semantic_hash": ""
   },
   "docs/API.md": {
     "mtime": 1795944472.614738,
@@ -1884,9 +1884,9 @@
     "semantic_hash": "772823e9e1ba8c51cab423df61459329"
   },
   "docs/superpowers/plans/2026-11-29-ui-ux-refinement-plan.md": {
-    "mtime": 1795944472.614738,
-    "seen": 1795944481.8687024,
-    "ast_hash": "24c75abbd7c4af8cc22355cc9c63a4ce",
+    "mtime": 1795944952.8201506,
+    "seen": 1795945010.1207266,
+    "ast_hash": "be646947ae9540195a7fac1a88548ed2",
     "semantic_hash": ""
   },
   "tests/fixtures/wol-en-midweek.html": {
@@ -1956,9 +1956,9 @@
     "semantic_hash": ""
   },
   "package-lock.json": {
-    "mtime": 1795930077.024727,
-    "seen": 1795943234.1188393,
-    "ast_hash": "289ce4c194e662d27134121928b8afc8",
+    "mtime": 1795944952.814545,
+    "seen": 1795945010.1207578,
+    "ast_hash": "af081080f48eafef48574d5d92a8cf1d",
     "semantic_hash": ""
   }
 }

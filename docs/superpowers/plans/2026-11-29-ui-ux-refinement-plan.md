@@ -269,3 +269,13 @@ Owner output reports all 15 schedule/profile tests passing. Typecheck identified
 - [ ] After these checks, approve coordinated next-release metadata (0.0.4 / code 4) and build-copy synchronization before building. Preserve package identity and the permanent signing key.
 
 **Release disposition: HOLD until the required owner evidence is supplied.** Source PASS does not establish runtime, SQLite, accessibility or APK installation correctness.
+
+
+### Version 0.0.4 build preparation
+
+Owner authorized preparing the next build. Active-checkout Expo/package/lockfile
+and generated Android metadata are now 0.0.4 / code 4. Signing/package/EAS project
+identity remain unchanged. EAS upload ignores generated graph and agent metadata.
+The separate short-path build copy remains unsynchronized. This preparation is
+not release verification: full-suite/device evidence and the actual signed APK
+build remain owner-run and pending.

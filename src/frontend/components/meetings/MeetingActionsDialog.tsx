@@ -37,8 +37,9 @@ export default function MeetingActionsDialog({
             <AppCard>
               <Text accessibilityRole="header" className="text-xl font-bold text-app-text">{text.addOrImport}</Text>
               <AppButton label={text.addTimer} disabled={!meeting || model.online.busy} onPress={() => setAdding(true)} />
+              <Text className="text-sm text-app-secondary">{importText.wolScope}</Text>
               <AppButton
-                label={importText.wolShort}
+                label={importText.wolImport[model.meetingType]}
                 disabled={!model.online.ready || model.online.busy}
                 onPress={() => { close(); model.online.run(); }}
               />

@@ -96,7 +96,10 @@ export default function MeetingsListView(model: Props) {
             <AppButton label={text.retry} onPress={model.reload} />
           </AppCard>
         ) : !saved ? (
-          <AppCard><Text accessibilityLiveRegion="polite" className="text-app-body text-app-secondary">{text.empty}</Text></AppCard>
+          <AppCard>
+            <Text accessibilityLiveRegion="polite" className="text-app-body text-app-secondary">{text.empty}</Text>
+            <AppButton label={importText.importProgram} disabled={model.online.busy} onPress={() => setActionsOpen(true)} />
+          </AppCard>
         ) : (
           <>
             <View className="gap-app-small">

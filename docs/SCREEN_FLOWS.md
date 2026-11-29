@@ -1532,3 +1532,21 @@ The editable profile draft remains available through Keep editing and a new revi
 
 No transaction boundaries, meeting persistence, child parts, import provenance,
 manual programs or active timer snapshots were changed.
+
+
+## Current-week WOL import clarity (2026-11-29)
+
+Approved Task 4 source implementation/review passed; owner tests and device
+checks remain pending. The import dialog now uses the existing Midweek workbook
+or Weekend Watchtower current-week action label. It explains that WOL uses the
+current week in the congregation timezone, regardless of the browsed week.
+
+Success and already-saved messages identify the actual returned publication week,
+including its year, through the shared date-only formatter. Already-saved feedback
+states that the saved program was kept. Existing returned-week navigation remains.
+
+Empty Meetings provides Import program, opening the same Add or import dialog
+as the header action. It retains the busy lock and shared accessible button.
+No importer, request, parser, source selection or persistence behavior changed.
+Duplicate protection, cancellation and website-only online/local offline PDF
+boundaries remain in their existing owners.

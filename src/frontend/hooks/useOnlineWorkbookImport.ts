@@ -37,7 +37,7 @@ export function useOnlineWorkbookImport(
         return;
       }
       if (!result.value) return;
-      setMessage(result.value.imported ? text.wolImported : text.wolAlreadySaved);
+      setMessage(result.value.imported ? text.wolImported(result.value.monday) : text.wolAlreadySaved(result.value.monday));
       showWeek(result.value.monday);
     } catch {
       if (!controller.signal.aborted) setError(text.wolFailed);

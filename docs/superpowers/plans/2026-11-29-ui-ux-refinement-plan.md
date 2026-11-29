@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Owner-only test/build execution overrides automated execution steps.
 
-**Status:** Task 1 checks completed as owner-reported. Tasks 2 and 3 source implementation/review passed; owner verification remains pending. Tasks 4-6 remain proposed.
+**Status:** Task 1 checks completed as owner-reported. Tasks 2-4 source implementation/review passed; Step 3 automated checks also owner-reported. Remaining owner/device checks pending. Tasks 5-6 remain proposed.
 **Goal:** Improve timer readability, action clarity and recovery feedback while preserving existing meeting and timer behavior.
 **Architecture:** Extend existing presentation helpers, components and typed service errors. Reuse the existing session editor, timer engine, SQLite transaction and import/update flows. No new state store, schema or dependency is planned.
 **Tech Stack:** Expo 58, React Native, TypeScript, NativeWind, Lucide React Native, SQLite.
@@ -131,6 +131,8 @@ All review agents are read-only. The lead alone owns this plan. After approval, 
 
 ## Task 4: Explain Current-Week Online Import
 
+**Execution notes (2026-11-29):** Four presentation files changed. Reused existing type-specific import labels and date-only, year-aware week formatting. Feedback uses the returned report Monday. Empty-state Import program opens the existing actions dialog. No request, parser, importer, database, duplicate or cancellation logic changed. useMeetings.ts and meetingProgramsEn.ts required no changes. Source review PASS; owner verification pending.
+
 **Files**
 - src/frontend/components/meetings/MeetingActionsDialog.tsx
 - src/frontend/components/meetings/MeetingsListView.tsx
@@ -141,11 +143,11 @@ All review agents are read-only. The lead alone owns this plan. After approval, 
 
 **Interfaces:** Reuse the existing online import request and returned meeting week, plus the existing actions dialog. Do not infer that the browsed week controls current-week import.
 
-- [ ] Use type-specific current-week import wording.
-- [ ] Display the actual imported/already-saved week and preserve duplicate protection.
-- [ ] Let the empty Meetings state open the existing import actions dialog.
+- [x] Use type-specific current-week import wording.
+- [x] Display the actual imported/already-saved week and preserve duplicate protection.
+- [x] Let the empty Meetings state open the existing import actions dialog.
 - [ ] Owner browses a different week before importing, verifies returned-week navigation, both meeting types, duplicates and offline failures.
-- [ ] Preserve online website-only and local offline PDF boundaries. No parser or source-selection redesign.
+- [x] Preserve online website-only and local offline PDF boundaries. No parser or source-selection redesign.
 
 ## Task 5: Useful Manual Update Errors
 
@@ -224,3 +226,11 @@ Owner approval is required before Task 1. Recommended execution: sequential impl
 ### Owner verification follow-up
 
 Owner output reports all 15 schedule/profile tests passing. Typecheck identified a nullable captured checkpoint inside resetSavedPart. Added a direct null guard inside that callback, preserving checkpoint identity and lifecycle checks. Owner typecheck rerun remains pending; no tests or typecheck were run by the agent.
+
+
+### Task 4 verification record
+
+- Independent finish reviewer: source PASS.
+- Static syntax: 4 changed TypeScript files, zero diagnostics. Scoped whitespace check passed. No tests/typecheck/build/device checks run.
+- Owner commands: npm.cmd run typecheck; npx.cmd --no-install tsx --test tests/wolProgram.test.ts.
+- Device checks: import from a browsed future week, correct returned week and year, Midweek/Weekend, duplicate preservation, offline/cancel behavior, empty-state dialog, missing profile, large text and TalkBack.

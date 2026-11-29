@@ -774,10 +774,10 @@
     "semantic_hash": "73e2a65d7f419ae10dde21e896ccf0ff"
   },
   "src/constants/strings/workbookImportEn.ts": {
-    "mtime": 1795785601.8709595,
-    "seen": 1795942679.3184214,
-    "ast_hash": "1578405be9df56363139053863d70cea",
-    "semantic_hash": "1578405be9df56363139053863d70cea"
+    "mtime": 1795944053.5603888,
+    "seen": 1795944143.092355,
+    "ast_hash": "c15bc3fb4831e5573e9a9c618018f87d",
+    "semantic_hash": ""
   },
   "src/constants/strings/workbookParsingEn.ts": {
     "mtime": 1795785601.8719614,
@@ -888,10 +888,10 @@
     "semantic_hash": "e4464900614f763327374b1c86617374"
   },
   "src/frontend/components/meetings/MeetingActionsDialog.tsx": {
-    "mtime": 1795868438.9006517,
-    "seen": 1795942679.3184536,
-    "ast_hash": "075ba1bb8becc668d5650e1de4c4ab0a",
-    "semantic_hash": "075ba1bb8becc668d5650e1de4c4ab0a"
+    "mtime": 1795944053.5508807,
+    "seen": 1795944143.092462,
+    "ast_hash": "89a2a1b5259d3bd3a30b9acf09952ce8",
+    "semantic_hash": ""
   },
   "src/frontend/components/meetings/MeetingAgenda.tsx": {
     "mtime": 1795868438.9016986,
@@ -930,10 +930,10 @@
     "semantic_hash": "e85a50a055e6f7c7dce30956c83d0118"
   },
   "src/frontend/components/meetings/MeetingsListView.tsx": {
-    "mtime": 1795868438.9032962,
-    "seen": 1795942679.318465,
-    "ast_hash": "90a75fddcd63da0942c5a559e36ea375",
-    "semantic_hash": "90a75fddcd63da0942c5a559e36ea375"
+    "mtime": 1795944053.5518808,
+    "seen": 1795944143.0925004,
+    "ast_hash": "4de17935a85e2aae57aabf7bd416f0c2",
+    "semantic_hash": ""
   },
   "src/frontend/components/onboarding/OnboardingArtwork.tsx": {
     "mtime": 1795868438.9043076,
@@ -1104,10 +1104,10 @@
     "semantic_hash": "3cda9aa78232ddffdd19f3c66c2ec4d7"
   },
   "src/frontend/hooks/useOnlineWorkbookImport.ts": {
-    "mtime": 1795785601.8988526,
-    "seen": 1795942679.3185434,
-    "ast_hash": "e4ac30f8a70a961385da030829d0f101",
-    "semantic_hash": "e4ac30f8a70a961385da030829d0f101"
+    "mtime": 1795944053.5614057,
+    "seen": 1795944143.0926592,
+    "ast_hash": "c0be96e17356afbdc8562e10359a59b0",
+    "semantic_hash": ""
   },
   "src/frontend/hooks/useProfileForm.ts": {
     "mtime": 1795943522.3543797,
@@ -1770,9 +1770,9 @@
     "semantic_hash": "101cb33b8ffe742ca9ba5a917e7a95dd"
   },
   "docs/SCREEN_FLOWS.md": {
-    "mtime": 1795943644.9060748,
-    "seen": 1795943654.5986304,
-    "ast_hash": "df0291ba75db0f0c1fa82bf062e0f92f",
+    "mtime": 1795944133.8893583,
+    "seen": 1795944143.0935538,
+    "ast_hash": "b4bc6d1132f8c239f9f33c0d454b77c6",
     "semantic_hash": ""
   },
   "docs/SYSTEM_DESIGN.md": {
@@ -1884,9 +1884,9 @@
     "semantic_hash": "772823e9e1ba8c51cab423df61459329"
   },
   "docs/superpowers/plans/2026-11-29-ui-ux-refinement-plan.md": {
-    "mtime": 1795943801.5897796,
-    "seen": 1795943808.9284084,
-    "ast_hash": "fce4ada943c0a7aa72578770bc27179d",
+    "mtime": 1795944133.8879173,
+    "seen": 1795944143.093656,
+    "ast_hash": "6044a4211440e07e2820998edf0baec1",
     "semantic_hash": ""
   },
   "tests/fixtures/wol-en-midweek.html": {

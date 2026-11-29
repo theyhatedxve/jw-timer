@@ -5,7 +5,7 @@ import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-
 import { meetingWeek } from '../../backend/domain/meetings/meetingWeek';
 import { isCalendarDate, MEETING_LIMITS } from '../../backend/domain/meetings/meetingValidation';
 
-import type { OnlineWorkbookImporter } from '../../backend/services/onlineWorkbookImport';
+import type { MonthlyWolImporter } from '../../backend/services/onlineWorkbookImport';
 import type { MeetingPartDraft, MeetingSectionDraft, MeetingType } from '../../backend/domain/meetings/meeting.types';
 import type {
   MeetingService,
@@ -39,7 +39,7 @@ interface Selection {
   meetingId: string | null;
 }
 
-export function useMeetings(service: MeetingService, importer: OnlineWorkbookImporter) {
+export function useMeetings(service: MeetingService, importer: MonthlyWolImporter) {
   const navigation = useNavigation();
   const route = useRoute<RouteProp<MainTabParamList, 'Meetings'>>();
   const requested = route.params;
@@ -183,7 +183,7 @@ export function useMeetings(service: MeetingService, importer: OnlineWorkbookImp
   const importType = selected.current.type;
   const online = useOnlineWorkbookImport(
     importer,
-    profile ? { language: profile.programLanguage, timezone: profile.timezone, meetingType: importType } : null,
+    profile ? { language: profile.programLanguage, timezone: profile.timezone, meetingType: importType, meetingDay: profile.meetingSchedule?.[importType]?.dayOfWeek } : null,
     date => {
       selected.current.week = date;
       selected.current.type = importType;

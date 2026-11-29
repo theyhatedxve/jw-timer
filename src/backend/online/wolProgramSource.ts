@@ -5,6 +5,7 @@ import {
   readWolProgram,
   wolArticleUrl,
   type WolProgramRequest,
+  type WolWeek,
 } from '../domain/imports/wolProgram';
 import type { MeetingDraft } from '../domain/meetings/meeting.types';
 
@@ -71,6 +72,7 @@ async function readHtml(url: string, signal: AbortSignal): Promise<string> {
 export async function loadCurrentWolProgram(
   request: WolProgramRequest,
   signal: AbortSignal,
+  requestedWeek?: WolWeek,
 ): Promise<MeetingDraft | null> {
   if (signal.aborted) return null;
   const controller = new AbortController();
@@ -79,7 +81,7 @@ export async function loadCurrentWolProgram(
   const timeout = setTimeout(cancel, 30_000);
 
   try {
-    const week = currentWolWeek(request);
+    const week = requestedWeek ?? currentWolWeek(request);
     const index = await readHtml(week.url, controller.signal);
     const url = wolArticleUrl(index, request, week);
     const article = await readHtml(url, controller.signal);

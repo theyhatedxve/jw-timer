@@ -1571,3 +1571,29 @@ GitHub 429 is rate-limited; 403 is rate-limited only when response headers indic
 exhaustion/retry. Other HTTP failures use the server/access category. External
 cancellation takes precedence over timeout. The existing trusted APK offer,
 download, verification and Android installer handoff remain unchanged.
+
+
+## Current-month WOL import (2026-11-29)
+
+This owner-approved feature supersedes the earlier current-week import scope.
+The selected Midweek or Weekend action imports the current calendar month in the
+congregation timezone. Weeks are selected by the configured recurring meeting
+weekday falling in that month, including publication Mondays in a prior month.
+When no weekday is configured, Monday (Midweek) or Sunday (Weekend) selects the
+publication weeks only; no saved meeting start time is invented.
+
+A monthly batch pins its month and individual ISO week/year URLs once, then uses
+the existing website-only parser, validation, duplicate guard and meeting saves
+sequentially. Each successful week commits immediately to local SQLite. Existing
+programs are kept, including matching local/PDF programs. Unavailable weeks do
+not discard successful weeks; results show imported, already-saved and unavailable
+counts with missing publication Mondays. Explicit retry skips saved weeks.
+
+Closing, locking, backgrounding or leaving Meetings cancels unfinished work.
+There is no background worker or automatic resume. Completed programs remain
+across process restarts and are usable offline; interrupted imports can be retried
+explicitly. Cancellation does not navigate to another week.
+
+Owner checks remain required: month/timezone/ISO-year boundaries, both types,
+configured/fallback weekdays, duplicate preservation, partial save then force-stop,
+offline relaunch, missing-week retry, cancellation and background/lock behavior.

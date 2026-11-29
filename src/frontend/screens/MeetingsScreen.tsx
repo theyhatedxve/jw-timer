@@ -4,10 +4,10 @@ import { useLocalProfile } from '../hooks/useLocalProfile';
 import { meetingProgramsEn } from '../../constants/strings/meetingProgramsEn';
 import { useMeetings } from '../hooks/useMeetings';
 import { meetingService } from '../../bootstrap/meetingDependencies';
-import { createOnlineWorkbookImporter } from '../../backend/services/onlineWorkbookImport';
+import { createMonthlyWolImporter, createOnlineWorkbookImporter } from '../../backend/services/onlineWorkbookImport';
 import { loadCurrentWolProgram } from '../../backend/online/wolProgramSource';
 
-const importProgram = createOnlineWorkbookImporter(meetingService, loadCurrentWolProgram);
+const importProgram = createMonthlyWolImporter(createOnlineWorkbookImporter(meetingService, loadCurrentWolProgram));
 
 export default function MeetingsScreen() {
   const model = useMeetings(meetingService, importProgram);

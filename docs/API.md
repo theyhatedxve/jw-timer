@@ -555,3 +555,19 @@ single-APK selection, fixed download repository, filename/size/SHA-256 validatio
 and native package/version/signer/SDK checks were not relaxed.
 
 Source review passed; automated and device verification remain owner-run.
+
+
+## Monthly WOL import
+
+WolProgramRequest optionally carries meetingDay (ISO 1..7). currentWolMonthWeeks
+enumerates publication weeks by that weekday within the congregation-local month.
+wolWeekForDate builds a pinned Monday/ISO-week-year URL. The weekly importer and
+website source accept an optional pinned WolWeek, preserving single-week callers.
+createMonthlyWolImporter composes the weekly importer sequentially and returns
+month, display monday, imported/alreadySaved counts, unavailable Mondays and
+cancelled state. Each week uses existing transactional persistence; no schema,
+backup format, cloud service or PDF network fallback is added.
+
+The Meetings hook cancels on navigation blur and AppState leaving active; stale
+controllers cannot update the current view. Completed writes remain durable.
+Source/static checks do not prove physical-device SQLite or lifecycle behavior.

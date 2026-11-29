@@ -10,6 +10,7 @@ export interface WolProgramRequest {
   readonly language: MeetingLanguage;
   readonly timezone: string;
   readonly meetingType: MeetingType;
+  readonly meetingDay?: number;
 }
 
 export interface WolWeek {
@@ -22,14 +23,34 @@ const libraries = {
   war: 'war/wol/meetings/r110/lp-sa',
 } as const;
 
-export function currentWolWeek(request: WolProgramRequest, now = Date.now()): WolWeek {
-  const date = Temporal.Instant.fromEpochMilliseconds(now)
-    .toZonedDateTimeISO(request.timezone).toPlainDate();
+export function wolWeekForDate(request: WolProgramRequest, calendarDate: string): WolWeek {
+  const date = Temporal.PlainDate.from(calendarDate);
   const monday = date.subtract({ days: date.dayOfWeek - 1 }).toString();
   return {
     monday,
     url: 'https://wol.jw.org/' + libraries[request.language] + '/' + date.yearOfWeek + '/' + date.weekOfYear,
   };
+}
+
+export function currentWolWeek(request: WolProgramRequest, now = Date.now()): WolWeek {
+  const date = Temporal.Instant.fromEpochMilliseconds(now)
+    .toZonedDateTimeISO(request.timezone).toPlainDate();
+  return wolWeekForDate(request, date.toString());
+}
+
+/** Select publication weeks by their actual recurring meeting date in this local month. */
+export function currentWolMonthWeeks(request: WolProgramRequest, now = Date.now()): readonly WolWeek[] {
+  const today = Temporal.Instant.fromEpochMilliseconds(now).toZonedDateTimeISO(request.timezone).toPlainDate();
+  const day = request.meetingDay ?? (request.meetingType === 'midweek' ? 1 : 7);
+  if (!Number.isInteger(day) || day < 1 || day > 7) throw new Error('Invalid meeting weekday.');
+  let date = today.with({ day: 1 });
+  date = date.add({ days: (day - date.dayOfWeek + 7) % 7 });
+  const weeks: WolWeek[] = [];
+  while (date.month === today.month && date.year === today.year) {
+    weeks.push(wolWeekForDate(request, date.toString()));
+    date = date.add({ days: 7 });
+  }
+  return weeks;
 }
 
 // Read only text from WOL's article blocks. HTML is never rendered or executed.

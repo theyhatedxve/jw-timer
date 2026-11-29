@@ -12,15 +12,19 @@ export const workbookImportEn = {
   openMeetings: 'Open Meetings',
   wolShort: 'Import from WOL',
   importProgram: 'Import program',
-  wolScope: 'WOL imports the current week in your congregation timezone, even when another week is displayed.',
+  wolScope: 'Import this month in your congregation timezone. Saved programs remain offline after closing the app. Retry to import missing weeks.',
   localPdfShort: 'Local PDF',
   importingShort: 'Importing...',
   wolImport: {
-    midweek: 'Import this week’s workbook from WOL',
-    weekend: 'Import this week’s Watchtower from WOL',
+    midweek: 'Import this month from WOL - Midweek',
+    weekend: 'Import this month from WOL - Weekend',
   },
   wolImported: (monday: string): string => 'Saved for offline use: ' + formatMeetingWeek(monday) + '.',
   wolAlreadySaved: (monday: string): string => 'Already saved: ' + formatMeetingWeek(monday) + '. Your saved program was kept.',
+  wolMonthSummary: (month: string, imported: number, saved: number, unavailable: number, cancelled: boolean): string =>
+    month + ': ' + imported + ' imported, ' + saved + ' already saved, ' + unavailable + ' unavailable.' +
+    (cancelled ? ' Import stopped; completed programs were kept. Retry for remaining weeks.' : ' Programs are saved for offline use.'),
+  wolMissingWeeks: (weeks: string): string => 'Unavailable publication weeks: ' + weeks + '. Retry to check missing weeks again.',
   wolFailed: 'Could not import from WOL. Check your connection and try again.',
   wolCached: (date: string) => 'Saved from WOL · ' + new Date(date).toLocaleString(),
   importing: 'Importing workbook...',

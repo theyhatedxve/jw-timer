@@ -1,4 +1,5 @@
-import { currentWolWeek, type WolProgramRequest } from '../domain/imports/wolProgram';
+import { currentWolMonthWeeks, currentWolWeek, type WolWeek, type WolProgramRequest } from '../domain/imports/wolProgram';
+import { Temporal } from '@js-temporal/polyfill';
 import { findSavedProgram } from './meetingService';
 import type { MeetingDraft, MeetingResult } from '../domain/meetings/meeting.types';
 import type { MeetingService } from './meetingService';
@@ -23,20 +24,22 @@ function hasSavedWeek(
 
 export function createOnlineWorkbookImporter(
   meetings: MeetingService,
-  load: (request: WolProgramRequest, signal: AbortSignal) => Promise<MeetingDraft | null>,
+  load: (request: WolProgramRequest, signal: AbortSignal, week?: WolWeek) => Promise<MeetingDraft | null>,
 ) {
   return async (
     request: WolProgramRequest,
     signal: AbortSignal,
+    requestedWeek?: WolWeek,
   ): Promise<MeetingResult<WolImportReport | null>> => {
     try {
       if (signal.aborted) return { ok: true, value: null };
-      const { monday } = currentWolWeek(request);
+      const week = requestedWeek ?? currentWolWeek(request);
+      const { monday } = week;
       const existing = hasSavedWeek(meetings, request, monday);
       if (!existing.ok) return existing;
       if (existing.value) return { ok: true, value: { monday, imported: false } };
 
-      const draft = await load(request, signal);
+      const draft = await load(request, signal, week);
       if (signal.aborted || !draft) return { ok: true, value: null };
       if (
         draft.meetingDate !== monday || draft.meetingType !== request.meetingType ||
@@ -64,3 +67,46 @@ export function createOnlineWorkbookImporter(
 }
 
 export type OnlineWorkbookImporter = ReturnType<typeof createOnlineWorkbookImporter>;
+
+export interface MonthlyWolImportReport {
+  readonly monday: string;
+  readonly month: string;
+  readonly imported: number;
+  readonly alreadySaved: number;
+  readonly unavailable: readonly string[];
+  readonly cancelled: boolean;
+}
+
+/** Each weekly save is durable; a retry skips committed weeks rather than replacing them. */
+export function createMonthlyWolImporter(
+  importWeek: OnlineWorkbookImporter,
+  now: () => number = Date.now,
+) {
+  return async (request: WolProgramRequest, signal: AbortSignal): Promise<MeetingResult<MonthlyWolImportReport | null>> => {
+    if (signal.aborted) return { ok: true, value: null };
+    const instant = now();
+    const weeks = currentWolMonthWeeks(request, instant);
+    const month = Temporal.Instant.fromEpochMilliseconds(instant).toZonedDateTimeISO(request.timezone).toPlainDate().toString().slice(0, 7);
+    let imported = 0;
+    let alreadySaved = 0;
+    const unavailable: string[] = [];
+    for (const week of weeks) {
+      if (signal.aborted) break;
+      try {
+        const result = await importWeek(request, signal, week);
+        if (result.ok && result.value) {
+          if (result.value.imported) imported++;
+          else alreadySaved++;
+        } else if (!signal.aborted) unavailable.push(week.monday);
+      } catch {
+        if (!signal.aborted) unavailable.push(week.monday);
+      }
+    }
+    const current = currentWolWeek(request, instant).monday;
+    return { ok: true, value: {
+      monday: weeks.find(week => week.monday === current)?.monday ?? weeks[0]?.monday ?? current,
+      month, imported, alreadySaved, unavailable, cancelled: signal.aborted,
+    } };
+  };
+}
+export type MonthlyWolImporter = ReturnType<typeof createMonthlyWolImporter>;

@@ -189,3 +189,24 @@ After the checks pass, use the existing EAS production-apk command. Install 0.0.
 - [Local signing credentials](https://docs.expo.dev/app-signing/local-credentials/)
 - [Upload exclusions](https://docs.expo.dev/build-reference/easignore/)
 - [Build environment variables](https://docs.expo.dev/eas/environment-variables/usage/)
+
+## Build requirement: congregation meeting schedule pickers
+
+The Midweek/Weekend profile controls use the new local Expo module
+`modules/meeting-schedule-picker/`. It is included by the existing EAS upload
+rules. Rebuild Android to register it; a JavaScript reload or the previously built
+APK cannot provide the native picker. No npm installation or new permission is
+needed for this module.
+
+Before building, the owner runs:
+
+```powershell
+npm.cmd run typecheck
+npx.cmd --no-install tsx --test tests/meetingSchedule.test.ts tests/profileScope.test.ts tests/wolProgram.test.ts
+npx.cmd --no-install tsx --test tests/*.test.ts
+```
+
+After checks, build with the existing production-apk profile and verify native
+picker cancellation, profile persistence, existing/new PDF/WOL schedule alignment,
+preservation of parts/manual programs/active sessions, and rollback on a custom
+end-time conflict. Prior APK/build success does not validate this new module.

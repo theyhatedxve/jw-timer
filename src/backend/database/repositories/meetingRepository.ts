@@ -5,7 +5,8 @@ import {
   getAppDatabase,
 } from '../appDatabase';
 
-import { parseStoredProfile } from '../../domain/profile/profile';
+import { parseStoredProfile, type LocalProfile } from '../../domain/profile/profile';
+import { alignImportedMeeting, meetingScheduleChanged } from '../../domain/meetings/meetingSchedule';
 
 import type {
   MeetingDraft,
@@ -101,7 +102,7 @@ function newId(db: SQLiteDatabase): string {
   return row.id;
 }
 
-function requireProfile(db: SQLiteDatabase): void {
+function requireProfile(db: SQLiteDatabase): LocalProfile {
   const row = db.getFirstSync<{ value_json: string }>(
     'SELECT value_json FROM app_preferences WHERE key = ?',
     'local_profile',
@@ -122,7 +123,9 @@ function requireProfile(db: SQLiteDatabase): void {
     corrupt();
   }
 
-  if (!parseStoredProfile(input).ok) corrupt();
+  const parsed = parseStoredProfile(input);
+  if (!parsed.ok) corrupt();
+  return parsed.value;
 }
 
 function decodeHeader(
@@ -418,7 +421,7 @@ export function createMeetingRepository(database: () => SQLiteDatabase): Meeting
         let saved: SavedMeeting | null = null;
 
         db.withTransactionSync(() => {
-          requireProfile(db);
+          const profile = requireProfile(db);
 
           const current = target
             ? readMeeting(db, target.id)
@@ -443,7 +446,8 @@ export function createMeetingRepository(database: () => SQLiteDatabase): Meeting
             );
           }
 
-          const draft = assignIds(db, validated.value, current);
+          const inputDraft = !current ? alignImportedMeeting(validated.value, profile) : validated.value;
+          const draft = assignIds(db, inputDraft, current);
           const id = current?.id ?? newId(db);
           const now = Date.now();
 
@@ -550,3 +554,31 @@ export const localMeetingRepository = createMeetingRepository(getAppDatabase);
 
 export { readMeeting as readMeetingForBackup };
 export { readMeeting as readMeetingForShare };
+
+/** Caller owns the transaction shared with the profile write; no child records are changed. */
+export function rescheduleImportedMeetings(db: SQLiteDatabase, profile: LocalProfile, previous: LocalProfile | null): void {
+  if (!(['midweek', 'weekend'] as const).some(type => meetingScheduleChanged(profile, previous, type))) return;
+  const rows = db.getAllSync<{ id: string }>(
+    'SELECT id FROM local_meeting_drafts WHERE import_source_json IS NOT NULL ORDER BY id',
+  );
+  for (const row of rows) {
+    const current = readMeeting(db, row.id);
+    if (!current) corrupt();
+    if (!meetingScheduleChanged(profile, previous, current.draft.meetingType)) continue;
+    const draft = alignImportedMeeting(current.draft, profile);
+    if (draft.meetingDate === current.draft.meetingDate &&
+        draft.startLocalTime === current.draft.startLocalTime &&
+        (draft.endLocalTime ?? null) === (current.draft.endLocalTime ?? null) &&
+        draft.timezone === current.draft.timezone) continue;
+    const revision = current.revision + 1;
+    if (!Number.isSafeInteger(revision)) corrupt();
+    const changed = db.runSync(
+      `UPDATE local_meeting_drafts SET meeting_date = ?, start_local_time = ?,
+       end_local_time = ?, timezone = ?, revision = ?, updated_at = ?
+       WHERE id = ? AND revision = ?`,
+      draft.meetingDate, draft.startLocalTime, draft.endLocalTime ?? null,
+      draft.timezone, revision, Date.now(), current.id, current.revision,
+    );
+    if (changed.changes !== 1) corrupt();
+  }
+}

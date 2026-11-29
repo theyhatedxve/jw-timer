@@ -19,6 +19,7 @@ export function useProfileForm() {
     name: original?.name ?? '',
     timezone: original?.timezone ?? deviceTimezone(),
     programLanguage: original?.programLanguage ?? 'war',
+    ...(original?.meetingSchedule === undefined ? {} : { meetingSchedule: original.meetingSchedule }),
   }));
   const [draft, setDraft] = useState<ProfileDraft>(initialDraft);
   const [reviewing, setReviewing] = useState(false);
@@ -26,7 +27,7 @@ export function useProfileForm() {
   const [completed, setCompleted] = useState(false);
   const [error, setError] = useState<ProfileErrorCode | null>(null);
   const savingRef = useRef(false);
-  const dirty = draft.name !== initialDraft.name || draft.timezone !== initialDraft.timezone || draft.programLanguage !== initialDraft.programLanguage;
+  const dirty = draft.name !== initialDraft.name || draft.timezone !== initialDraft.timezone || draft.programLanguage !== initialDraft.programLanguage || JSON.stringify(draft.meetingSchedule ?? {}) !== JSON.stringify(initialDraft.meetingSchedule ?? {});
 
   usePreventRemove(dirty && !completed, ({ data }) => {
     Alert.alert(PROFILE_TEXT.discardTitle, PROFILE_TEXT.discardMessage, [

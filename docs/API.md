@@ -497,3 +497,29 @@ checkpoint is never rewritten by lifecycle ticks. Manual recovery and restart
 still use the existing checkpoint service. No schema, network, native service,
 or saved meeting write is added. An abrupt kill can only use the last successful
 periodic checkpoint and the device wall clock for downtime reconstruction.
+
+## Congregation weekly schedules
+
+ProfileDraft and LocalProfile optionally include meetingSchedule with midweek
+and/or weekend entries. Each entry has dayOfWeek (ISO integer 1..7) and
+startLocalTime (strict 24-hour HH:mm). Missing entries remain unconfigured.
+Profile validation projects only known fields; legacy recordVersion 1 profiles
+and backups continue to parse without schedules. The database schema is unchanged.
+
+meetingSchedule.ts owns imported-program alignment within the source meeting
+week, timezone selection, custom end-time interval preservation, and detection
+of changed meeting types. Meeting persistence applies alignment to new imported
+programs using the authoritative current profile. The profile repository invokes
+rescheduleImportedMeetings within its existing transaction for previously imported
+programs. Only changed configured types (or their timezone) are rescheduled.
+Every changed meeting receives a revision increment; unchanged types and manual
+programs are preserved. Failure rolls back the profile and all schedule updates.
+
+Schedule selection and alignment happen locally. Meeting weekdays/times are not
+added to WOL network requests. Active timer checkpoints remain session snapshots
+and are never overwritten by a profile edit.
+
+modules/meeting-schedule-picker supplies Android day/time dialogs through the
+existing Expo local-module mechanism. It introduces no npm dependency or new
+permission. Cancelled dialogs return null; missing native support asks for a
+rebuild. A full Android build and owner-run device verification are required.

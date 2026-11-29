@@ -774,3 +774,23 @@ The default scheduling interval is the meeting duration when an assignment lacks
 **Acceptance gate before application coding:** Approve this schema and business-rule baseline, decide Q-03/Q-05/Q-06/Q-08/Q-10/Q-13, complete Android/PDF/LAN/Keystore Phase 0 technical spikes, and record ADRs for schema and protocol revisions.
 
 **Document relationship:** `TECHNICAL_PLAN.md` remains the execution/dependency roadmap. `SYSTEM_DESIGN.md` defines domain behavior, relational contract and security semantics. Changes must preserve their consistency and receive an ADR plus migration/test updates before implementation.
+
+## Recurring congregation meeting schedule - current extension
+
+The optional local profile meetingSchedule stores independent Midweek and Weekend
+weekday/time pairs in the congregation timezone. No default weekday/time is
+assigned to older profiles. Existing profile revision and SQLite preference
+storage remain authoritative; no table migration or hosted service is added.
+
+The owner authorized rescheduling existing imported programs when a configured
+schedule changes. Profile persistence and affected imported meeting parent-row
+updates share one SQLite transaction. Titles, child IDs, ordered parts, durations,
+and source metadata remain intact. The canonical domain alignment policy maps
+each publication week to the configured weekday, and new imported saves reuse
+that policy at the repository boundary. Manual programs and live/recoverable
+timer-session snapshots are independent and remain untouched.
+
+A custom same-day end-time interval shifts with its start. If the resulting
+interval crosses midnight, the transaction fails without partial updates.
+Clearing a schedule does not invent replacement dates for existing programs.
+Name/language-only profile changes do not reschedule meetings.

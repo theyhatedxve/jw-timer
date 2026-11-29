@@ -13,6 +13,7 @@ import AppIcon, { type AppIconName } from '../common/AppIcon';
 import AppInput from '../common/AppInput';
 import { OnboardingWaves } from '../onboarding/OnboardingArtwork';
 import TimezonePicker from './TimezonePicker';
+import MeetingScheduleFields, { scheduleLabel } from './MeetingScheduleFields';
 
 type Model = ReturnType<typeof useProfileForm>;
 
@@ -144,6 +145,11 @@ export default function ProfileForm(model: Model) {
                     <ReviewDetail label={text.name} value={draft.name} icon="home" />
                     <ReviewDetail label={text.timezone} value={draft.timezone} icon="clock" />
                   </ProfileSection>
+                  <ProfileSection title={text.scheduleTitle} icon="meetings">
+                    <ReviewDetail label={text.midweek} value={scheduleLabel(draft.meetingSchedule?.midweek)} icon="meetings" />
+                    <ReviewDetail label={text.weekend} value={scheduleLabel(draft.meetingSchedule?.weekend)} icon="clock" />
+                    <Text style={styles.footnote}>{text.scheduleHint}</Text>
+                  </ProfileSection>
                   <ProfileSection title={text.meetingLanguage} icon="globe">
                     <ReviewDetail label={text.selectedLanguage} value={model.languageLabel} icon="check" />
                     <Text style={styles.footnote}>{text.interfaceLanguage}</Text>
@@ -198,6 +204,16 @@ export default function ProfileForm(model: Model) {
                     </View>
                   </ProfileSection>
 
+                  <ProfileSection title={text.scheduleTitle} icon="meetings">
+                    {(['midweek', 'weekend'] as const).map(type => (
+                      <MeetingScheduleFields key={type} label={text[type]} value={draft.meetingSchedule?.[type]}
+                        disabled={saving}
+                        onChange={value => model.setDraft(current => ({
+                          ...current, meetingSchedule: { ...current.meetingSchedule, [type]: value },
+                        }))} />
+                    ))}
+                    <Text style={styles.footnote}>{text.scheduleHint}</Text>
+                  </ProfileSection>
                   <ProfileSection title={text.meetingLanguage} icon="globe">
                     <View accessibilityRole="radiogroup" accessibilityLabel={text.meetingLanguage} style={styles.options}>
                       {(['war', 'en'] as const).map(language => {

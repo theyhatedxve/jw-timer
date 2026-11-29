@@ -1,9 +1,28 @@
 export type ProgramLanguage = 'war' | 'en';
 
+export interface WeeklyMeetingSchedule {
+  readonly dayOfWeek: number;
+  readonly startLocalTime: string;
+}
+
+export interface MeetingSchedule {
+  readonly midweek?: WeeklyMeetingSchedule;
+  readonly weekend?: WeeklyMeetingSchedule;
+}
+
+export function isWeeklyMeetingSchedule(input: unknown): input is WeeklyMeetingSchedule {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return false;
+  const value = input as Record<string, unknown>;
+  return typeof value.dayOfWeek === 'number' && Number.isInteger(value.dayOfWeek) &&
+    value.dayOfWeek >= 1 && value.dayOfWeek <= 7 &&
+    typeof value.startLocalTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value.startLocalTime);
+}
+
 export interface ProfileDraft {
   readonly name: string;
   readonly timezone: string;
   readonly programLanguage: ProgramLanguage;
+  readonly meetingSchedule?: MeetingSchedule;
 }
 
 export interface LocalProfile extends ProfileDraft {
@@ -22,6 +41,7 @@ export type ProfileErrorCode =
   | 'name'
   | 'timezone'
   | 'language'
+  | 'schedule'
   | 'storage'
   | 'corrupt'
   | 'conflict';
@@ -83,12 +103,28 @@ export function validateProfile(
     return { ok: false, code: 'language' };
   }
 
+  let meetingSchedule: MeetingSchedule | undefined;
+  if (value.meetingSchedule !== undefined) {
+    if (!value.meetingSchedule || typeof value.meetingSchedule !== 'object' || Array.isArray(value.meetingSchedule)) {
+      return { ok: false, code: 'schedule' };
+    }
+    const schedules = value.meetingSchedule as Record<string, unknown>;
+    if ((schedules.midweek !== undefined && !isWeeklyMeetingSchedule(schedules.midweek)) ||
+        (schedules.weekend !== undefined && !isWeeklyMeetingSchedule(schedules.weekend))) {
+      return { ok: false, code: 'schedule' };
+    }
+    meetingSchedule = {
+      ...(isWeeklyMeetingSchedule(schedules.midweek) ? { midweek: { dayOfWeek: schedules.midweek.dayOfWeek, startLocalTime: schedules.midweek.startLocalTime } } : {}),
+      ...(isWeeklyMeetingSchedule(schedules.weekend) ? { weekend: { dayOfWeek: schedules.weekend.dayOfWeek, startLocalTime: schedules.weekend.startLocalTime } } : {}),
+    };
+  }
   return {
     ok: true,
     value: {
       name,
       timezone,
       programLanguage: value.programLanguage,
+      ...(meetingSchedule === undefined ? {} : { meetingSchedule }),
     },
   };
 }

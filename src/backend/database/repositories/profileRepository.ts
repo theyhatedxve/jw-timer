@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { rescheduleImportedMeetings } from './meetingRepository';
 
 import {
   AppDatabaseError,
@@ -172,6 +173,8 @@ export const localProfileRepository: ProfileRepository = {
           JSON.stringify(validated.value),
           Date.now(),
         );
+
+        rescheduleImportedMeetings(db, validated.value, current);
 
         const saved = readProfile(db);
 

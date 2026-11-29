@@ -1376,3 +1376,39 @@ The owner requested hiding Developer Tools in Settings. The developer group
 development or release builds. Its action IDs remain recognized so these rows
 do not reappear under Other tools. The diagnostic implementations and existing
 routes remain intact; this is a Settings visibility change.
+
+## Recurring congregation meeting schedules
+
+Congregation Profile now has Midweek and Weekend weekday/time controls. Android
+native dialogs select an ISO weekday (Monday through Sunday) and local meeting
+time. Times use the profile timezone and are stored in HH:mm format. A type may
+remain unconfigured, but a configured schedule needs both fields. The existing
+review screen displays both schedules and warns that imported programs will move.
+
+Saving changes the profile and reschedules existing imported programs for affected
+types in one SQLite transaction. Program dates move only within their original
+Monday-based publication week. A timezone change realigns all configured types;
+name/language-only edits do not move dates. The operation changes parent schedule
+fields and revisions without rewriting titles, sections, parts, durations, IDs,
+or import provenance. Manual programs and active timer snapshots stay unchanged.
+
+Future PDF/WOL insertions read the current profile inside the save transaction
+and apply the same alignment rule. Week-based duplicate checks still match the
+source publication week. Clearing a schedule leaves current program dates intact
+and disables automatic alignment for that type.
+
+An existing custom end-time interval moves with the start time. A range that would
+cross midnight is rejected, preserving the prior profile and every program through
+rollback. Adjust that program in Meetings before choosing such a schedule.
+
+Older profiles and backups remain readable with no inferred meeting times.
+A new Android build is required for modules/meeting-schedule-picker. Older native
+binaries show a rebuild message instead of inventing selections.
+
+Owner checks: native picker confirmation/cancellation, incomplete-field validation,
+review/save/cancel, Midweek-only and Weekend-only changes, local timezone and year
+boundaries, new PDF/WOL imports, saved imported programs, duplicate import retries,
+manual programs, active timer preservation, and backup round trips. Test a custom
+end-time conflict and confirm profile and program dates all remain unchanged.
+Typecheck, tests, native compilation, SQLite rollback, and visual/device checks
+remain owner-run; source checks alone do not prove these behaviors.

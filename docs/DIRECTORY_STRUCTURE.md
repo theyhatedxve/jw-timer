@@ -109,3 +109,16 @@ historical; their business and privacy requirements still apply.
 
 The local module is source, not generated build output. Keep it in version control
 and EAS uploads while generated root Android build files remain excluded.
+
+## Congregation meeting schedules
+
+- `backend/domain/profile/profile.ts`: optional weekly schedule types and validation.
+- `backend/domain/meetings/meetingSchedule.ts`: shared publication-week alignment and change policy.
+- `backend/database/repositories/profileRepository.ts`: atomic profile/schedule transaction.
+- `backend/database/repositories/meetingRepository.ts`: imported insert alignment and parent-only rescheduling.
+- `frontend/components/profile/MeetingScheduleFields.tsx`: native day/time field controls.
+- `modules/meeting-schedule-picker/android/`: Android weekday and time dialogs.
+- `tests/meetingSchedule.test.ts`: compatibility, validation, alignment and preservation cases.
+
+Keep the local native module in Git and EAS source uploads. Generated root Android
+files remain excluded. Native/device and SQLite transaction checks are owner-run.

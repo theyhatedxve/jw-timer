@@ -14,7 +14,7 @@ The app stores its data locally. Timing, saved programs, and supported local PDF
 - Start, pause, resume, restart, part selection, overtime, and estimated finish time.
 - Fullscreen Digital, Digital + Analog, and Analog displays.
 - Custom fullscreen colors, digit sizes, current-part title, and progress visibility.
-- Congregation name, content language, and time-zone settings.
+- Congregation name, content language, time zone, and recurring Midweek/Weekend weekday and time settings.
 - Light, Dark, and System appearance.
 - Password-protected local backups, restore, and app reset.
 - Daily GitHub release reminders and a manual update check in Settings (0.0.3).
@@ -42,7 +42,9 @@ A newer stable release with one universal APK offers **Download update** and **L
 3. Choose English or Waray-Waray for supported meeting-content imports. The interface currently uses English.
 4. Open **Meetings** and choose Midweek or Weekend.
 
-Profile setup supplies the time zone and content language used by meeting imports.
+Profile setup supplies the time zone and content language used by meeting imports. In **Settings > Congregation profile**, choose a weekday and time for Midweek and Weekend meetings using the native pickers. These are recurring weekly schedules, not single calendar dates.
+
+New PDF and WOL programs are scheduled on that weekday within their original publication week. Changing a schedule also reschedules existing imported programs of that type. The profile and program changes save together. Parts, durations, and active timer sessions stay unchanged. Manual programs are preserved. Clearing a schedule stops future alignment for that type and leaves its already saved dates/times in place.
 
 ## Import and edit a program
 

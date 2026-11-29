@@ -37,6 +37,8 @@ A newer stable release with one universal APK offers **Download update** and **L
 
 ## First use
 
+When the app opens, a loading screen shows the app logo, name, and installed build version while startup checks and profile loading complete. The app then opens onboarding or Home as appropriate.
+
 1. Follow onboarding. Choose **Set up now**, or complete setup later from Settings.
 2. Enter the congregation name and time zone. Use `Asia/Manila` for the Philippines.
 3. Choose English or Waray-Waray for supported meeting-content imports. The interface currently uses English.

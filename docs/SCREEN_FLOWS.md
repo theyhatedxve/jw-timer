@@ -1412,3 +1412,33 @@ manual programs, active timer preservation, and backup round trips. Test a custo
 end-time conflict and confirm profile and program dates all remain unchanged.
 Typecheck, tests, native compilation, SQLite rollback, and visual/device checks
 remain owner-run; source checks alone do not prove these behaviors.
+
+## Home congregation profile shortcut
+
+The owner reported completion of the preceding schedule step. The Home header
+shortcut now opens Congregation Profile directly through the existing EditProfile
+route. Its gear is replaced by the Lucide users icon, with a Congregation profile
+accessibility label. The Settings tab and its existing profile entry remain.
+Returning from the profile editor goes back to Home.
+
+## Startup loading screen
+
+App startup checks and profile initialization share a branded loading screen with
+the existing app icon, configured app name, activity indicator, and version footer.
+The version comes from the bundled Expo app configuration rather than a hardcoded
+number. A missing version is labeled unavailable instead of inventing a value.
+
+The screen renders through existing initialization boundaries and disappears when
+those checks finish. No fixed minimum delay, extra readiness state, network check,
+or native dependency is introduced. Before saved appearance is available, it uses
+the system scheme; profile loading uses the resolved app scheme. Onboarding and
+Home routing remain owned by the existing navigator.
+
+Reset progress and startup/profile failures retain their existing error and Retry
+screens. Android still displays its own native launch splash before JavaScript UI
+is ready; this change is the app loading view after that handoff.
+
+Owner checks: cold launch with/without a saved profile, correct build version,
+Light/Dark appearance, large text, startup retry/error handling and app reset.
+On fast devices the loading view can be brief. Runtime and visual checks remain
+owner-run; no tests or builds were executed for this UI change.

@@ -69,6 +69,7 @@ const icons = {
   home: House,
   meetings: CalendarDays,
   assignments: Users,
+  profile: Users,
   timer: Timer,
   moon: Moon,
   globe: Globe,

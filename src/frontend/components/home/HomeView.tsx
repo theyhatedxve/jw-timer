@@ -19,11 +19,11 @@ interface Props {
   readonly openProgram: (id: string) => void;
   readonly openMeetings: () => void;
   readonly openTimer: () => void;
-  readonly openSettings: () => void;
+  readonly openProfile: () => void;
 }
 
 export default function HomeView({
-  state, reload, openProgram, openMeetings, openTimer, openSettings,
+  state, reload, openProgram, openMeetings, openTimer, openProfile,
 }: Props) {
   const { palette, resolved } = useAppTheme();
   const colors = homeTheme[resolved];
@@ -46,11 +46,11 @@ export default function HomeView({
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={text.settings}
-            onPress={openSettings}
+            accessibilityLabel={text.profile}
+            onPress={openProfile}
             className="min-h-app-touch min-w-app-touch items-center justify-center rounded-full border border-app-border bg-app-surface active:opacity-75"
           >
-            <AppIcon name="settings" color={palette.brand} size={spacing.large} />
+            <AppIcon name="profile" color={palette.brand} size={spacing.large} />
           </Pressable>
         </View>
 

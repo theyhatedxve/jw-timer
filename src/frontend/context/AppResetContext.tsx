@@ -5,6 +5,7 @@ import {
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import StartupLoadingScreen from '../components/common/StartupLoadingScreen';
 import type { AppResetService } from '../../backend/services/appResetService';
 import { appResetEn as text } from '../../constants/strings/appResetEn';
 import { colors, dimensions, spacing, typography } from '../../constants/theme';
@@ -38,6 +39,8 @@ export function AppResetProvider({ service, children }: {
   if (phase === 'ready') {
     return <AppResetContext.Provider value={requestReset}>{children}</AppResetContext.Provider>;
   }
+
+  if (phase === 'checking') return <StartupLoadingScreen />;
 
   const failed = phase === 'checkError' || phase === 'resetError';
   return (

@@ -7,7 +7,7 @@ export const homeEn = {
   title: 'JW Meeting Timer',
   welcome: 'Welcome back',
   overview: 'Meeting overview',
-  settings: 'Settings',
+  profile: 'Congregation profile',
   offline: 'Offline ready',
   storedLocally: 'All programs stored locally',
   upNext: 'UP NEXT',

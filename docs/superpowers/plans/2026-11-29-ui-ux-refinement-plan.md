@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Owner-only test/build execution overrides automated execution steps.
 
-**Status:** Tasks 1-5 source implementation/review passed; owner verification is recorded per task. Task 6 final validation remains pending.
+**Status:** Tasks 1-5 consolidated source gate PASS. Task 6 source review/documentation complete; release gate HOLD pending final owner suite and device evidence.
 **Goal:** Improve timer readability, action clarity and recovery feedback while preserving existing meeting and timer behavior.
 **Architecture:** Extend existing presentation helpers, components and typed service errors. Reuse the existing session editor, timer engine, SQLite transaction and import/update flows. No new state store, schema or dependency is planned.
 **Tech Stack:** Expo 58, React Native, TypeScript, NativeWind, Lucide React Native, SQLite.
@@ -173,26 +173,26 @@ All review agents are read-only. The lead alone owns this plan. After approval, 
 
 ## Task 6: Verification, Documentation and Release Gate
 
-- [ ] Lead performs source/diff review, verifies no unrelated or tooling changes, and updates only affected SCREEN_FLOWS/API/DESIGN sections after approved implementation.
+- [x] Lead performs source/diff review, verifies no unrelated or tooling changes, and updates only affected SCREEN_FLOWS/API/DESIGN sections after approved implementation.
 - [ ] Owner runs the following commands from the active checkout. Passing output is required; this document does not claim these ran.
 
 ~~~powershell
 cd "D:\App Project to build\JW-Timer"
 npm.cmd run typecheck
-npx.cmd --no-install tsx --test tests/timerPresentation.test.ts tests/timerAgenda.test.ts tests/timerProgram.test.ts tests/meetingSchedule.test.ts tests/appUpdate.test.ts
+npx.cmd --no-install tsx --test tests/timerPresentation.test.ts tests/timerPartPresentation.test.ts tests/timerAgenda.test.ts tests/timerProgram.test.ts tests/meetingSchedule.test.ts tests/profileSchedulePresentation.test.ts tests/profileScope.test.ts tests/wolProgram.test.ts tests/appUpdate.test.ts
 npx.cmd --no-install tsx --test tests/*.test.ts
 ~~~
 
 - [ ] Owner supplies compact portrait/landscape, light/dark/custom-color, 200% text and TalkBack evidence.
 - [ ] Owner verifies process death/cold launch on Home, exact one-hour boundaries, transaction rollback, native dialogs and trusted APK install/update.
-- [ ] Finish reviewer records PASS/HOLD with evidence. Source-only planning PASS is not runtime/release PASS.
+- [x] Finish reviewer records PASS/HOLD with evidence. Source-only planning PASS is not runtime/release PASS.
 - [ ] Only after approved implementation and verification, coordinate next version metadata and build-copy synchronization. Keep package identity and release signing key.
 
 ## Deferred Work
 
 Calendar layout changes, tick/checkpoint performance tuning and accessible color-plane redesign require focused evidence and separate scope. Do not change the one-second durable checkpoint cadence, rewrite timer calculations, or rebuild already functioning editor/reschedule features during this pass.
 
-## Approval and Current Evidence
+## Planning snapshot (before implementation)
 
 Four installed specialists contributed. The finish reviewer approved this candidate plan with the contrast/recovery/rollback constraints above. Mobile App Builder and Code Reviewer are unavailable. No app source was changed, and no tests, builds or device checks were run for this planning task.
 
@@ -246,3 +246,26 @@ Owner output reports all 15 schedule/profile tests passing. Typecheck identified
 - Tests added for fixed failure reasons, manual retry/throttle behavior, HTTP rate-limit/server distinction, malformed metadata, timeout, cancellation, and storage-error classification. Tests/typecheck/build/device checks were not executed.
 - Owner commands: npm.cmd run typecheck; npx.cmd --no-install tsx --test tests/appUpdate.test.ts.
 - Device checks: manual error copy/Retry/Close, offline timeout and rate-limit cases, quiet automatic/cancelled checks, background/reset cancellation, trusted APK download and explicit Android installation.
+
+
+### Final source and release gate (2026-11-29)
+
+- Consolidated Tasks 1-5 source review: PASS, with no unresolved actionable source findings in the approved scope.
+- Static syntax: 229 source/test TypeScript files, zero diagnostics. Package/EAS JSON parsing and scoped whitespace checks passed.
+- Owner reported Step 5 completed. Prior owner results remain reports, not independently observed runtime proof.
+- No tests, typecheck, build, app launch or device interaction were run by the agent during final review.
+- Current release configuration: version 0.0.3, versionCode 3, EAS appVersionSource local and autoIncrement false. No version or signing changes were made.
+- Git reports missing Graphify reference files under .claude/skills/graphify/references and .codex/skills/graphify/references. These unrelated tooling paths were left untouched; no restoration, deletion or staging was performed.
+- No app source files were changed during Task 6. Source commits reviewed: f7f3164, a9fd4f5, 47c3ea1 and fb7715d, relative to f121ceb.
+
+#### Remaining owner acceptance evidence
+
+- [ ] Run final typecheck and the complete tests/*.test.ts suite on the final checkout. Keep the passing output.
+- [ ] Check Digital/Hybrid/Analog in compact portrait and landscape, light/dark and representative white/mid-gray/custom backgrounds. Capture normal, positive 10%, zero and overtime; confirm transparent dial outlines, readable long digits, 200% text and TalkBack.
+- [ ] Verify timer/session history across tabs and process death. At exactly one hour, Running catches up once; beyond one hour or an invalid clock gap, recovery excludes absence and waits paused. Confirm restart cancellation, stale/background confirmations and preserved other-part elapsed history.
+- [ ] Verify actual SQLite rollback after a conflicting late schedule: profile and all affected imported programs unchanged, editable draft retained, corrected retry succeeds. Check manual programs, active checkpoints and native picker cancellation remain intact.
+- [ ] Import Midweek/Weekend from a browsed future week; confirm current-week scope, returned week/year and duplicate preservation. Check offline/cancel behavior.
+- [ ] On the physical phone, verify update failure guidance, manual Retry/Close, quiet automatic/cancelled checks, download/reset cleanup and trusted APK installer handoff.
+- [ ] After these checks, approve coordinated next-release metadata (0.0.4 / code 4) and build-copy synchronization before building. Preserve package identity and the permanent signing key.
+
+**Release disposition: HOLD until the required owner evidence is supplied.** Source PASS does not establish runtime, SQLite, accessibility or APK installation correctness.

@@ -1,7 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 
 const config: ExpoConfig = {
-  name: 'JW Timer Prototype',
+  name: 'JW Timer',
   slug: 'jw-timer-phase-0',
   extra: {
     eas: {

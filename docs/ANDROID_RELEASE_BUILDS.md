@@ -4,6 +4,8 @@ EAS cloud builds and local Gradle builds are both supported. Neither requires a 
 
 ## Release identity
 
+The app display name is **JW Timer**, replacing **JW Timer Prototype**. The Android package, Expo project linkage, URL scheme, and permanent signing identity are retained.
+
 Keep the Android package `com.jwtimer.feasibility` and the existing permanent signing key. Do not let EAS generate a replacement key: it would prevent updates over existing installs.
 
 Version 0.0.3 uses Android version code 3. EAS reads versions from `app.config.ts`; automatic version increments are disabled. Future releases need a higher version code. Keep the generated local `android/app/build.gradle` version aligned.

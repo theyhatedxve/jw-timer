@@ -1847,3 +1847,22 @@ corresponding step. New/edited profiles require Review then explicit Save; saved
 summary has Done. Concrete rescheduling warnings remain visible before Save.
 No tests, Git commands or Graphify ran. Owner should check new setup, every
 Next/Back, invalid entries, summary pencils, save/reopen and schedule conflicts.
+
+
+### Three-step profile and separate summary
+
+Setup progress now counts Name, Language and Weekly schedule only (1 of 3).
+Summary is separate, without a step indicator. Steps 2 and 3 have a Previous
+button; the unsaved review summary also has Previous, returning to Schedule.
+Draft values and pencil editing remain intact. Saved Summary retains Done.
+No tests, Git commands or Graphify ran for this presentation change.
+
+
+### Profile settings shortcut
+
+The profile header gear is now an accessible 48 dp Settings button using the
+existing Settings route. Saving disables the shortcut. First-time SetupProfile
+hides it because Settings is unavailable in the onboarding navigation group.
+The existing draft and unsaved-change protection remain owned by useProfileForm.
+No tests, Git commands or Graphify ran; owner should check Profile > Settings >
+Back with an unsaved draft, and confirm no gear during initial setup.

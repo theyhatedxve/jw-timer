@@ -1,11 +1,13 @@
 export const PROFILE_TEXT = {
   title: 'Congregation profile',
+  openSettings: 'Open Settings',
   summaryTitle: 'Your congregation profile',
   savedSummaryHint: 'Your saved preferences. Use a pencil to edit a section.',
   done: 'Done',
   nextStep: 'Next',
+  previousStep: 'Previous',
   editField: (label: string): string => 'Edit ' + label,
-  stepProgress: (step: number): string => 'Step ' + step + ' of 4',
+  stepProgress: (step: number): string => 'Step ' + step + ' of 3',
   stepTitles: ['Name your congregation', 'Choose program language', 'Set weekly meeting times'],
   stepHints: ['Enter the congregation name for this device.', 'Choose the language used when importing meeting content.', 'Confirm your local time zone, then choose each meeting day and time.'],
 

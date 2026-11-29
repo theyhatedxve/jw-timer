@@ -185,9 +185,14 @@ export default function ProfileForm(model: Model) {
                 <AppIcon name="arrowLeft" color={palette.text} size={26} />
               </Pressable>
               <Text accessibilityRole="header" style={styles.navigationTitle}>{reviewing ? text.reviewTitle : text.title}</Text>
-              <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.badge}>
-                <AppIcon name="settings" color={palette.brand} size={25} />
-              </View>
+              {model.openSettings ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={text.openSettings}
+                  accessibilityState={{ disabled: saving }} disabled={saving}
+                  onPress={model.openSettings} style={[styles.back, { backgroundColor: palette.selection, borderRadius: 14 }]}
+                  className="active:opacity-75 disabled:opacity-50">
+                  <AppIcon name="settings" color={palette.onSelection} size={23} />
+                </Pressable>
+              ) : null}
             </View>
 
             <View style={styles.hero}>
@@ -205,12 +210,14 @@ export default function ProfileForm(model: Model) {
             </View>
 
             <View style={styles.form}>
-              <View accessibilityLabel={text.stepProgress(reviewing ? 4 : step + 1)} className="gap-app-small">
-                <Text accessibilityLiveRegion="polite" style={styles.footnote}>{text.stepProgress(reviewing ? 4 : step + 1)}</Text>
-                <View className="flex-row gap-app-small">
-                  {[0, 1, 2, 3].map(index => <View key={index} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: index <= (reviewing ? 3 : step) ? palette.brand : palette.divider }} />)}
+              {!reviewing ? (
+                <View accessibilityLabel={text.stepProgress(step + 1)} className="gap-app-small">
+                  <Text accessibilityLiveRegion="polite" style={styles.footnote}>{text.stepProgress(step + 1)}</Text>
+                  <View className="flex-row gap-app-small">
+                    {[0, 1, 2].map(index => <View key={index} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: index <= step ? palette.brand : palette.divider }} />)}
+                  </View>
                 </View>
-              </View>
+              ) : null}
               {stepError ? <Text accessibilityRole="alert" style={styles.error}>{stepError}</Text> : null}
               {model.error && (reviewing || !fieldError) ? (
                 <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{model.errorMessage}</Text>
@@ -244,6 +251,7 @@ export default function ProfileForm(model: Model) {
                   <View style={styles.actions}>
                     {model.reviewing ? <ProfileAction label={saving ? text.saving : model.scheduleChanges.length > 0 ? text.saveSchedules : text.save} icon="check" disabled={saving} onPress={model.confirmSave} />
                       : <ProfileAction label={text.done} icon="check" disabled={saving} onPress={model.leave} />}
+                    {model.reviewing ? <ProfileAction label={text.previousStep} icon="arrowLeft" disabled={saving} onPress={() => editStep(2)} secondary /> : null}
                   </View>
                 </>
               ) : (
@@ -332,7 +340,7 @@ export default function ProfileForm(model: Model) {
                   <View style={styles.actions}>
                     <Text style={styles.footnote}>{text.reviewHint}</Text>
                     <ProfileAction label={step === 2 ? text.review : text.nextStep} icon="arrowRight" disabled={saving} onPress={next} />
-                    {step > 0 ? <ProfileAction label={text.back} disabled={saving} onPress={back} secondary /> : null}
+                    {step > 0 ? <ProfileAction label={text.previousStep} icon="arrowLeft" disabled={saving} onPress={back} secondary /> : null}
                   </View>
                 </>
               )}

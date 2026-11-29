@@ -17,6 +17,7 @@ The app stores its data locally. Timing, saved programs, and supported local PDF
 - Congregation name, content language, and time-zone settings.
 - Light, Dark, and System appearance.
 - Password-protected local backups, restore, and app reset.
+- Daily GitHub release reminders and a manual update check in Settings (0.0.3).
 
 ## Install
 
@@ -26,7 +27,13 @@ For an update, install the newer APK over the existing app. Project builds must 
 
 [Download releases](https://github.com/theyhatedxve/jw-timer/releases)
 
-Current source version is **0.0.2** (Android version code **2**). The owner reported a completed EAS APK build and successful installation and launch on an Honor phone. Additional-device compatibility, full feature checks, and public release publication remain unconfirmed.
+Current source version is **0.0.3** (Android version code **3**), pending owner checks and a new build. For version 0.0.2, the owner reported a completed EAS APK build and successful installation and launch on an Honor phone. Additional-device compatibility, full feature checks, and public release publication remain unconfirmed.
+
+## Update reminders
+
+Version 0.0.3 checks public GitHub Releases at most once per 24 hours when the app opens or returns to the foreground after onboarding. Settings also provides **Check for updates**. Automatic connection failures stay silent, and the timer continues to work offline.
+
+A newer stable release with one universal APK offers **Download update** and **Later**. The APK downloads inside JW Timer with progress and cancellation. After verification, **Install update** opens the Android system installer. Android may first ask you to allow installations from JW Timer; return and tap Install update again. No browser is opened. Updates require the same signing key. Downloaded APKs must match the published SHA-256 digest, app package, advertised version, and installed signing certificate, with a higher Android version code. Users on 0.0.2 must first install 0.0.3 to receive future reminders. No congregation data is included in the version lookup.
 
 ## First use
 
@@ -61,7 +68,9 @@ Open a saved program's actions in Meetings to edit its parts, add a timer, or de
 4. Pause before using the program picker to select a different part. Each part retains its elapsed time.
 5. At zero, timing continues into overtime until you advance or finish the program.
 
-The timer keeps running when you switch app tabs. Leaving the app pauses it. Saved checkpoints let you recover the previous session after reopening. Abrupt interruptions can recover from the most recent checkpoint.
+While Ready or Paused, expand **Choose timer** and tap the **pencil icon** beside a timer to change its title and duration for this session only. Elapsed time is kept, including overtime. Saved meeting programs stay unchanged. Edits remain in the recoverable session checkpoint; **Reset all timers** or reopening the program from Meetings restores saved meeting defaults.
+
+Running timers keep progressing across tab changes and app interruptions. Returning within one hour automatically resumes a running checkpoint and includes time spent away, even if Android killed the process. Manually paused timers stay paused. After more than an hour away, the app shows **Recover saved timer** and restores the checkpoint paused without adding closed time. Tap Pause before leaving if you want timing to stop. Abrupt kills use the last periodic checkpoint; the app does not require a background service.
 
 The agenda shows all parts and an estimated finish time. **Reset all timers** reloads saved meeting defaults and clears session progress.
 
@@ -75,7 +84,7 @@ Open **Settings > Fullscreen display** to choose a display style and save it.
 
 The thick hand shows minutes and the thin hand shows seconds. Longer parts include an hour count. The colored sector represents the remaining portion of the current part.
 
-Digit size and analog remaining-time color have separate settings. The dial has a transparent background. Overtime uses the configured overtime color.
+Countdown digits, progress, analog hands, and the remaining-time sector use automatic colors in both Timer and fullscreen: green above 10% remaining, yellow at 10% or less while time remains, and red at zero or overtime. The same rule appears in the fullscreen preview. Digit size remains configurable. Custom colors apply to the background, titles/details, and overtime accents. The dial has a transparent background.
 
 Landscape fullscreen includes an overtime Next action and a Close button beside the status badge. The regular Timer screen returns to portrait after leaving fullscreen.
 

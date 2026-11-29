@@ -1292,3 +1292,87 @@ OnboardingMark. General interface icons remain Lucide.
 Owner-run typecheck, native rebuild/install, launcher and onboarding
 visual checks remain pending. A Metro reload updates JS content but
 does not replace an installed launcher's native icon.
+
+## Timer session editing - 0.0.3
+
+In the regular Timer screen, expand Choose timer. Each timer name has a separate
+Edit button on the right, including the selected row. Editing is available only
+while the session is Ready or Paused. Running, completed, recovery, and storage
+error states cannot save edits.
+
+The editor changes the title and allotted duration (minutes and seconds,
+1 second through 24 hours). Save validates the existing session snapshot, preserves
+part IDs, selection, status, and all elapsed progress, and writes only the timer
+checkpoint. A shortened duration may put existing progress into overtime.
+Saved meeting records and their revisions remain unchanged.
+
+Cancel discards the draft. Switching screens, backgrounding, or replacing the
+program closes the editor; a stale editor cannot save into another program.
+Recovery retains the session edits. Reset all timers or reopening the saved
+program from Meetings restores saved defaults. Fullscreen controls stay as before.
+
+Owner checks: edit selected and other parts while paused, preserve elapsed time,
+shorten below elapsed for overtime, verify remaining/estimated finish, recover
+the checkpoint, cancel drafts, reject blank titles/invalid durations, and confirm
+Meetings is unchanged. Confirm no edits while running and no stale saves after
+navigation or reset. Typecheck and timerAgenda tests remain owner-run.
+
+## Timer colors and icon-only editing - 0.0.3
+
+The owner approved automatic countdown colors on both regular and fullscreen
+displays, overriding custom countdown colors. Above 10% of the allotted duration
+remaining, the countdown is green. At 10% or less remaining but above zero, it is
+yellow. Zero and overtime are red. Use actual remaining milliseconds, not rounded
+display seconds. Pausing keeps the same color; session duration edits recompute
+the threshold. Digital digits, progress fills, analog hands, and remaining-time
+sector share the same rule. Fullscreen preview uses it too.
+
+Existing background, title/details, and overtime-accent customizations remain.
+The analog remaining-color picker is hidden because that sector now changes
+automatically. Stored legacy color preferences are retained without a migration.
+
+Choose Timer rows now show only a pencil icon for Edit. The timer-specific
+accessibility label and minimum touch target remain.
+
+Owner checks: verify a 10-minute timer is green above 1 minute, yellow at
+1 minute and below, and red at zero/overtime. Check paused state, session duration
+edits, Digital/Hybrid/Analog fullscreen and preview. Confirm the pencil still
+opens the session editor. Tests and device checks remain owner-run.
+
+## App interruption and one-hour recovery - 0.0.3
+
+The owner superseded the earlier pause-on-background behavior. A running timer
+keeps its running checkpoint when the app backgrounds or unmounts. Foreground
+timing still uses the monotonic engine. On returning within one hour (including
+the exact one-hour boundary), add elapsed wall-clock time since the checkpoint,
+rebase onto the current process monotonic clock, and resume without prompting.
+This applies across process death and phone restarts while the device clock
+remains consistent. Manual Ready/Paused states do not auto-start or accrue downtime.
+
+After more than one hour away, show Recover saved timer. The owner chose paused
+checkpoint recovery that excludes closed time. Completed programs never require
+recovery. Clock rollback or invalid timing data also uses explicit recovery.
+No one silently restarts, resets, or advances the selected part.
+
+Capture one checkpoint at the start of backgrounding, stop background checkpoint
+ticks, and resolve the absence once on foregrounding. Pending recovery is not
+overwritten by later lifecycle events. Initializing the Timer tab on app entry
+ensures reopening on Home does not defer the resume/recovery decision.
+Session edits, selected part and all per-part elapsed history remain in the
+existing checkpoint format; no database migration or background service is added.
+
+Owner checks: run a timer, switch tabs, background/lock the phone briefly, and
+return; repeat after force-closing and reopening. Expect running time to include
+the short absence exactly once and to enter overtime when appropriate. Pause
+manually before leaving and confirm it stays paused. Test the over-one-hour
+recovery prompt, restore without closed time, completed programs, and session
+history. Check cold launch on Home as well as opening Timer directly.
+Typecheck, regression tests and device lifecycle checks remain owner-run.
+
+## Hidden developer tools - 0.0.3
+
+The owner requested hiding Developer Tools in Settings. The developer group
+(Diagnostics, Backup recovery checks, and Style preview) is not rendered in
+development or release builds. Its action IDs remain recognized so these rows
+do not reappear under Other tools. The diagnostic implementations and existing
+routes remain intact; this is a Settings visibility change.

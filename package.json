@@ -1,13 +1,13 @@
 {
   "name": "jw-timer-phase-0",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": true,
   "main": "index.ts",
   "scripts": {
     "start": "expo start --dev-client --localhost",
     "android": "expo run:android --device",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/timer.test.ts tests/timerProgram.test.ts tests/timerAgenda.test.ts tests/publisher.test.ts tests/legacyRecords.test.ts tests/legacySyncFormat.test.ts tests/backupFormat.test.ts tests/appReset.test.ts tests/onboarding.test.ts"
+    "test": "tsx --test tests/timer.test.ts tests/timerProgram.test.ts tests/timerAgenda.test.ts tests/publisher.test.ts tests/legacyRecords.test.ts tests/legacySyncFormat.test.ts tests/backupFormat.test.ts tests/appReset.test.ts tests/onboarding.test.ts tests/appUpdate.test.ts"
   },
   "dependencies": {
     "@js-temporal/polyfill": "0.5.1",

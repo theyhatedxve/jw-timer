@@ -8,7 +8,7 @@ import type { useSectionScreen } from '../../hooks/useSectionScreen';
 import AppIcon, { type AppIconName } from '../common/AppIcon';
 import AppScreen from '../common/AppScreen';
 
-type Action = ReturnType<typeof useSectionScreen>['actions'][number];
+type Action = ReturnType<typeof useSectionScreen>['actions'][number] & { readonly disabled?: boolean };
 
 interface Props {
   readonly actions: readonly Action[];
@@ -20,7 +20,7 @@ const groups: readonly {
   readonly key: keyof typeof text.groups;
   readonly ids: readonly string[];
 }[] = [
-  { key: 'general', ids: ['appearance', 'profile'] },
+  { key: 'general', ids: ['appearance', 'profile', 'app-updates'] },
   { key: 'programs', ids: ['workbook-import'] },
   { key: 'timerData', ids: ['timer-display', 'backups'] },
   { key: 'developer', ids: ['diagnostics', 'backup-checks', 'nativewind-preview'] },
@@ -28,6 +28,7 @@ const groups: readonly {
 ];
 
 const rowIcons: Readonly<Record<string, AppIconName>> = {
+  'app-updates': 'restart',
   appearance: 'moon',
   profile: 'target',
   'workbook-import': 'document',
@@ -55,6 +56,8 @@ function SettingsRow({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[label, values[action.id], description].filter(Boolean).join('. ')}
+      disabled={action.disabled}
+      accessibilityState={{ disabled: action.disabled ?? false, busy: action.id === 'app-updates' && action.disabled === true }}
       onPress={action.onPress}
       style={destructive ? { borderColor: palette.danger } : undefined}
       className="min-h-app-touch flex-row items-center gap-app-small rounded-app-card border border-app-border bg-app-surface p-app-medium active:opacity-75"
@@ -64,7 +67,9 @@ function SettingsRow({
       </View>
       <View className="flex-1 gap-1">
         <Text className="text-app-body font-semibold text-app-text" style={destructive ? { color: palette.danger } : undefined}>{label}</Text>
-        {description ? <Text className="text-sm text-app-secondary">{description}</Text> : null}
+        {action.id === 'app-updates' ? (
+          <Text accessibilityLiveRegion="polite" className="text-sm text-app-secondary">{values[action.id]}</Text>
+        ) : description ? <Text className="text-sm text-app-secondary">{description}</Text> : null}
       </View>
       <Text accessible={false} className="text-app-title text-app-secondary">{text.chevron}</Text>
     </Pressable>
@@ -100,7 +105,7 @@ export default function SettingsView({ actions, values, hasNavigationHeader }: P
           <Text className="text-app-body text-app-secondary">{text.subtitle}</Text>
         </View>
         <View className="gap-app-large">
-          {groups.map(group => {
+          {groups.filter(group => group.key !== 'developer').map(group => {
             const ordered = group.ids.flatMap(id => {
               const action = actions.find(item => item.id === id);
               return action ? [action] : [];

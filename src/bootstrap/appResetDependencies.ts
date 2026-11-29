@@ -3,6 +3,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { deleteAppDatabase } from '../backend/database/appDatabase';
 import { deleteTimerDatabase } from '../backend/database/repositories/timerStorage';
 import { createAppResetService } from '../backend/services/appResetService';
+import { appUpdateDownloader } from '../backend/files/appUpdateDownloader';
 import { backupService } from './backupDependencies';
 
 const marker = () => new File(Paths.document, 'jw-timer-reset-pending');
@@ -14,6 +15,7 @@ export const appResetService = createAppResetService({
     if (!pending.exists) pending.create({ overwrite: false });
   },
   clear() {
+    appUpdateDownloader.clear();
     backupService.clear();
     deleteAppDatabase();
     deleteTimerDatabase();

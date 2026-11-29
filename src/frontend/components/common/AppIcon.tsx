@@ -23,6 +23,7 @@ import {
   Moon,
   Music,
   Pause,
+  Pencil,
   Play,
   Plus,
   RotateCcw,
@@ -38,6 +39,7 @@ import {
 
 const icons = {
   close: X,
+  edit: Pencil,
   arrowLeft: ArrowLeft,
   clock: Clock,
   check: Check,

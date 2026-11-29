@@ -1,9 +1,10 @@
 import { Text, View } from 'react-native';
+import { elapsed } from '../../../backend/domain/timer/timer';
 
 import { timerPresentation } from '../../../constants/timerTheme';
 import { timerPresentationEn as text } from '../../../constants/strings/timerPresentationEn';
 import type { useTimerSession } from '../../hooks/useTimerSession';
-import { timerProgressPercent } from '../../utils/timerPresentation';
+import { countdownColor, timerProgressPercent } from '../../utils/timerPresentation';
 import { styles } from '../../styles/timer/timerPresentation.styles';
 
 type Model = ReturnType<typeof useTimerSession>;
@@ -17,9 +18,7 @@ export default function TimerCountdown({
   const percent = timerProgressPercent(model.timer, model.nowMs);
   const progressWidth: `${number}%` = `${percent}%`;
 
-  const digitColor = model.overtime
-    ? timerPresentation.sessionOvertime
-    : timerPresentation.sessionText;
+  const digitColor = countdownColor(model.timer.durationMs - elapsed(model.timer, model.nowMs), model.timer.durationMs);
   return (
     <View
       className="gap-app-large p-app-large"
@@ -55,7 +54,7 @@ export default function TimerCountdown({
             {
               width: progressWidth,
               minWidth: timerPresentation.progressHeight,
-              backgroundColor: model.overtime ? timerPresentation.sessionOvertime : timerPresentation.sessionMuted,
+              backgroundColor: digitColor,
             },
           ]} />
         </View>

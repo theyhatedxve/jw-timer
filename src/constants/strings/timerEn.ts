@@ -24,6 +24,16 @@ export const timerEn = {
   resetAllMessage:
     'Reload saved meeting durations and clear elapsed time for every part. The first timer will wait for Start. Saved meetings will not change.',
   chooseTimer: 'Choose timer',
+  edit: 'Edit',
+  editTimer: 'Edit timer',
+  editTimerLabel: (title: string) => `Edit timer: ${title}`,
+  editSessionNote: 'Changes apply only to this timer session. Saved meeting programs stay unchanged. Elapsed time is kept.',
+  timerTitle: 'Timer title',
+  minutes: 'Minutes',
+  seconds: 'Seconds',
+  saveTimer: 'Save timer',
+  editInvalid: 'Enter a title and a duration from 1 second to 24 hours. Seconds must be between 0 and 59.',
+  editFailed: 'Could not save this timer. Check the session status and try again.',
   viewMeeting: 'Open in Meetings',
   fullscreen: 'Fullscreen',
   exitFullscreen: 'Exit fullscreen',
@@ -40,7 +50,7 @@ export const timerEn = {
   restorePaused: 'Restore checkpoint paused',
   restartRecovered: 'Restart part and wait',
   recoveryNote:
-    'The checkpoint may be older than the interruption. Time while closed is excluded.',
+    'The app was closed for over an hour, or its clock changed. Recover the paused checkpoint without adding closed time. Pause manually before leaving if you want timing to stop.',
   retrySaving: 'Retry saving',
   snapshotNote:
     'Program edits appear when you open this program again from Meetings.',

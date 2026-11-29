@@ -55,6 +55,32 @@ export function switchProgramPart(
   };
 }
 
+/** Edit the session snapshot only, retaining all elapsed progress and part identities. */
+export function editSessionPart(
+  program: TimerProgram,
+  state: TimerState,
+  index: number,
+  title: string,
+  durationMs: number,
+  nowMs: number,
+): { readonly program: TimerProgram; readonly timer: TimerState } {
+  if (
+    (state.status !== 'ready' && state.status !== 'paused') ||
+    !Number.isSafeInteger(index) || index < 0 || !program.parts[index] ||
+    typeof title !== 'string'
+  ) throw new Error('This timer cannot be edited now.');
+  makeSessionCheckpoint(program, state, nowMs, 0);
+  const edited: TimerProgram = {
+    ...program,
+    parts: program.parts.map((part, position) => position === index
+      ? { ...part, title: title.trim(), durationMs }
+      : part),
+  };
+  if (!isTimerProgram(edited)) throw new Error('Invalid timer title or duration.');
+  const timer = index === state.partIndex ? { ...state, durationMs } : state;
+  makeSessionCheckpoint(edited, timer, nowMs, 0);
+  return { program: edited, timer };
+}
 export function remainingProgramMs(
   program: TimerProgram,
   state: TimerState,

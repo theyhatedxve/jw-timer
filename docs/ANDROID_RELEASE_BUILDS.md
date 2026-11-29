@@ -4,9 +4,11 @@ EAS cloud builds and local Gradle builds are both supported. Neither requires a 
 
 ## Release identity
 
+The app display name is **JW Timer**, replacing **JW Timer Prototype**. The Android package, Expo project linkage, URL scheme, and permanent signing identity are retained.
+
 Keep the Android package `com.jwtimer.feasibility` and the existing permanent signing key. Do not let EAS generate a replacement key: it would prevent updates over existing installs.
 
-Version 0.0.2 uses Android version code 2. EAS reads versions from `app.config.ts`; automatic version increments are disabled. Future releases need a higher version code. Keep the generated local `android/app/build.gradle` version aligned.
+Version 0.0.3 uses Android version code 3. EAS reads versions from `app.config.ts`; automatic version increments are disabled. Future releases need a higher version code. Keep the generated local `android/app/build.gradle` version aligned.
 
 ## 1. Link the Expo project
 
@@ -144,10 +146,38 @@ The signing key proves update identity. A first installation has no previous sig
 
 EAS Build creates binaries; it does not automatically update installed copies. With OTA updates disabled, users download and install each newer APK.
 
+## Version 0.0.3 update reminders
+
+After onboarding or profile setup, the app checks public GitHub Releases when opened or returned to the foreground, at most once per 24 hours. Failed automatic attempts also count toward this interval. No background service or push notification is used.
+
+Settings includes **Check for updates**, which bypasses the daily limit and shows checking, current-version, no-release, or connection-error feedback. Automatic failures stay silent. Overlapping checks are suppressed; backgrounding or resetting the app cancels the active request.
+
+The check compares numeric stable version tags such as `v0.0.4` against the installed app's bundled version. Drafts, prereleases, malformed responses, and releases without an uploaded APK do not trigger a reminder. **Download update** streams the APK into private app cache and shows its size, progress, and **Cancel download**. **Install update** appears only after checksum, package, newer version code, advertised version, signing certificate, and minimum Android version checks pass. It opens the Android system installer, not a browser. If Android asks for permission to install from JW Timer, allow it, return to the app, and tap Install update again. **Later** dismisses the reminder until the next automatic check, while a manual check remains available.
+
+The request is an unauthenticated public GitHub API lookup with a 10-second timeout. No congregation records, backups, or credentials are included. The last-attempt timestamp is stored in SQLite app preferences and cleared by app reset. No new database migration or dependency is required.
+
+For future releases, publish a stable GitHub Release, attach exactly one universal signed APK with an ASCII filename (letters, numbers, dots, underscores, hyphens) and GitHub-provided SHA-256 asset digest, use a numeric tag such as `v0.0.4`, and mark it as the latest release. A Git tag or EAS build alone will not notify installed apps. Existing 0.0.2 installations need to install 0.0.3 before they can use reminders.
+
+The Android source is in `modules/app-updater/` and must be included in EAS uploads. Rebuild 0.0.3 with EAS to include this module and its `REQUEST_INSTALL_PACKAGES` permission and narrowly scoped, non-exported FileProvider. JavaScript refresh alone cannot add native installation support. The existing EAS upload policy already includes module source.
+
+Downloads allow HTTPS redirects only through GitHub and its release-asset hosts. A download is limited to 512 MiB, 64 KiB streaming buffers, 15-second connection/read timeouts, and a 10-minute transfer deadline. Declared and actual sizes must match; checksum and package verification run before offering installation. Installation rechecks the cached APK. Cancelling, leaving the foreground during transfer, reset, or a new app startup clears temporary APKs. Downloads do not resume after process death.
+
+### Owner verification before building 0.0.3
+
+```powershell
+cd "D:\App Project to build\JW-Timer"
+npm.cmd run typecheck
+npx.cmd --no-install tsx --test tests/appUpdate.test.ts
+npx.cmd --no-install tsx --test tests/*.test.ts
+```
+
+Check Settings feedback online and in airplane mode, rapid repeated taps, backgrounding during a request, and the daily reminder with a newer published stable APK. Confirm **Later** dismisses, **Download update** stays inside the app, and progress/cancellation/retry work. Download a genuinely newer signed APK, then test install permission denial, granting permission and returning, opening/cancelling the Android installer, and completing an update without uninstalling. Check interrupted downloads, low storage, checksum failures, wrong package/signer/version rejection, and normal timer behavior. Native validation and install permission paths require a rebuilt Android app and device checks; TypeScript tests do not prove them. Confirm reset clears reminder preferences. Do not publish a fake newer release for testing; unit fixtures cover version and payload cases.
+
+After the checks pass, use the existing EAS production-apk command. Install 0.0.3 over the previous signed APK and verify saved data and normal timer behavior.
 ## Setup status
 
-- Current source configuration: version 0.0.2, Android version code 2, profile `production-apk`.
-- Owner completed project linking and reported a successful EAS build, APK installation, and app launch on an Honor phone.
+- Current source configuration: version 0.0.3, Android version code 3, profile `production-apk`.
+- Owner completed project linking and reported a successful EAS 0.0.2 build, APK installation, and app launch on an Honor phone. Version 0.0.3 checks, build, and installation are pending.
 - This confirms the reported installation and launch on that device; it does not establish full feature coverage or compatibility with other devices.
 - Additional-device tests, an in-place upgrade preserving saved data, archive review, full release checks, and GitHub publication have not been confirmed in this conversation.
 - Local Gradle remains available. Its latest build result has not been confirmed after the native compiler memory changes.

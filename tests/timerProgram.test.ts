@@ -15,6 +15,8 @@ import {
   parseSessionCheckpoint,
   programFromMeeting,
   restoreSession,
+  resumeInterruptedSession,
+  SESSION_RECOVERY_AFTER_MS,
 } from '../src/backend/domain/timer/timerProgram';
 
 function meeting() {
@@ -178,4 +180,83 @@ test('a program without timed parts is rejected', () => {
     () => programFromMeeting(input),
     /no timed parts/,
   );
+});
+test('short interruptions resume running timers with closed time, including overtime', () => {
+  const program = programFromMeeting(meeting());
+  const saved = makeSessionCheckpoint(program, start(createProgramTimer(program), 1000), 5000, 100_000);
+  const resumed = resumeInterruptedSession(saved, 120_000, 50);
+  assert.equal(resumed.requiresRecovery, false);
+  assert.equal(resumed.timer.status, 'running');
+  assert.equal(resumed.timer.startedAtMs, 50);
+  assert.equal(elapsed(resumed.timer, 50), 24_000);
+  assert.equal(elapsed(resumed.timer, 1050), 25_000);
+  assert.equal(saved.elapsedMs, 4000);
+  assert.equal(saved.status, 'running');
+});
+
+test('one-hour boundary auto-resumes; longer interruptions require paused recovery without closed time', () => {
+  const program = programFromMeeting(meeting());
+  const saved = makeSessionCheckpoint(program, start(createProgramTimer(program), 0), 1000, 100_000);
+  const boundary = resumeInterruptedSession(saved, 100_000 + SESSION_RECOVERY_AFTER_MS, 10);
+  assert.equal(boundary.requiresRecovery, false);
+  assert.equal(elapsed(boundary.timer, 10), 1000 + SESSION_RECOVERY_AFTER_MS);
+  const long = resumeInterruptedSession(saved, 100_001 + SESSION_RECOVERY_AFTER_MS, 10);
+  assert.equal(long.requiresRecovery, true);
+  assert.equal(long.timer.status, 'paused');
+  assert.equal(long.timer.startedAtMs, null);
+  assert.equal(elapsed(long.timer, 900_000), 1000);
+});
+
+test('manual Ready and Paused states never auto-start or accumulate closed time', () => {
+  const program = programFromMeeting(meeting());
+  for (const status of ['ready', 'paused'] as const) {
+    const state = { ...createProgramTimer(program), status, elapsedBeforeMs: status === 'ready' ? 0 : 4000 };
+    const saved = makeSessionCheckpoint(program, state, 5000, 100_000);
+    const short = resumeInterruptedSession(saved, 110_000, 0);
+    assert.equal(short.requiresRecovery, false);
+    assert.equal(short.timer.status, status);
+    assert.equal(elapsed(short.timer, 999_999), saved.elapsedMs);
+    assert.equal(resumeInterruptedSession(saved, 100_001 + SESSION_RECOVERY_AFTER_MS, 0).requiresRecovery, true);
+  }
+});
+
+test('successive interruptions count downtime once and retain every part history', () => {
+  const program = programFromMeeting(meeting());
+  const state = { ...start(createProgramTimer(program), 1000), partElapsedMs: [4000, 8000, 0] };
+  const saved = makeSessionCheckpoint(program, state, 5000, 100_000);
+  const first = resumeInterruptedSession(saved, 105_000, 10);
+  assert.equal(elapsed(first.timer, 10), 9000);
+  assert.deepEqual(first.timer.partElapsedMs, [9000, 8000, 0]);
+  const rebased = makeSessionCheckpoint(program, first.timer, 10, 105_000);
+  const second = resumeInterruptedSession(rebased, 110_000, 0);
+  assert.equal(elapsed(second.timer, 0), 14_000);
+  assert.deepEqual(second.timer.partElapsedMs, [14_000, 8000, 0]);
+  assert.deepEqual(saved.partElapsedMs, [4000, 8000, 0]);
+});
+
+test('clock rollback or invalid clocks require recovery without changing the saved snapshot', () => {
+  const program = programFromMeeting(meeting());
+  const saved = makeSessionCheckpoint(program, start(createProgramTimer(program), 0), 1000, 100_000);
+  const clocks: readonly (readonly [number, number])[] = [[99_999, 0], [NaN, 0], [110_000, NaN], [110_000, -1]];
+  for (const [wall, monotonic] of clocks) {
+    const result = resumeInterruptedSession(saved, wall, monotonic);
+    assert.equal(result.requiresRecovery, true);
+    assert.equal(result.timer.status, 'paused');
+    assert.equal(result.timer.elapsedBeforeMs, saved.elapsedMs);
+  }
+  assert.equal(resumeInterruptedSession({ ...saved, elapsedMs: Number.MAX_SAFE_INTEGER }, 100_001, 0).requiresRecovery, true);
+});
+
+test('completed programs stay completed even after a long closure', () => {
+  const program = programFromMeeting(meeting());
+  const lastPart = program.parts[program.parts.length - 1];
+  assert.ok(lastPart);
+  const saved = makeSessionCheckpoint(program, {
+    ...createProgramTimer(program), status: 'completed', partIndex: program.parts.length - 1,
+    durationMs: lastPart.durationMs, elapsedBeforeMs: 1500,
+  }, 5000, 100_000);
+  const result = resumeInterruptedSession(saved, 100_001 + SESSION_RECOVERY_AFTER_MS, 0);
+  assert.equal(result.requiresRecovery, false);
+  assert.equal(result.timer.status, 'completed');
+  assert.equal(elapsed(result.timer, 900_000), 1500);
 });

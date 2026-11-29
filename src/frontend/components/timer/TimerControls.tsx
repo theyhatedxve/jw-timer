@@ -10,6 +10,7 @@ import { useAppTheme } from '../../context/AppearanceContext';
 import type { useTimerSession } from '../../hooks/useTimerSession';
 
 import AppIcon from '../common/AppIcon';
+import SessionTimerEditor from './SessionTimerEditor';
 
 type Model = ReturnType<typeof useTimerSession>;
 
@@ -23,15 +24,22 @@ export default function TimerControls({
   const landscape = width > height;
   const completed = model.timer.status === 'completed';
   const [expanded, setExpanded] = useState(false);
+  const [editing, setEditing] = useState<{ readonly program: Model['program']; readonly index: number } | null>(null);
+  const editingPart = editing?.program.parts[editing.index];
   const selectionLocked = model.locked || model.timer.status === 'running';
+  const editLocked = selectionLocked || model.timer.status === 'completed';
 
   useEffect(() => {
     if (selectionLocked) setExpanded(false);
-  }, [selectionLocked]);
+    if (editLocked) setEditing(null);
+  }, [selectionLocked, editLocked]);
 
   useEffect(() => {
     setExpanded(false);
+    setEditing(null);
   }, [model.fullscreen, model.active]);
+
+  useEffect(() => { setEditing(null); }, [model.program]);
 
   const actions = [
     {
@@ -63,21 +71,34 @@ export default function TimerControls({
       {model.program.parts.map((part, index) => {
         const selected = index === model.timer.partIndex;
         return (
-          <Pressable
-            key={part.id}
-            accessibilityRole="button"
-            accessibilityState={{ selected, disabled: selected && !completed }}
-            disabled={selected && !completed}
-            onPress={() => {
-              setExpanded(false);
-              model.selectPart(index);
-            }}
-            className="min-h-app-touch border-t border-app-border p-app-medium active:opacity-75"
-          >
-            <Text className="text-app-body" style={{ color: selected ? (model.fullscreen ? fullscreenTheme.muted : palette.brand) : (model.fullscreen ? fullscreenTheme.text : palette.text) }}>
-              {part.title}
-            </Text>
-          </Pressable>
+          <View key={part.id} className="flex-row items-center border-t border-app-border">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected, disabled: selected && !completed }}
+              disabled={selected && !completed}
+              onPress={() => {
+                setExpanded(false);
+                model.selectPart(index);
+              }}
+              className="min-h-app-touch flex-1 p-app-medium active:opacity-75"
+            >
+              <Text className="text-app-body" style={{ color: selected ? (model.fullscreen ? fullscreenTheme.muted : palette.brand) : (model.fullscreen ? fullscreenTheme.text : palette.text) }}>
+                {part.title}
+              </Text>
+            </Pressable>
+            {!model.fullscreen ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={text.editTimerLabel(part.title)}
+                accessibilityState={{ disabled: editLocked }} disabled={editLocked}
+                onPress={() => {
+                  if (editLocked) return;
+                  setExpanded(false);
+                  setEditing({ program: model.program, index });
+                }}
+                className="min-h-app-touch min-w-app-touch flex-row items-center justify-center gap-app-small px-app-medium active:opacity-75 disabled:opacity-50">
+                <AppIcon name="edit" color={palette.brand} size={18} />
+              </Pressable>
+            ) : null}
+          </View>
         );
       })}
       {model.isLastPart && !completed ? (
@@ -223,6 +244,15 @@ export default function TimerControls({
           timerList
         ) : null}
       </View>
+      {editing && editingPart && editing.program === model.program && !editLocked && model.active ? (
+        <SessionTimerEditor part={editingPart}
+          onCancel={() => setEditing(null)}
+          onSave={(title, durationMs) => {
+            const saved = model.editPart(editing.index, title, durationMs, editing.program);
+            if (saved) setEditing(null);
+            return saved;
+          }} />
+      ) : null}
     </View>
   );
 }

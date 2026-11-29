@@ -1,3 +1,8 @@
+export const countdownColors = {
+  normal: '#7DE36D',
+  warning: '#FFE079',
+  overtime: '#FF6B6B',
+} as const;
 export const timerColors = {
   background: '#151515',
   surface: '#202020',

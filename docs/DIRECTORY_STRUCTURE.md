@@ -1,4 +1,4 @@
-﻿# JW-Timer source layout and naming
+# JW-Timer source layout and naming
 
 Frontend and backend are folder groups inside the Android app.
 Both run locally on the device. No backend server is introduced.
@@ -96,3 +96,16 @@ automatically verify this rearranged source.
 
 This layout extends ADR 0003. Older folder diagrams are
 historical; their business and privacy requirements still apply.
+
+## In-app updates - version 0.0.3
+
+- `backend/services/appUpdateService.ts`: stable-version and APK metadata policy, daily lookup limit.
+- `backend/online/appReleaseSource.ts`: public GitHub release lookup.
+- `backend/files/appUpdateDownloader.ts`: typed native download/install adapter.
+- `frontend/context/AppUpdateContext.tsx`: reminder and download/install lifecycle.
+- `frontend/components/settings/AppUpdateDialog.tsx`: themed progress, retry, and install controls.
+- `modules/app-updater/android/`: streaming APK transport, verification, private FileProvider, Android install permission/handoff.
+- `tests/appUpdate.test.ts`: release/source-policy regressions; Android install checks remain owner-run.
+
+The local module is source, not generated build output. Keep it in version control
+and EAS uploads while generated root Android build files remain excluded.

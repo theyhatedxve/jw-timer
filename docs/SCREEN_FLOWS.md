@@ -1892,3 +1892,17 @@ locks, close-before-import, PDF route, add-timer editor, cancellation and Androi
 Back remain. No parser, persistence or program mutation logic changed.
 No tests, Git commands or Graphify ran. Owner should inspect both themes, large
 text, week bounds/calendar, selected tabs, all three actions and dismissal.
+
+
+## Timer lower-screen hierarchy refinement
+
+Below Up next, estimated finish is the leading time value in a tinted summary,
+with its original estimate note, a quieter current-clock row and timezone.
+Presentation groups the fullscreen entry and keep-awake switch on one divided
+surface. Fullscreen retains its existing lock and handler; awake retains its
+preference callback. Session snapshot and legacy notes move into an accessible
+About this timer session disclosure. No timing/estimate/recovery calculation,
+fullscreen layout or preference storage changed.
+No tests, Git or Graphify ran. Owner checks: both themes, narrow/large text,
+TalkBack, finish stability through pause/overtime, fullscreen entry/exit, awake
+and disclosure expansion. Rendered verification remains pending.

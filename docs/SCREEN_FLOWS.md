@@ -2068,3 +2068,14 @@ saved for other dates are not described as missing. Real saved programs replace
 the preview automatically through the existing read model. No tests, Git or
 Graphify ran. Owner should check empty weeks before/during/after import and a
 week with a saved program.
+
+
+### Home Quick Actions height correction
+
+Owner screenshots showed Programs/Timer backgrounds collapsing while their
+labels overflowed into Recent session. The new tutorial wrapper and its child
+Pressable both used flex:1. Quick-action Pressables now use content-driven height;
+only side-by-side tutorial wrappers share horizontal space. Stacked narrow/large
+text layouts do not use flex growth. Tour highlights and route handlers remain.
+No tests, Git or Graphify ran. Owner should check before/during/after completing
+or skipping the tour, both themes, narrow/large text and landscape.

@@ -35,6 +35,7 @@ export default function HomeView({
 }: Props) {
   const { palette, resolved } = useAppTheme();
   const { width, fontScale } = useWindowDimensions();
+  const stackQuickActions = width < 340 || fontScale > 1.4;
   const colors = homeTheme[resolved];
   const next = state.status === 'ready' ? state.snapshot.next : null;
   const recent = state.status === 'ready' ? state.snapshot.recent : null;
@@ -118,12 +119,12 @@ export default function HomeView({
         )}
 
         <Text accessibilityRole="header" className="text-xl font-bold text-app-text">{text.quickActions}</Text>
-        <View style={{ flexDirection: width < 340 || fontScale > 1.4 ? 'column' : 'row', gap: spacing.small }}>
+        <View style={{ flexDirection: stackQuickActions ? 'column' : 'row', gap: spacing.small }}>
           {quickActions.map(action => (
-            <TutorialTarget key={action.icon} id={action.icon === 'meetings' ? 'home-programs' : 'home-timer'} grow>
+            <TutorialTarget key={action.icon} id={action.icon === 'meetings' ? 'home-programs' : 'home-timer'} grow={!stackQuickActions}>
             <Pressable accessibilityRole="button" accessibilityLabel={action.label}
               accessibilityHint={action.hint} onPress={action.onPress}
-              className="min-h-app-touch flex-1 items-start gap-app-small rounded-app-card border border-app-divider bg-app-surface p-app-medium active:opacity-75">
+              className="min-h-app-touch items-start gap-app-small rounded-app-card border border-app-divider bg-app-surface p-app-medium active:opacity-75">
               <View className="rounded-app-button p-app-small" style={{ backgroundColor: palette.selection }}>
                 <AppIcon name={action.icon} color={palette.onSelection} size={22} />
               </View>

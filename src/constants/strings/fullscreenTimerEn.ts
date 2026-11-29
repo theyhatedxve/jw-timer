@@ -1,5 +1,13 @@
 export const fullscreenTimerEn = {
   title: 'Fullscreen timer',
+  customizeTitle: 'Make the timer yours',
+  customizeHint: 'Choose a layout, check the preview, then save. Open other options only when you need them.',
+  layoutGroup: 'Layout and size',
+  colorsGroup: 'Colors',
+  colorsSummary: 'Background, text and overtime accents',
+  detailsGroup: 'Visible details',
+  visibilitySummary: (title: boolean, progress: boolean): string =>
+    'Part title ' + (title ? 'on' : 'off') + ' | Progress ' + (progress ? 'on' : 'off'),
   preview: 'Live preview',
   displayMode: 'Display style',
   displays: { digital: 'Digital', hybrid: 'Digital + Analog', analog: 'Analog only' },

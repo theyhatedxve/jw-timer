@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, Switch, Text, View } from 'react-native';
 
 import {
   DEFAULT_FULLSCREEN_TIMER,
@@ -11,7 +11,7 @@ import {
 } from '../../backend/domain/timer/fullscreenTimer';
 import { fullscreenTimerEn as text } from '../../constants/strings/fullscreenTimerEn';
 import AppButton from '../components/common/AppButton';
-import AppCard from '../components/common/AppCard';
+import AppIcon, { type AppIconName } from '../components/common/AppIcon';
 import ColorPickerField from '../components/common/ColorPickerField';
 import AppScreen from '../components/common/AppScreen';
 import FullscreenTimerFace from '../components/timer/FullscreenTimerFace';
@@ -27,6 +27,31 @@ const previewSamples = {
   warning: { digits: '00:30', remainingMs: 30_000, progress: 90 },
   overtime: { digits: '+00:12', remainingMs: -12_000, progress: 100 },
 } as const;
+
+function CustomizationGroup({ title, summary, icon, children, initiallyOpen = false }: {
+  readonly title: string;
+  readonly summary: string;
+  readonly icon: AppIconName;
+  readonly children: ReactNode;
+  readonly initiallyOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(initiallyOpen);
+  const { palette } = useAppTheme();
+  return (
+    <View className="overflow-hidden rounded-app-card border border-app-divider bg-app-surface">
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(value => !value)}
+        className="min-h-app-touch flex-row items-center gap-app-medium p-app-medium active:opacity-75">
+        <AppIcon name={icon} color={palette.onSelection} size={22} />
+        <View className="flex-1 gap-1">
+          <Text className="text-app-body font-bold text-app-text">{title}</Text>
+          <Text className="text-sm text-app-secondary">{summary}</Text>
+        </View>
+        <AppIcon name={open ? 'chevronUp' : 'chevronDown'} color={palette.secondary} size={20} />
+      </Pressable>
+      {open ? <View className="gap-app-medium border-t border-app-divider p-app-medium">{children}</View> : null}
+    </View>
+  );
+}
 
 export default function FullscreenTimerSettingsScreen() {
   const model = useFullscreenTimer();
@@ -62,7 +87,11 @@ export default function FullscreenTimerSettingsScreen() {
 
   return (
     <AppScreen>
-      <Text accessibilityRole="header" className="text-app-body font-bold text-app-text">{text.preview}</Text>
+      <View className="gap-app-small">
+        <Text accessibilityRole="header" className="text-xl font-bold text-app-text">{text.customizeTitle}</Text>
+        <Text className="text-sm text-app-secondary">{text.customizeHint}</Text>
+      </View>
+      <Text accessibilityRole="header" className="text-sm font-semibold text-app-secondary">{text.preview}</Text>
       <View className="rounded-app-card p-app-medium" style={{ backgroundColor: colors.background }}>
         <FullscreenTimerFace
           preferences={preview}
@@ -80,7 +109,7 @@ export default function FullscreenTimerSettingsScreen() {
           status="running"
         />
       </View>
-      <Text className="text-app-body font-bold text-app-text">{text.previewState}</Text>
+      <CustomizationGroup title={text.previewState} summary={text.previewModes[previewMode]} icon="target">
       <View className="flex-row flex-wrap gap-app-small">
         {previewModes.map(mode => (
           <View key={mode} className="min-w-app-stat flex-1">
@@ -94,21 +123,25 @@ export default function FullscreenTimerSettingsScreen() {
         ))}
       </View>
 
-      <Text accessibilityRole="header" className="text-app-body font-bold text-app-text">{text.displayMode}</Text>
-      <View className="gap-app-small">
-        {FULLSCREEN_TIMER_DISPLAYS.map(displayMode => (
-          <AppButton
-            key={displayMode}
-            variant="secondary"
-            label={text.displays[displayMode]}
-            selected={draft.displayMode === displayMode}
-            onPress={() => setDraft(current => ({ ...current, displayMode }))}
-          />
-        ))}
+      </CustomizationGroup>
+      <AppButton label={text.save} onPress={() => apply(draft)} />
+      <CustomizationGroup title={text.layoutGroup} summary={text.displays[draft.displayMode] + ' | ' + text.sizes[draft.textSize]} icon="fullscreen" initiallyOpen>
+      <Text accessibilityRole="header" className="text-sm font-semibold text-app-secondary">{text.displayMode}</Text>
+      <View accessibilityRole="radiogroup" accessibilityLabel={text.displayMode} className="gap-app-small">
+        {FULLSCREEN_TIMER_DISPLAYS.map(displayMode => {
+          const selected = draft.displayMode === displayMode;
+          return (
+            <Pressable key={displayMode} accessibilityRole="radio" accessibilityState={{ checked: selected }}
+              onPress={() => setDraft(current => ({ ...current, displayMode }))}
+              className={'min-h-app-touch flex-row items-center gap-app-small rounded-app-button border p-app-small active:opacity-75 ' + (selected ? 'border-app-focus bg-app-selection' : 'border-app-divider bg-app-surface')}>
+              <AppIcon name={displayMode === 'analog' ? 'clock' : displayMode === 'hybrid' ? 'timer' : 'fullscreen'} color={selected ? palette.onSelection : palette.secondary} size={20} />
+              <Text className="flex-1 text-app-body font-semibold text-app-text">{text.displays[displayMode]}</Text>
+              <AppIcon name={selected ? 'selectedRadio' : 'circle'} color={selected ? palette.onSelection : palette.secondary} size={20} />
+            </Pressable>
+          );
+        })}
       </View>
-      {draft.displayMode !== 'digital' ? (
-        <Text className="text-app-body text-app-secondary">{text.dialHint}</Text>
-      ) : null}
+
 
       <Text accessibilityRole="header" className="text-app-body font-bold text-app-text">{text.size}</Text>
       <View className="flex-row flex-wrap gap-app-small">
@@ -124,8 +157,9 @@ export default function FullscreenTimerSettingsScreen() {
         ))}
       </View>
 
-      <Text className="text-app-body text-app-secondary">{text.colorHint}</Text>
-      <AppCard>
+      </CustomizationGroup>
+      <CustomizationGroup title={text.colorsGroup} summary={text.colorsSummary} icon="edit">
+      <Text className="text-sm text-app-secondary">{text.colorHint}</Text>
         {colorFields.map(field => (
           <ColorPickerField
             key={field}
@@ -139,8 +173,10 @@ export default function FullscreenTimerSettingsScreen() {
             }}
           />
         ))}
-      </AppCard>
+      </CustomizationGroup>
 
+      <CustomizationGroup title={text.detailsGroup} summary={text.visibilitySummary(draft.showCurrentPart, draft.showProgress)} icon="list">
+      {draft.displayMode !== 'digital' ? <Text className="text-sm text-app-secondary">{text.dialHint}</Text> : null}
       {switches.map(field => {
         const label = field === 'showCurrentPart' ? text.currentPart : text.progress;
         return (
@@ -157,6 +193,8 @@ export default function FullscreenTimerSettingsScreen() {
         );
       })}
 
+      </CustomizationGroup>
+
       {model.loadFailed ? <Text accessibilityRole="alert" className="text-app-body text-app-danger">{text.loadError}</Text> : null}
       {message ? (
         <Text
@@ -167,8 +205,11 @@ export default function FullscreenTimerSettingsScreen() {
           {message}
         </Text>
       ) : null}
-      <AppButton label={text.save} onPress={() => apply(draft)} />
-      <AppButton variant="secondary" label={text.reset} onPress={() => apply(DEFAULT_FULLSCREEN_TIMER)} />
+      <Pressable accessibilityRole="button" onPress={() => apply(DEFAULT_FULLSCREEN_TIMER)}
+        className="min-h-app-touch flex-row items-center justify-center gap-app-small py-app-small active:opacity-75">
+        <AppIcon name="restart" color={palette.secondary} size={18} />
+        <Text className="text-sm font-semibold text-app-secondary">{text.reset}</Text>
+      </Pressable>
       {model.loadFailed ? (
         <AppButton label={text.retry} onPress={() => {
           const restored = model.reload();

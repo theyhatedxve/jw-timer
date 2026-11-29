@@ -1950,3 +1950,16 @@ Version still comes from build configuration. Copy, route/Back and local-only
 behavior are preserved; no new network action or dependency. No tests, Git or
 Graphify ran. Owner visual checks: both themes, long/large text, disclosures,
 version visibility, repository selection and Android Back.
+
+
+## Fullscreen customization hierarchy refinement
+
+Customization leads with short guidance and the existing live preview. Layout
+and size starts expanded with compact radio-style display choices. Preview
+state, Colors and Visible details use accessible expandable groups with current
+selection summaries. Long color/dial explanations are inside their related
+groups. Save remains the sole primary action; default reset is a quieter row.
+Draft, sample preview states, colors, sizing, visibility switches, validation,
+persistence, retry and immediate default-reset semantics remain unchanged.
+No tests, Git or Graphify ran. Owner checks: every group/option, preview updates,
+save/reopen, reset/retry, both themes, narrow/large text and TalkBack.

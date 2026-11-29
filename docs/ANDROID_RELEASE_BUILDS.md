@@ -20,6 +20,14 @@ npx.cmd eas-cli@latest init
 
 Use your Expo account and create or link the intended project. If the CLI cannot edit the dynamic `app.config.ts`, follow its instructions to add the real `extra.eas.projectId` UUID to the config object. Never substitute a guessed ID. Copy the linked app config to the short-path build folder too.
 
+The project is linked as [@devdb01/jw-timer-phase-0](https://expo.dev/accounts/devdb01/projects/jw-timer-phase-0). Its ID, stored in `app.config.ts` under `extra.eas.projectId`, is `4f071d91-2a8c-4feb-9faf-e3c25588a7a4`.
+
+For the existing linked checkout, verify the project instead of creating another:
+
+```powershell
+npx.cmd eas-cli@latest project:info
+```
+
 ## 2. Prepare private signing credentials
 
 The `production-apk` profile uses `credentialsSource: "local"`. The existing keystore remains outside the repository:
@@ -106,9 +114,44 @@ This assumes the existing key and keystore share a password. If they differ, als
 
 Local output: `android/app/build/outputs/apk/release/app-release.apk`.
 
+## Troubleshooting credentials
+
+Run EAS from the project root, not the Android folder. If EAS reports that `credentials.json` is missing, complete Step 2 in that same root. The local Gradle password commands do not create this file.
+
+Windows PowerShell's `Set-Content -Encoding UTF8` can add a UTF-8 BOM. A BOM was confirmed during setup and caused EAS to reject otherwise valid JSON. Step 2 uses BOM-free UTF-8. To repair an existing file without printing its contents:
+
+```powershell
+cd "D:\App Project to build\JW-Timer"
+$credentialsPath = Join-Path $PWD.Path 'credentials.json'
+[System.IO.File]::WriteAllText(
+    $credentialsPath,
+    [System.IO.File]::ReadAllText($credentialsPath),
+    [System.Text.UTF8Encoding]::new($false)
+)
+```
+
+The message that no Plain text or Sensitive environment variables were found is informational for this profile. Signing comes from the private local credentials file.
+
+## Publish and update
+
+1. Download the APK from the successful EAS build. Users do not need Expo or Metro.
+2. Test the same APK on additional supported devices, including an older or lower-memory phone. Check timer operation, rotation, PDF import, and airplane-mode use.
+3. Test an update over the previous signed release without uninstalling. Confirm saved data remains.
+4. Upload only the APK, release notes, and checksum to a versioned GitHub Release. Never publish credentials, keys, databases, or backups.
+5. For each future release, increase the Android version code, align the release version in app config, package metadata, and generated local Gradle configuration, then rebuild with the same package and permanent signing key.
+
+The signing key proves update identity. A first installation has no previous signing key to match; an update must match the installed app's certificate. A mismatched key causes Android to reject the update. Users receive only the APK and never need the developer's signing key.
+
+EAS Build creates binaries; it does not automatically update installed copies. With OTA updates disabled, users download and install each newer APK.
+
 ## Setup status
 
-Build files are prepared. Account login, project linking, private credential creation, archive inspection, cloud compilation, and device upgrade checks remain owner-run. Static checks do not establish that a release build succeeds.
+- Current source configuration: version 0.0.2, Android version code 2, profile `production-apk`.
+- Owner completed project linking and reported a successful EAS build, APK installation, and app launch on an Honor phone.
+- This confirms the reported installation and launch on that device; it does not establish full feature coverage or compatibility with other devices.
+- Additional-device tests, an in-place upgrade preserving saved data, archive review, full release checks, and GitHub publication have not been confirmed in this conversation.
+- Local Gradle remains available. Its latest build result has not been confirmed after the native compiler memory changes.
+- No tests, cloud builds, or device checks were run by the assistant for this documentation update.
 
 ## References
 

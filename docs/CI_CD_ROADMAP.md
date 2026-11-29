@@ -6,7 +6,7 @@
 **Document ID:** JWMT-CICD-006  
 **Version:** 1.0 (proposed implementation plan)  
 **Date:** 2026-11-20  
-**Status:** Planning only; no pipeline, container, server, or application code is deployed  
+**Status:** Historical roadmap with implemented EAS APK build configuration. Owner reports a successful cloud build and Honor installation/launch; broader release validation remains pending. Proposed CI, server, and container sections are not deployment evidence.
 **Related specifications:** `TECHNICAL_PLAN.md`, `SYSTEM_DESIGN.md`, `SCREEN_FLOWS.md`, `design_guidelines.md`, `API.md`
 
 ## 1. Executive decision and deployment boundaries
@@ -527,4 +527,19 @@ OTA updates remain disabled.
 
 See [Android release builds](ANDROID_RELEASE_BUILDS.md) for owner-run setup,
 credential handling, archive inspection, cloud builds, and local fallback commands.
-No cloud build, upload, publication, or device verification was performed by this configuration change.
+The configuration edit itself did not execute a build or publish a release.
+Subsequently, the owner completed Expo project linking and reported a successful
+EAS APK build, installation, and launch on an Honor phone. This is owner-reported
+device evidence, not assistant-run verification or proof of full feature coverage.
+
+Current source version is 0.0.2 with Android version code 2. The linked project is
+@devdb01/jw-timer-phase-0; its ID is recorded in app.config.ts.
+The credentials setup issue was a confirmed UTF-8 BOM in credentials.json;
+the release guide writes BOM-free UTF-8 and includes a repair command.
+
+Further-device testing, an in-place upgrade preserving saved data, full release
+checks, archive review, and GitHub Release publication remain unconfirmed.
+Future APK updates must retain the Android package and existing permanent signing
+key while increasing the version code. EAS does not automatically deliver app
+updates; users install the newer APK. Local Gradle remains the fallback, with
+its latest post-memory-limit build result still unconfirmed.

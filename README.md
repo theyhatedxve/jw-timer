@@ -26,6 +26,8 @@ For an update, install the newer APK over the existing app. Project builds must 
 
 [Download releases](https://github.com/theyhatedxve/jw-timer/releases)
 
+Current source version is **0.0.2** (Android version code **2**). The owner reported a completed EAS APK build and successful installation and launch on an Honor phone. Additional-device compatibility, full feature checks, and public release publication remain unconfirmed.
+
 ## First use
 
 1. Follow onboarding. Choose **Set up now**, or complete setup later from Settings.
@@ -113,7 +115,7 @@ Build a release APK from the generated Android project after configuring the per
 
 ```powershell
 cd android
-.\gradlew.bat assembleRelease
+.\gradlew.bat assembleRelease --max-workers=1 --no-parallel
 ```
 
 The APK is written to `android/app/build/outputs/apk/release/app-release.apk`.

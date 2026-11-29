@@ -29,6 +29,9 @@ ${end}
 `;
 
 module.exports = function withReleaseSigning(config) {
+    // EAS injects the credentials supplied by the build profile.
+    if (process.env.EAS_BUILD === 'true') return config;
+
     return withAppBuildGradle(config, (gradleConfig) => {
         if (gradleConfig.modResults.language !== 'groovy') {
             throw new Error('JW Timer release signing requires a Groovy app build.gradle.');

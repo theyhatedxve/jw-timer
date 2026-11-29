@@ -107,6 +107,8 @@ Local Android development requires the Android SDK, a compatible Java installati
 npm.cmd run android
 ```
 
+Release APKs can be built with Expo EAS in the cloud or with local Gradle. Follow [Android release builds](docs/ANDROID_RELEASE_BUILDS.md) for account linking, existing-key signing, upload checks, and both workflows.
+
 Build a release APK from the generated Android project after configuring the permanent signing key and supplying its password.
 
 ```powershell

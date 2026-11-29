@@ -503,3 +503,28 @@ Each Android device owns its SQLite database. CI can verify migration scripts bu
 ---
 
 **Final implementation boundary:** CI/CD automates quality checks and **Android artifact distribution**. A VPS is an **optional future service deployment**, never the location of private scheduling data or live timer state. No server, Docker environment, CI workflow or app implementation is created by this planning document.
+
+## Native compiler memory limit - 2026-11-28
+
+Reanimated release compilation reported LLVM out-of-memory failures.
+Gradle worker limits alone left Ninja compile jobs unconstrained.
+The Windows CMake config plugin now adds a one-job compile/link pool to
+the app and Android library CMake builds, including Reanimated and Worklets.
+This persists through Expo regeneration and trades build speed for lower
+peak memory. Owner retries use assembleRelease --max-workers=1 --no-parallel.
+Plugin syntax and source diff checks are separate from the pending owner build.
+
+## EAS APK builds with local fallback - 2026-11-29
+
+Owner approved EAS cloud APK builds while retaining local Gradle builds.
+The implemented profile is named production-apk; the other profiles above remain proposals.
+It uses the existing permanent signing key through locally managed credentials,
+local version values, and no automatic version increment. EAS generates Android
+from app config and plugins; generated root native folders are excluded from upload.
+Windows CMake workarounds remain local, and EAS owns cloud signing injection.
+EAS processes build source and signing material, not installed-app private data.
+OTA updates remain disabled.
+
+See [Android release builds](ANDROID_RELEASE_BUILDS.md) for owner-run setup,
+credential handling, archive inspection, cloud builds, and local fallback commands.
+No cloud build, upload, publication, or device verification was performed by this configuration change.

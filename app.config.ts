@@ -3,8 +3,13 @@ import type { ExpoConfig } from 'expo/config';
 const config: ExpoConfig = {
   name: 'JW Timer Prototype',
   slug: 'jw-timer-phase-0',
+  extra: {
+    eas: {
+      projectId: '4f071d91-2a8c-4feb-9faf-e3c25588a7a4',
+    },
+  },
   icon: './assets/app-icon.png',
-  version: '0.0.1',
+  version: '0.0.2',
   scheme: 'jwtimer-prototype',
   platforms: ['android'],
   orientation: 'default',
@@ -12,7 +17,7 @@ const config: ExpoConfig = {
   updates: { enabled: false },
   android: {
     package: 'com.jwtimer.feasibility',
-    versionCode: 1,
+    versionCode: 2,
     // Avoid Android's automatic cloud backup for the local prototype database.
     allowBackup: false,
     blockedPermissions: ['android.permission.RECORD_AUDIO'],

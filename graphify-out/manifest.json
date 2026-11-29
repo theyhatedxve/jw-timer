@@ -486,10 +486,10 @@
     "semantic_hash": "72284715ec0ee09851a3a16cd2c24d97"
   },
   "src/backend/online/appReleaseSource.ts": {
-    "mtime": 1795930077.0303297,
-    "seen": 1795942679.318326,
-    "ast_hash": "ca2a8164190cfda5be3a3310c413f25b",
-    "semantic_hash": "ca2a8164190cfda5be3a3310c413f25b"
+    "mtime": 1795944362.9407933,
+    "seen": 1795944481.8680298,
+    "ast_hash": "f3eb31596b58b954d592d1cb0dd2fe1d",
+    "semantic_hash": ""
   },
   "src/backend/online/wolProgramSource.ts": {
     "mtime": 1795785601.8520834,
@@ -504,10 +504,10 @@
     "semantic_hash": "ff9977e08605d154ae01b47c1739c470"
   },
   "src/backend/services/appUpdateService.ts": {
-    "mtime": 1795930077.0303297,
-    "seen": 1795942679.3183308,
-    "ast_hash": "02f6448805b12bacb88dff964610c94a",
-    "semantic_hash": "02f6448805b12bacb88dff964610c94a"
+    "mtime": 1795944362.9417965,
+    "seen": 1795944481.8680367,
+    "ast_hash": "398e2b00657fd1007c017e8f5023a275",
+    "semantic_hash": ""
   },
   "src/backend/services/appearanceService.ts": {
     "mtime": 1795363062.2510078,
@@ -666,10 +666,10 @@
     "semantic_hash": "61cdf098dbd50c79a2e039b59f979298"
   },
   "src/constants/strings/appUpdateEn.ts": {
-    "mtime": 1795930077.0316317,
-    "seen": 1795942679.3183782,
-    "ast_hash": "ef35a37d4b408772fa64724eab5cd3b1",
-    "semantic_hash": "ef35a37d4b408772fa64724eab5cd3b1"
+    "mtime": 1795944362.942796,
+    "seen": 1795944481.8681135,
+    "ast_hash": "e6b63d0c7890544ece33f58cb726cdf0",
+    "semantic_hash": ""
   },
   "src/constants/strings/appearanceEn.ts": {
     "mtime": 1795363062.256263,
@@ -1038,10 +1038,10 @@
     "semantic_hash": "71a586a270b97083a0f755929fb648ed"
   },
   "src/frontend/context/AppUpdateContext.tsx": {
-    "mtime": 1795930077.0429676,
-    "seen": 1795942679.3185246,
-    "ast_hash": "96d7a2e64ab117393f4a696e39670808",
-    "semantic_hash": "96d7a2e64ab117393f4a696e39670808"
+    "mtime": 1795944362.9488845,
+    "seen": 1795944481.8682537,
+    "ast_hash": "f0f3b0a76d49c43339388fb11fda509d",
+    "semantic_hash": ""
   },
   "src/frontend/context/AppearanceContext.tsx": {
     "mtime": 1795363062.3038368,
@@ -1356,10 +1356,10 @@
     "semantic_hash": "04ccc1a95bc42cb6321b2e0fa2ec28e0"
   },
   "tests/appUpdate.test.ts": {
-    "mtime": 1795930077.0503101,
-    "seen": 1795942679.318621,
-    "ast_hash": "739577baa427556f01435cc0eec80498",
-    "semantic_hash": "739577baa427556f01435cc0eec80498"
+    "mtime": 1795944472.6132286,
+    "seen": 1795944481.868416,
+    "ast_hash": "96366a61dd6ec0409683b19d405400e4",
+    "semantic_hash": ""
   },
   "tests/appearance.test.ts": {
     "mtime": 1795363062.327809,
@@ -1734,9 +1734,9 @@
     "semantic_hash": "cf9d22ef0b110ad71b8c6959d994001f"
   },
   "docs/API.md": {
-    "mtime": 1795943644.9060748,
-    "seen": 1795943654.5986125,
-    "ast_hash": "99f8397741df915ae60e8cfd0edaa2e0",
+    "mtime": 1795944472.614738,
+    "seen": 1795944481.868631,
+    "ast_hash": "88ca9cdfa9a28647595829ae066b6af7",
     "semantic_hash": ""
   },
   "docs/CI_CD_ROADMAP.md": {
@@ -1770,9 +1770,9 @@
     "semantic_hash": "101cb33b8ffe742ca9ba5a917e7a95dd"
   },
   "docs/SCREEN_FLOWS.md": {
-    "mtime": 1795944133.8893583,
-    "seen": 1795944143.0935538,
-    "ast_hash": "b4bc6d1132f8c239f9f33c0d454b77c6",
+    "mtime": 1795944472.614738,
+    "seen": 1795944481.868648,
+    "ast_hash": "a72c27eed2cfcf8703f2d480e87e8308",
     "semantic_hash": ""
   },
   "docs/SYSTEM_DESIGN.md": {
@@ -1884,9 +1884,9 @@
     "semantic_hash": "772823e9e1ba8c51cab423df61459329"
   },
   "docs/superpowers/plans/2026-11-29-ui-ux-refinement-plan.md": {
-    "mtime": 1795944133.8879173,
-    "seen": 1795944143.093656,
-    "ast_hash": "6044a4211440e07e2820998edf0baec1",
+    "mtime": 1795944472.614738,
+    "seen": 1795944481.8687024,
+    "ast_hash": "24c75abbd7c4af8cc22355cc9c63a4ce",
     "semantic_hash": ""
   },
   "tests/fixtures/wol-en-midweek.html": {
@@ -1947,6 +1947,12 @@
     "mtime": 1795943469.2895932,
     "seen": 1795943654.5984442,
     "ast_hash": "9df72ec067d9701af209fd27dad1ef1f",
+    "semantic_hash": ""
+  },
+  "src/backend/domain/updates/appUpdateFailure.ts": {
+    "mtime": 1795944362.9397826,
+    "seen": 1795944481.8680143,
+    "ast_hash": "03639972d2ed0d16a3bd5e00f4059bfc",
     "semantic_hash": ""
   },
   "package-lock.json": {

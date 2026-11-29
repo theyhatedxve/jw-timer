@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Owner-only test/build execution overrides automated execution steps.
 
-**Status:** Task 1 checks completed as owner-reported. Tasks 2-4 source implementation/review passed; Step 3 automated checks also owner-reported. Remaining owner/device checks pending. Tasks 5-6 remain proposed.
+**Status:** Tasks 1-5 source implementation/review passed; owner verification is recorded per task. Task 6 final validation remains pending.
 **Goal:** Improve timer readability, action clarity and recovery feedback while preserving existing meeting and timer behavior.
 **Architecture:** Extend existing presentation helpers, components and typed service errors. Reuse the existing session editor, timer engine, SQLite transaction and import/update flows. No new state store, schema or dependency is planned.
 **Tech Stack:** Expo 58, React Native, TypeScript, NativeWind, Lucide React Native, SQLite.
@@ -151,7 +151,10 @@ All review agents are read-only. The lead alone owns this plan. After approval, 
 
 ## Task 5: Useful Manual Update Errors
 
+**Execution notes (2026-11-29):** Added shared domain AppUpdateFailure categories, propagated sanitized unavailable reasons, and added manual Retry/Close feedback through existing native alerts. Configuration failures are Close-only; external cancellation and automatic errors remain silent. Storage/version failures have distinct honest messages. AppUpdateDialog and all download/install validation remain unchanged.
+
 **Files**
+- src/backend/domain/updates/appUpdateFailure.ts (new shared fixed failure taxonomy)
 - src/backend/online/appReleaseSource.ts
 - src/backend/services/appUpdateService.ts
 - src/frontend/context/AppUpdateContext.tsx
@@ -161,11 +164,11 @@ All review agents are read-only. The lead alone owns this plan. After approval, 
 
 **Interfaces:** Extend the existing typed update result/error contract with sanitized source/service reasons. Avoid raw server bodies, secrets or stack traces in UI.
 
-- [ ] Distinguish timeout, network failure, rate limit, server failure and invalid metadata. Preserve no-release/current-release outcomes.
-- [ ] Provide appropriate manual Retry/Close feedback; keep background failures quiet and cancellation silent.
-- [ ] Keep manual checks able to bypass daily automatic-check throttling.
-- [ ] Add assertions for each failure category, cancellation, retry and current/no-release outcomes.
-- [ ] Preserve fixed trusted repository, HTTPS/redirect allowlist, size/digest/package/version/signature checks and explicit installer handoff.
+- [x] Distinguish timeout, network failure, rate limit, server failure and invalid metadata. Preserve no-release/current-release outcomes.
+- [x] Provide appropriate manual Retry/Close feedback; keep background failures quiet and cancellation silent.
+- [x] Keep manual checks able to bypass daily automatic-check throttling.
+- [x] Add assertions for each failure category, cancellation, retry and current/no-release outcomes.
+- [x] Preserve fixed trusted repository, HTTPS/redirect allowlist, size/digest/package/version/signature checks and explicit installer handoff.
 - [ ] Owner verifies download cancellation/reset cleanup and installation on the physical phone.
 
 ## Task 6: Verification, Documentation and Release Gate
@@ -234,3 +237,12 @@ Owner output reports all 15 schedule/profile tests passing. Typecheck identified
 - Static syntax: 4 changed TypeScript files, zero diagnostics. Scoped whitespace check passed. No tests/typecheck/build/device checks run.
 - Owner commands: npm.cmd run typecheck; npx.cmd --no-install tsx --test tests/wolProgram.test.ts.
 - Device checks: import from a browsed future week, correct returned week and year, Midweek/Weekend, duplicate preservation, offline/cancel behavior, empty-state dialog, missing profile, large text and TalkBack.
+
+
+### Task 5 verification record
+
+- Owner reported Step 4 complete before approving Step 5.
+- Independent finish reviewer: source PASS. Static syntax: 6 changed TypeScript files, zero diagnostics. Scoped whitespace check passed.
+- Tests added for fixed failure reasons, manual retry/throttle behavior, HTTP rate-limit/server distinction, malformed metadata, timeout, cancellation, and storage-error classification. Tests/typecheck/build/device checks were not executed.
+- Owner commands: npm.cmd run typecheck; npx.cmd --no-install tsx --test tests/appUpdate.test.ts.
+- Device checks: manual error copy/Retry/Close, offline timeout and rate-limit cases, quiet automatic/cancelled checks, background/reset cancellation, trusted APK download and explicit Android installation.

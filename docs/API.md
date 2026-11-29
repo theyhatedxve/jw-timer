@@ -538,3 +538,20 @@ feedback without parsing exception messages, and identifies incomplete schedule 
 through the existing isWeeklyMeetingSchedule policy. No schema or backup format changes
 were introduced. Source review passed; actual SQLite rollback and runtime checks remain
 owner-run and pending.
+
+
+## Sanitized update-check failures (2026-11-29)
+
+UpdateResult retains status unavailable and now requires a typed reason:
+network, timeout, rate-limit, server, metadata, storage, configuration or cancelled.
+AppUpdateFailure is shared domain error vocabulary for source/service propagation.
+No remote response body or raw error message crosses into failure UI.
+
+The public source distinguishes its ten-second timeout from caller cancellation,
+limits response length and categorizes invalid JSON. The service preserves the
+daily automatic-attempt record and manual override, classifies local storage
+separately, and keeps cancelled results silent at presentation. Release eligibility,
+single-APK selection, fixed download repository, filename/size/SHA-256 validation
+and native package/version/signer/SDK checks were not relaxed.
+
+Source review passed; automated and device verification remain owner-run.

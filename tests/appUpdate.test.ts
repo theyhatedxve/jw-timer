@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { AppUpdateFailure } from '../src/backend/domain/updates/appUpdateFailure';
 import { fetchLatestAppRelease } from '../src/backend/online/appReleaseSource';
 
 import { createAppUpdateService, isNewerVersion } from '../src/backend/services/appUpdateService';
@@ -79,7 +80,7 @@ test('overlapping checks are suppressed and cancellation ignores a late result',
   assert.equal((await service.check(true, signal())).status, 'busy');
   controller.abort();
   finish(release());
-  assert.equal((await pending).status, 'unavailable');
+  assert.deepEqual(await pending, { status: 'unavailable', reason: 'cancelled' });
 });
 
 test('clock rollback permits a new check, and preference deletion restores first-use behavior', async () => {
@@ -119,7 +120,7 @@ test('GitHub source aborts requests after ten seconds', async t => {
     options?.signal?.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
   }));
   const result = fetchLatestAppRelease(signal());
-  const rejected = assert.rejects(result);
+  const rejected = assert.rejects(result, (error: unknown) => error instanceof AppUpdateFailure && error.reason === 'timeout');
   t.mock.timers.tick(10_000);
   await rejected;
 });
@@ -173,4 +174,54 @@ test('asset download URLs from the server cannot redirect the initial request to
   if (result.status === 'available') {
     assert.equal(result.asset.url, 'https://github.com/theyhatedxve/jw-timer/releases/download/v0.0.4/JWTimer.apk');
   }
+});
+
+test('typed lookup failures keep sanitized reasons and a manual retry can succeed', async () => {
+  for (const reason of ['network', 'timeout', 'rate-limit', 'server', 'metadata'] as const) {
+    let calls = 0;
+    const { service } = setup(async () => {
+      if (++calls === 1) throw new AppUpdateFailure(reason);
+      return release();
+    });
+    assert.deepEqual(await service.check(false, signal()), { status: 'unavailable', reason });
+    assert.equal((await service.check(false, signal())).status, 'skipped');
+    assert.equal((await service.check(true, signal())).status, 'available');
+  }
+});
+
+test('GitHub HTTP failures distinguish rate limits from server/access errors', async t => {
+  const request = t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 429 }));
+  await assert.rejects(fetchLatestAppRelease(signal()), (error: unknown) =>
+    error instanceof AppUpdateFailure && error.reason === 'rate-limit');
+  request.mock.mockImplementation(async () => new Response('', { status: 403, headers: { 'x-ratelimit-remaining': '0' } }));
+  await assert.rejects(fetchLatestAppRelease(signal()), (error: unknown) =>
+    error instanceof AppUpdateFailure && error.reason === 'rate-limit');
+  for (const status of [403, 500, 503]) {
+    request.mock.mockImplementation(async () => new Response('', { status }));
+    await assert.rejects(fetchLatestAppRelease(signal()), (error: unknown) =>
+      error instanceof AppUpdateFailure && error.reason === 'server');
+  }
+});
+
+test('source network and malformed payload failures expose only fixed categories', async t => {
+  const request = t.mock.method(globalThis, 'fetch', async (): Promise<Response> => { throw new Error('private diagnostic'); });
+  await assert.rejects(fetchLatestAppRelease(signal()), (error: unknown) =>
+    error instanceof AppUpdateFailure && error.reason === 'network' && !error.message.includes('private'));
+  request.mock.mockImplementation(async () => new Response('<html>'));
+  await assert.rejects(fetchLatestAppRelease(signal()), (error: unknown) =>
+    error instanceof AppUpdateFailure && error.reason === 'metadata');
+});
+
+test('cancellation stays distinct from errors, and storage is not called a network failure', async () => {
+  const controller = new AbortController();
+  controller.abort();
+  assert.deepEqual(await setup().service.check(true, controller.signal), { status: 'unavailable', reason: 'cancelled' });
+  const service = createAppUpdateService({
+    installedVersion: '0.0.3',
+    readLastAttempt: () => { throw new Error('locked'); },
+    writeLastAttempt: () => {},
+    fetchLatest: async () => release(),
+  });
+  assert.deepEqual(await service.check(true, signal()), { status: 'unavailable', reason: 'storage' });
+  assert.deepEqual(await setup(async () => ({})).service.check(true, signal()), { status: 'unavailable', reason: 'metadata' });
 });

@@ -27,5 +27,14 @@ export const appUpdateEn = {
   noneTitle: 'No release available',
   noneMessage: 'No public release was found. Please try again later.',
   errorTitle: 'Could not check for updates',
+  checkErrors: {
+    network: 'Could not connect to GitHub. Check your internet connection and try again.',
+    timeout: 'GitHub did not respond in time. Try again when your connection is stable.',
+    'rate-limit': 'GitHub is limiting update checks. Wait a while, then try again.',
+    server: 'GitHub could not serve the release request. Try again later.',
+    metadata: 'The release does not contain valid update information and one verified APK. Try again after the release is corrected.',
+    storage: 'Could not save the update-check record. Check available device storage, then try again.',
+    configuration: 'This build has no valid installed version. Install a correctly versioned JW Timer build.',
+  },
   errorMessage: 'Check your internet connection and try again later.',
 } as const;

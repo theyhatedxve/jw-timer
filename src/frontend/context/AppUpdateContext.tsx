@@ -37,8 +37,8 @@ export function AppUpdateProvider({ service, children }: {
   const enabled = profile.status === 'ready' &&
     (profile.profile !== null || (onboarding.ok && onboarding.completed));
 
-  const check = useCallback((manual: boolean) => {
-    if (pending.current || activeOffer.current || AppState.currentState !== 'active') return;
+  const check = useCallback((manual: boolean): void => {
+    if (!alive.current || pending.current || activeOffer.current || AppState.currentState !== 'active') return;
     const controller = new AbortController();
     pending.current = controller;
     setChecking(true);
@@ -53,8 +53,11 @@ export function AppUpdateProvider({ service, children }: {
         Alert.alert(text.currentTitle, text.currentMessage);
       } else if (manual && result.status === 'none') {
         Alert.alert(text.noneTitle, text.noneMessage);
-      } else if (manual && result.status === 'unavailable') {
-        Alert.alert(text.errorTitle, text.errorMessage);
+      } else if (manual && result.status === 'unavailable' && result.reason !== 'cancelled') {
+        Alert.alert(text.errorTitle, text.checkErrors[result.reason], [
+          { text: text.close, style: 'cancel' },
+          ...(result.reason === 'configuration' ? [] : [{ text: text.tryAgain, onPress: () => check(true) }]),
+        ]);
       }
     }).finally(() => {
       if (!controller.signal.aborted && alive.current) setChecking(false);

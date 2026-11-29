@@ -1550,3 +1550,24 @@ as the header action. It retains the busy lock and shared accessible button.
 No importer, request, parser, source selection or persistence behavior changed.
 Duplicate protection, cancellation and website-only online/local offline PDF
 boundaries remain in their existing owners.
+
+
+## Manual update-check error feedback (2026-11-29)
+
+Approved Task 5 source implementation/review passed; owner tests and runtime
+verification remain pending. Manual checks distinguish connection failure,
+ten-second timeout, GitHub rate limiting, HTTP server/access failure and invalid
+release/APK metadata. Messages contain fixed guidance, not remote bodies or
+exception diagnostics. Local preference-storage and invalid installed-version
+failures have separate messages rather than being called connection problems.
+
+Manual failures offer Close and Try again; an invalid installed-version
+configuration offers Close only and directs installation of a correctly versioned
+build. A manual retry continues to bypass the daily automatic-check throttle.
+No new background retry loop is introduced. Automatic failures and cancellation
+remain quiet; no-release and current-version notices retain their existing flows.
+
+GitHub 429 is rate-limited; 403 is rate-limited only when response headers indicate
+exhaustion/retry. Other HTTP failures use the server/access category. External
+cancellation takes precedence over timeout. The existing trusted APK offer,
+download, verification and Android installer handoff remain unchanged.

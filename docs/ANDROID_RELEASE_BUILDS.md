@@ -269,3 +269,26 @@ Do not assume an EAS build proves runtime or upgrade compatibility.
 If version code 4 has already shipped, choose a higher code before distributing
 a further update; do not silently reuse a published release identity. This
 handoff keeps 0.0.4 / code 4 unchanged. No credentials were read or changed.
+
+
+## Pre-build source cleanup (2026-11-29)
+
+Source-reference audit inspected 212 source modules plus test imports, entry
+points, configuration and native/plugin references. Root inventory included
+assets/docs/tests/plugins and generated/developer directories. Dependency trees,
+Git internals, signing material and private file contents were not treated as
+application-source cleanup candidates. No tests, builds, semantic typecheck,
+Git commands or Graphify ran. This is not a runtime or release verification pass.
+
+Removed: 12 byte-identical PNG duplicates from assets/illustrations (active copies
+remain in src/frontend/assets/illustrations); obsolete OnboardingArtwork.tsx and
+onboardingTheme.ts; unreferenced meeting-hall.png; accidental root pager-help
+output. Removed one unused spacing import, ten unused timer presentation tokens,
+the unused profile badge style and unreachable ProfileSection accordion options.
+The separate ProfileHelp disclosures and step/review behavior remain.
+
+Retained: migrations, legacy compatibility/backup code, tests/fixtures, native
+modules, generated local Android workspace, node_modules, caches, signing files,
+source backups, project instructions and editable design sources. The existing
+EAS exclusions already keep dependencies/caches/backups/keys out of upload.
+Owner should run the full checks and device acceptance checklist before building.

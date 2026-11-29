@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { dimensions, spacing, typography } from '../../constants/theme';
+import { dimensions, typography } from '../../constants/theme';
 import { useAppTheme } from '../context/AppearanceContext';
 import { styles } from '../styles/navigation/tabs.styles';
 

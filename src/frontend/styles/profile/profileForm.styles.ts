@@ -14,7 +14,6 @@ export function useProfileStyles() {
     topBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, paddingHorizontal: spacing.medium, paddingTop: spacing.small, paddingBottom: spacing.small },
     back: { minHeight: dimensions.minimumTouchTarget, minWidth: dimensions.minimumTouchTarget, alignItems: 'center', justifyContent: 'center' },
     navigationTitle: { flex: 1, color: palette.text, fontSize: typography.heading, lineHeight: 27, fontWeight: '700' },
-    badge: { height: 46, width: 46, borderRadius: 23, backgroundColor: palette.selection, alignItems: 'center', justifyContent: 'center' },
     hero: { margin: spacing.medium, marginBottom: 0, minHeight: 112, borderRadius: dimensions.cardRadius, backgroundColor: palette.selection, justifyContent: 'center', overflow: 'hidden' },
     heroCopy: { width: '100%', padding: spacing.large, gap: spacing.small },
     heroTitle: { color: palette.text, fontSize: typography.heading, lineHeight: 28, fontWeight: '800' },

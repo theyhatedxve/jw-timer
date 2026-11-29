@@ -16,39 +16,24 @@ import MeetingScheduleFields, { scheduleLabel } from './MeetingScheduleFields';
 
 type Model = ReturnType<typeof useProfileForm>;
 
-function ProfileSection({ title, icon, children, summary, collapsible = false, initiallyOpen = true, forceOpen = false, disabled = false }: {
+function ProfileSection({ title, icon, children, summary }: {
   readonly title: string;
   readonly icon: AppIconName;
   readonly children: ReactNode;
   readonly summary?: string;
-  readonly collapsible?: boolean;
-  readonly initiallyOpen?: boolean;
-  readonly forceOpen?: boolean;
-  readonly disabled?: boolean;
 }) {
   const styles = useProfileStyles();
   const { palette } = useAppTheme();
-  const [open, setOpen] = useState(initiallyOpen);
-  const expanded = !collapsible || forceOpen || open;
-  const heading = (
-    <>
-      <View style={styles.sectionIcon}><AppIcon name={icon} color={palette.onSelection} size={21} /></View>
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text accessibilityRole={collapsible ? undefined : 'header'} style={styles.sectionTitle}>{title}</Text>
-        {summary ? <Text style={styles.footnote}>{summary}</Text> : null}
-      </View>
-      {collapsible ? <AppIcon name={expanded ? 'chevronUp' : 'chevronDown'} color={palette.secondary} size={20} /> : null}
-    </>
-  );
   return (
     <View style={styles.section}>
-      {collapsible ? (
-        <Pressable accessibilityRole="button" accessibilityState={{ expanded, disabled }} disabled={disabled}
-          onPress={() => setOpen(value => !value)} style={styles.sectionHeading} className="active:opacity-75">
-          {heading}
-        </Pressable>
-      ) : <View style={styles.sectionHeading}>{heading}</View>}
-      {expanded ? <View style={styles.sectionBody}>{children}</View> : null}
+      <View style={styles.sectionHeading}>
+        <View style={styles.sectionIcon}><AppIcon name={icon} color={palette.onSelection} size={21} /></View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>{title}</Text>
+          {summary ? <Text style={styles.footnote}>{summary}</Text> : null}
+        </View>
+      </View>
+      <View style={styles.sectionBody}>{children}</View>
     </View>
   );
 }

@@ -107,3 +107,13 @@ paired dismissal actions without changing other callers or selected semantics.
 
 Source implementation is present; tests, visual hue recognition, rendered
 contrast, compact layouts and accessibility evidence remain owner-run and pending.
+
+
+## Source cleanup after Calm Console redesign
+
+Historical onboardingTheme/OnboardingArtwork and meeting-hall references above
+are superseded by the current themed PNG implementation. Unused native preview
+artwork and the old hall asset have been removed. Active bundled artwork remains
+in src/frontend/assets/illustrations. Editable SVG sources and unused design
+variants remain under assets/illustrations; byte-identical runtime PNG copies
+were removed from that source folder.

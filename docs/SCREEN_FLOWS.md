@@ -1368,3 +1368,11 @@ manually before leaving and confirm it stays paused. Test the over-one-hour
 recovery prompt, restore without closed time, completed programs, and session
 history. Check cold launch on Home as well as opening Timer directly.
 Typecheck, regression tests and device lifecycle checks remain owner-run.
+
+## Hidden developer tools - 0.0.3
+
+The owner requested hiding Developer Tools in Settings. The developer group
+(Diagnostics, Backup recovery checks, and Style preview) is not rendered in
+development or release builds. Its action IDs remain recognized so these rows
+do not reappear under Other tools. The diagnostic implementations and existing
+routes remain intact; this is a Settings visibility change.

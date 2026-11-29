@@ -105,7 +105,7 @@ export default function SettingsView({ actions, values, hasNavigationHeader }: P
           <Text className="text-app-body text-app-secondary">{text.subtitle}</Text>
         </View>
         <View className="gap-app-large">
-          {groups.map(group => {
+          {groups.filter(group => group.key !== 'developer').map(group => {
             const ordered = group.ids.flatMap(id => {
               const action = actions.find(item => item.id === id);
               return action ? [action] : [];

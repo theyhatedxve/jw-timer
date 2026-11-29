@@ -6,7 +6,7 @@ import { createAppUpdateService, isNewerVersion } from '../src/backend/services/
 
 const release = (tag = 'v0.0.4') => ({
   tag_name: tag, draft: false, prerelease: false,
-  assets: [{ name: 'JWTimer.apk', state: 'uploaded' }],
+  assets: [{ name: 'JWTimer.apk', state: 'uploaded', size: 1024, digest: 'sha256:' + 'a'.repeat(64) }],
 });
 const signal = () => new AbortController().signal;
 
@@ -52,12 +52,15 @@ test('only a stable published release with an APK can trigger an update', async 
   assert.equal((await setup(async () => release('v0.0.2')).service.check(true, signal())).status, 'current');
 });
 
-test('download URL is constructed from the fixed repository, never the payload URL', async () => {
+test('APK URL is constructed from the fixed repository, never the payload URL', async () => {
   const result = await setup(async () => ({ ...release(), html_url: 'https://evil.invalid' }))
     .service.check(true, signal());
   assert.deepEqual(result, {
     status: 'available', version: '0.0.4',
-    url: 'https://github.com/theyhatedxve/jw-timer/releases/tag/v0.0.4',
+    asset: {
+      url: 'https://github.com/theyhatedxve/jw-timer/releases/download/v0.0.4/JWTimer.apk',
+      size: 1024, sha256: 'a'.repeat(64),
+    },
   });
 });
 
@@ -138,4 +141,36 @@ test('pre-cancelled checks and storage failures do not request a release', async
   });
   assert.equal((await failing.check(true, signal())).status, 'unavailable');
   assert.equal(requests, 0);
+});
+
+test('APK assets require bounded size, safe filenames, and a SHA-256 digest', async () => {
+  const valid = release().assets[0];
+  for (const fields of [
+    { size: 0 }, { size: -1 }, { size: 1.5 }, { size: 512 * 1024 * 1024 + 1 },
+    { digest: null }, { digest: 'sha256:bad' }, { digest: 'md5:' + 'a'.repeat(64) },
+    { name: '../app.apk' }, { name: 'app%2f.apk' }, { name: 'app.apk?download=1' },
+    { state: 'new' },
+  ]) {
+    const candidate = { ...release(), assets: [{ ...valid, ...fields }] };
+    assert.equal((await setup(async () => candidate).service.check(true, signal())).status, 'unavailable');
+  }
+});
+
+test('multiple APK variants are rejected instead of guessing device compatibility', async () => {
+  const candidate = { ...release(), assets: [
+    { ...release().assets[0], name: 'arm64.apk' },
+    { ...release().assets[0], name: 'x86.apk' },
+  ] };
+  assert.equal((await setup(async () => candidate).service.check(true, signal())).status, 'unavailable');
+});
+
+test('asset download URLs from the server cannot redirect the initial request to another host', async () => {
+  const candidate = { ...release(), assets: [
+    { ...release().assets[0], browser_download_url: 'http://evil.invalid/app.apk' },
+  ] };
+  const result = await setup(async () => candidate).service.check(true, signal());
+  assert.equal(result.status, 'available');
+  if (result.status === 'available') {
+    assert.equal(result.asset.url, 'https://github.com/theyhatedxve/jw-timer/releases/download/v0.0.4/JWTimer.apk');
+  }
 });

@@ -541,7 +541,7 @@ Further-device testing, an in-place upgrade preserving saved data, full release
 checks, archive review, and GitHub Release publication remain unconfirmed.
 Future APK updates must retain the Android package and existing permanent signing
 key while increasing the version code. EAS does not automatically deliver app
-updates; users install the newer APK. Local Gradle remains the fallback, with
+updates; version 0.0.3 provides an approved in-app download and Android installer handoff. Local Gradle remains the fallback, with
 its latest post-memory-limit build result still unconfirmed.
 
 ## Version 0.0.3 release reminders - 2026-11-29
@@ -549,11 +549,11 @@ its latest post-memory-limit build result still unconfirmed.
 Current source version is 0.0.3 with Android version code 3. The owner approved
 automatic daily reminders backed by public GitHub Releases plus a manual Settings
 check. SQLite stores only the last-attempt timestamp; reset clears it. Public
-requests carry no congregation data or signing credentials. Reminders open the
-release page for manual APK installation; OTA updates and automatic installation
-remain disabled.
+requests carry no congregation data or signing credentials. Reminders offer an
+in-app APK download with progress/cancellation, then an explicit Android installer
+handoff. OTA updates and silent installation remain disabled.
 
-The implementation adds no dependency or schema migration. Focused regression
+The implementation adds a local Expo Android updater module, but no npm dependency or schema migration. Focused regression
 tests cover numeric versions, payload validation, fixed repository URLs, daily
 limits, concurrent checks, cancellation, offline failures, and source timeouts.
 Tests, typecheck, the 0.0.3 EAS build, and upgrade/device checks remain owner-run
@@ -561,3 +561,10 @@ and pending. The previous Honor installation/launch report applies to 0.0.2.
 
 See [Android release builds](ANDROID_RELEASE_BUILDS.md) for update publication
 rules, the latest commands, and owner acceptance checks.
+
+The owner subsequently approved in-app download and Install update for 0.0.3.
+Publish exactly one universal APK with a valid SHA-256 asset digest. The native
+module verifies checksum, package/version, signer, and Android compatibility before
+granting the installer read-only access to the private cached APK. Native source
+is included in EAS archives. A rebuilt APK and owner-run installation tests are
+required; previous tests/build results do not establish this new native flow.

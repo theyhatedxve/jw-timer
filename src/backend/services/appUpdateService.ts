@@ -1,8 +1,14 @@
 const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
-const RELEASE_PAGE = 'https://github.com/theyhatedxve/jw-timer/releases/tag/';
+const DOWNLOAD_ROOT = 'https://github.com/theyhatedxve/jw-timer/releases/download/';
+
+export interface UpdateAsset {
+  readonly url: string;
+  readonly size: number;
+  readonly sha256: string;
+}
 
 export type UpdateResult =
-  | { readonly status: 'available'; readonly version: string; readonly url: string }
+  | { readonly status: 'available'; readonly version: string; readonly asset: UpdateAsset }
   | { readonly status: 'current' | 'none' | 'skipped' | 'busy' | 'unavailable' };
 
 function versionParts(value: string): readonly number[] | null {
@@ -27,22 +33,31 @@ function releaseResult(value: unknown, installed: string): UpdateResult {
   const release = value as Record<string, unknown>;
   if (release.draft !== false || release.prerelease !== false ||
       typeof release.tag_name !== 'string' || !versionParts(release.tag_name) ||
-      !Array.isArray(release.assets) ||
-      !release.assets.some((asset: unknown) => {
-        if (!asset || typeof asset !== 'object') return false;
-        const record = asset as Record<string, unknown>;
-        return typeof record.name === 'string' && /\.apk$/i.test(record.name) &&
-          record.state === 'uploaded';
-      })) return { status: 'unavailable' };
+      !Array.isArray(release.assets)) return { status: 'unavailable' };
+  const apks = release.assets.filter((asset: unknown) => {
+    if (!asset || typeof asset !== 'object') return false;
+    const record = asset as Record<string, unknown>;
+    return typeof record.name === 'string' && /\.apk$/i.test(record.name) && record.state === 'uploaded';
+  });
+  // Publish one universal APK; ambiguous architecture variants must not be guessed.
+  if (apks.length !== 1) return { status: 'unavailable' };
+  const apk = apks[0] as Record<string, unknown>;
+  if (typeof apk.name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}\.apk$/i.test(apk.name) ||
+      typeof apk.size !== 'number' || !Number.isSafeInteger(apk.size) || apk.size < 1 ||
+      apk.size > 512 * 1024 * 1024 || typeof apk.digest !== 'string' ||
+      !/^sha256:[a-fA-F0-9]{64}$/.test(apk.digest)) return { status: 'unavailable' };
   if (!isNewerVersion(release.tag_name, installed)) return { status: 'current' };
   return {
     status: 'available',
     version: release.tag_name.replace(/^v/, ''),
-    // Never open a URL supplied by a remote payload.
-    url: RELEASE_PAGE + encodeURIComponent(release.tag_name),
+    // Never download a URL supplied by a remote payload.
+    asset: {
+      url: DOWNLOAD_ROOT + encodeURIComponent(release.tag_name) + '/' + encodeURIComponent(apk.name),
+      size: apk.size,
+      sha256: apk.digest.slice(7).toLowerCase(),
+    },
   };
 }
-
 export function createAppUpdateService(dependencies: {
   readonly installedVersion: string;
   readonly readLastAttempt: () => number | null;

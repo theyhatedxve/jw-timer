@@ -433,8 +433,9 @@ backup content, signing credentials, or request body. The app remains usable
 offline; automatic lookup errors are silent.
 
 The service accepts only stable numeric version tags, rejects drafts and
-prereleases, and requires an uploaded APK asset before offering an update.
-The release page URL is constructed from the fixed repository and validated tag;
+prereleases, and requires exactly one universal uploaded APK with a bounded size,
+safe ASCII filename, and GitHub SHA-256 digest before offering an update.
+The APK URL is constructed from the fixed repository, validated tag and filename;
 remote payload URLs are never opened. Requests have a 10-second timeout and
 256,000-character response limit. Automatic attempts are limited to one per
 24 hours through the app_update_last_attempt SQLite preference. Manual Settings
@@ -442,3 +443,26 @@ checks bypass that interval; concurrent requests are suppressed. No new schema
 migration, backend account, push service, or automatic APK installation is added.
 
 Reference: [GitHub Releases API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release).
+
+### In-app APK download and Android install handoff
+
+The owner approved downloading APKs inside the app and an explicit Install update
+action. modules/app-updater owns bounded HTTPS streaming, progress, cancellation,
+private cache cleanup, SHA-256 and package/signing validation, and FileProvider
+installation handoff. It accepts only the fixed GitHub repository as an initial
+source and allowlisted HTTPS GitHub release-asset redirects. No public storage
+permission or whole-APK JavaScript/base64 buffering is used.
+
+A downloaded APK must match its advertised release version, have the same package
+and signing certificates as the installed app, support the current Android SDK,
+and have a higher Android version code. The module revalidates the private cached
+APK before installation. Request tickets prevent cancelled queued work from
+starting later. The app requests Android install-source permission only after the
+user taps Install update. Android permission and installer confirmation cannot be
+bypassed. No silent or automatic installation is implemented.
+
+Native verification, cancellation/reset cleanup, low storage, and installation
+remain owner-run device acceptance checks. A new native build is required.
+
+References: [Android install-source permission](https://developer.android.com/reference/android/content/pm/PackageManager#canRequestPackageInstalls()),
+[FileProvider](https://developer.android.com/reference/androidx/core/content/FileProvider).

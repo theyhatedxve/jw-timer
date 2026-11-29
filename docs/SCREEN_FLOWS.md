@@ -1816,3 +1816,34 @@ Manual update checks and download/install validation retain existing behavior.
 No tests, Git commands or Graphify were run, per owner instructions. Owner checks:
 first launch/update, onboarding completion, dismissal/relaunch, offline mode,
 Android Back, both themes, large text, reset and failed preference persistence.
+
+
+## Profile hierarchy and disclosure refinement (2026-11-29)
+
+Profile editing follows congregation/local time, program language, optional weekly
+schedules, then Review. Compact introductory copy explains this order. Related
+controls share titled sections with short descriptions; selected language uses
+a restrained tint. Review/save handlers and all validation/rescheduling remain.
+
+Existing profiles show weekly schedules as a collapsed summary; new profiles
+start expanded. Schedule validation/conflict errors force the schedule open.
+Help for timezone, interface language and schedule mechanics uses accessible
+expandable disclosures. The schedule-change impact remains visible when editing
+schedules; the review page always exposes concrete rescheduling changes. Required
+name/timezone/language fields and errors are never hidden in accordions.
+No tests, Git commands or Graphify ran. Owner checks: new/edit/review, schedule
+errors, all disclosures, native pickers, large text, TalkBack and both themes.
+
+
+## Profile step flow (supersedes long-form hierarchy)
+
+Profile now progresses through Name, Content language, Weekly schedule/timezone
+and Summary. Next preserves draft values; Back returns to the preceding step.
+The existing domain validation and review/save mutation remain authoritative.
+Name errors stop its Next action; final review validates all fields and routes
+name/language/timezone/schedule errors to their step. No step saves partial data.
+Existing saved profiles open on Summary, with pencil actions targeting the
+corresponding step. New/edited profiles require Review then explicit Save; saved
+summary has Done. Concrete rescheduling warnings remain visible before Save.
+No tests, Git commands or Graphify ran. Owner should check new setup, every
+Next/Back, invalid entries, summary pencils, save/reopen and schedule conflicts.

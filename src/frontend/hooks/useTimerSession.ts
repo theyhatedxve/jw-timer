@@ -88,6 +88,7 @@ export function useTimerSession(
   const hasCheckpoint = useRef(false);
   const storageFailed = useRef(false);
   const promptActive = useRef(false);
+  const recoveryPromptEpoch = useRef(0);
   const handledRequest = useRef<string | null>(null);
   const latestRequest = useRef<string | null>(null);
 
@@ -216,6 +217,7 @@ export function useTimerSession(
       foreground.current = isForeground;
       setActive(isForeground);
       if (!isForeground) {
+        recoveryPromptEpoch.current += 1;
         setFullscreen(false);
         if (
           interruption.current === null && initialized.current && hasCheckpoint.current &&
@@ -255,6 +257,7 @@ export function useTimerSession(
   useFocusEffect(
     useCallback(() => {
       return () => {
+        recoveryPromptEpoch.current += 1;
         setFullscreen(false);
       };
     }, []),
@@ -437,16 +440,49 @@ export function useTimerSession(
 
   function restartRecoveredPart() {
     const saved = recovery.current;
+    if (!saved || promptActive.current || !foreground.current ||
+        AppState.currentState !== 'active' || !navigation.isFocused()) return;
 
-    if (!saved || promptActive.current) return;
+    const epoch = recoveryPromptEpoch.current;
+    function resetSavedPart() {
+      if (!saved || recovery.current !== saved || recoveryPromptEpoch.current !== epoch ||
+          !initialized.current || !foreground.current || interruption.current !== null ||
+          AppState.currentState !== 'active' || !navigation.isFocused()) return;
 
-    if (commit({
-      program: saved.program,
-      timer: restart(restoreSession(saved)),
-    })) {
-      recovery.current = null;
-      setPendingRecovery(null);
+      if (commit({
+        program: saved.program,
+        timer: restart(restoreSession(saved)),
+      })) {
+        recovery.current = null;
+        setPendingRecovery(null);
+      }
     }
+
+    if (saved.elapsedMs === 0) {
+      resetSavedPart();
+      return;
+    }
+
+    promptActive.current = true;
+    setPromptOpen(true);
+    let settled = false;
+    function finish(accept: boolean) {
+      if (settled) return;
+      settled = true;
+      promptActive.current = false;
+      setPromptOpen(false);
+      if (accept) resetSavedPart();
+    }
+
+    Alert.alert(
+      timerEn.recoveryRestartTitle,
+      timerEn.recoveryRestartMessage(saved.program.parts[saved.partIndex]?.title ?? saved.program.title),
+      [
+        { text: timerEn.keepCurrent, style: 'cancel', onPress: () => finish(false) },
+        { text: timerEn.restart, style: 'destructive', onPress: () => finish(true) },
+      ],
+      { cancelable: true, onDismiss: () => finish(false) },
+    );
   }
 
   function toggleRunning() {

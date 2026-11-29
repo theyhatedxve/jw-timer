@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { parseStoredProfile, validateProfile, type ProfileDraft } from '../src/backend/domain/profile/profile';
-import { alignImportedMeeting, meetingScheduleChanged } from '../src/backend/domain/meetings/meetingSchedule';
+import { alignImportedMeeting, meetingScheduleChanged, MeetingScheduleConflict } from '../src/backend/domain/meetings/meetingSchedule';
 import { meetingWeek } from '../src/backend/domain/meetings/meetingWeek';
 import type { MeetingDraft } from '../src/backend/domain/meetings/meeting.types';
 
@@ -118,4 +118,16 @@ test('rescheduling targets changed meeting types and timezone, not ordinary prof
   assert.equal(meetingScheduleChanged({ ...profile, timezone: 'UTC' }, profile, 'weekend'), true);
   assert.equal(meetingScheduleChanged({ ...profile, meetingSchedule: {} }, profile, 'midweek'), false);
   assert.equal(meetingScheduleChanged(profile, null, 'midweek'), true);
+});
+
+test('midnight conflicts carry original program identity and leave the draft intact', () => {
+  const draft = { ...imported, meetingDate: '2026-11-25', startLocalTime: '18:30', endLocalTime: '20:15' };
+  const original = structuredClone(draft);
+  assert.throws(() => alignImportedMeeting(draft, { ...profile, meetingSchedule: { midweek: { dayOfWeek: 4, startLocalTime: '23:30' } } }), (error: unknown) => {
+    assert.ok(error instanceof MeetingScheduleConflict);
+    assert.equal(error.programTitle, draft.title);
+    assert.equal(error.meetingDate, draft.meetingDate);
+    return true;
+  });
+  assert.deepEqual(draft, original);
 });

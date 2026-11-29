@@ -14,6 +14,13 @@ export const PROFILE_TEXT = {
   clearSchedule: 'Clear schedule',
   weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
   scheduleHint: 'Times use the congregation timezone. Saving also reschedules existing imported programs within their original meeting week. Timer parts and active sessions stay unchanged.',
+  incompleteSchedule: (meeting: string): string => meeting + ': choose both a weekday and a valid time.',
+  scheduleConflict: (title: string, date: string): string =>
+    'The custom end time for "' + title + '" (' + date + ') would cross midnight. Nothing was saved. Adjust its end time in Meetings or choose an earlier start, then try again.',
+  scheduleReviewHint: 'Saving reschedules existing imported programs for the schedules below, within their original publication week. Parts and active timer sessions stay unchanged.',
+  scheduleChange: (meeting: string, before: string, beforeTimezone: string, after: string, afterTimezone: string): string =>
+    meeting + ': ' + before + ' (' + beforeTimezone + ') to ' + after + ' (' + afterTimezone + ')',
+  saveSchedules: 'Save profile and schedules',
   scheduleNative: 'Rebuild and install the Android app to enable the native day and time pickers.',
   name: 'Congregation name',
   namePlaceholder: 'Enter congregation name',
@@ -47,6 +54,7 @@ export const PROFILE_TEXT = {
     name: 'Enter a congregation name containing 1–100 characters.',
     timezone: 'Enter a valid IANA timezone, such as Asia/Manila.',
     language: 'Choose Waray-Waray or English.',
+    'schedule-conflict': 'This schedule would move a custom end time past midnight. Nothing was saved. Adjust the program in Meetings or choose an earlier start.',
     schedule: 'Choose both a weekday and a valid time for each configured meeting.',
     storage: 'The profile could not be loaded or saved. Your data was not reset.',
     corrupt: 'Saved configuration could not be read safely. Your data was not reset.',

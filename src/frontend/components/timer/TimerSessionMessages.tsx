@@ -73,6 +73,7 @@ export default function TimerSessionMessages({
 
           <AppButton
             label={text.restartRecovered}
+            variant="secondary"
             onPress={model.restartRecoveredPart}
           />
         </AppCard>

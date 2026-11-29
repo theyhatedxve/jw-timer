@@ -14,6 +14,7 @@ import {
 } from '../../constants/timerTheme';
 
 import { useLocalProfile } from './useLocalProfile';
+import { formatTimerDuration } from '../utils/timerPartPresentation';
 
 import type { useTimerSession } from './useTimerSession';
 
@@ -30,15 +31,6 @@ export interface TimerAgendaRow {
 }
 
 type SessionModel = ReturnType<typeof useTimerSession>;
-
-function formatDuration(milliseconds: number): string {
-  const seconds = Math.ceil(milliseconds / 1000);
-
-  return [
-    String(Math.floor(seconds / 60)).padStart(2, '0'),
-    String(seconds % 60).padStart(2, '0'),
-  ].join(':');
-}
 
 function formatWeek(value: string | undefined): string {
   if (!value) return timerEn.dateMissing;
@@ -115,14 +107,14 @@ export function useTimerAgenda(model: SessionModel) {
           index === 0 ||
           sectionIndex !== (previous?.sectionIndex ?? 0) ||
           part.sectionTitle !== previous?.sectionTitle,
-        durationLabel: formatDuration(part.durationMs),
+        durationLabel: formatTimerDuration(part.durationMs),
         timerLabel: current
           ? model.timer.status === 'completed'
             ? timerEn.finished
             : model.digits
           : index < model.timer.partIndex
             ? '—'
-            : formatDuration(part.durationMs),
+            : formatTimerDuration(part.durationMs),
         current,
       };
     }),

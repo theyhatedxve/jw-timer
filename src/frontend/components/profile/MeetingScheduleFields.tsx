@@ -59,14 +59,14 @@ export default function MeetingScheduleFields({ label, value, disabled, onChange
   return (
     <View style={styles.field}>
       <Text accessibilityRole="header" style={styles.label}>{label}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={label + ', ' + text.meetingDay}
+      <Pressable accessibilityRole="button" accessibilityLabel={label + ', ' + text.meetingDay + ', ' + (text.weekdays[(value?.dayOfWeek ?? 0) - 1] ?? text.notSet)}
         accessibilityState={{ disabled: locked }} disabled={locked} onPress={() => { void pick('day'); }}
         style={styles.inputRow} className="active:opacity-75 disabled:opacity-50">
         <AppIcon name="meetings" color={palette.brand} size={23} />
         <Text style={styles.value}>{text.weekdays[(value?.dayOfWeek ?? 0) - 1] ?? text.chooseDay}</Text>
         <AppIcon name="chevronDown" color={palette.secondary} size={22} />
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={label + ', ' + text.meetingTime}
+      <Pressable accessibilityRole="button" accessibilityLabel={label + ', ' + text.meetingTime + ', ' + (value?.startLocalTime || text.notSet)}
         accessibilityState={{ disabled: locked }} disabled={locked} onPress={() => { void pick('time'); }}
         style={styles.inputRow} className="active:opacity-75 disabled:opacity-50">
         <AppIcon name="clock" color={palette.brand} size={23} />

@@ -137,7 +137,7 @@ export default function ProfileForm(model: Model) {
 
             <View style={styles.form}>
               {model.error && (reviewing || !fieldError) ? (
-                <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{text.errors[model.error]}</Text>
+                <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{model.errorMessage}</Text>
               ) : null}
               {reviewing ? (
                 <>
@@ -148,14 +148,25 @@ export default function ProfileForm(model: Model) {
                   <ProfileSection title={text.scheduleTitle} icon="meetings">
                     <ReviewDetail label={text.midweek} value={scheduleLabel(draft.meetingSchedule?.midweek)} icon="meetings" />
                     <ReviewDetail label={text.weekend} value={scheduleLabel(draft.meetingSchedule?.weekend)} icon="clock" />
-                    <Text style={styles.footnote}>{text.scheduleHint}</Text>
+                    {model.scheduleChanges.length > 0 ? (
+                      <>
+                        <Text style={styles.footnote}>{text.scheduleReviewHint}</Text>
+                        {model.scheduleChanges.map(type => (
+                          <Text key={type} style={styles.footnote}>
+                            {text.scheduleChange(text[type],
+                              scheduleLabel(model.original?.meetingSchedule?.[type]), model.original?.timezone ?? draft.timezone,
+                              scheduleLabel(draft.meetingSchedule?.[type]), draft.timezone)}
+                          </Text>
+                        ))}
+                      </>
+                    ) : null}
                   </ProfileSection>
                   <ProfileSection title={text.meetingLanguage} icon="globe">
                     <ReviewDetail label={text.selectedLanguage} value={model.languageLabel} icon="check" />
                     <Text style={styles.footnote}>{text.interfaceLanguage}</Text>
                   </ProfileSection>
                   <View style={styles.actions}>
-                    <ProfileAction label={saving ? text.saving : text.save} icon="check" disabled={saving} onPress={model.confirmSave} />
+                    <ProfileAction label={saving ? text.saving : model.scheduleChanges.length > 0 ? text.saveSchedules : text.save} icon="check" disabled={saving} onPress={model.confirmSave} />
                     <ProfileAction label={text.edit} disabled={saving} onPress={() => { model.setReviewing(false); toTop(); }} secondary />
                   </View>
                 </>

@@ -3,6 +3,14 @@ import type { MeetingDraft, MeetingType } from './meeting.types';
 import { meetingWeek } from './meetingWeek';
 import { validateMeetingDraft } from './meetingValidation';
 
+/** A valid imported program cannot preserve its custom interval under this schedule. */
+export class MeetingScheduleConflict extends Error {
+  constructor(readonly programTitle: string, readonly meetingDate: string) {
+    super('The rescheduled custom end time would cross midnight.');
+    this.name = 'MeetingScheduleConflict';
+  }
+}
+
 function minutes(value: string): number {
   const [hours = 0, minute = 0] = value.split(':').map(Number);
   return hours * 60 + minute;
@@ -18,7 +26,7 @@ export function alignImportedMeeting(draft: MeetingDraft, profile: ProfileDraft)
   let endLocalTime = draft.endLocalTime ?? null;
   if (draft.startLocalTime && endLocalTime) {
     const end = minutes(schedule.startLocalTime) + minutes(endLocalTime) - minutes(draft.startLocalTime);
-    if (end >= 24 * 60) throw new Error('The rescheduled custom end time would cross midnight.');
+    if (end >= 24 * 60) throw new MeetingScheduleConflict(draft.title, draft.meetingDate);
     endLocalTime = String(Math.floor(end / 60)).padStart(2, '0') + ':' + String(end % 60).padStart(2, '0');
   }
   const aligned: MeetingDraft = {

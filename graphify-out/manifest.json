@@ -276,10 +276,10 @@
     "semantic_hash": "19b7a2c47d7e3557ef4207bb485ac300"
   },
   "src/backend/database/repositories/profileRepository.ts": {
-    "mtime": 1795931885.372429,
-    "seen": 1795942679.3182673,
-    "ast_hash": "9848891d00b33e0a3f6b4da026c0f269",
-    "semantic_hash": "9848891d00b33e0a3f6b4da026c0f269"
+    "mtime": 1795943522.3437788,
+    "seen": 1795943654.5976279,
+    "ast_hash": "7002c48941f5564128fbb84938e0f71a",
+    "semantic_hash": ""
   },
   "src/backend/database/repositories/timerStorage.ts": {
     "mtime": 1795868438.876594,
@@ -408,10 +408,10 @@
     "semantic_hash": "19bc39df16d3bbdad679c45c39e60e28"
   },
   "src/backend/domain/meetings/meetingSchedule.ts": {
-    "mtime": 1795931885.3683217,
-    "seen": 1795942679.318304,
-    "ast_hash": "2db3678b27ebfd9c1cbec553aac4b7d8",
-    "semantic_hash": "2db3678b27ebfd9c1cbec553aac4b7d8"
+    "mtime": 1795943522.3381796,
+    "seen": 1795943654.5977495,
+    "ast_hash": "46f79e7be8f412abeade7dac883fbda4",
+    "semantic_hash": ""
   },
   "src/backend/domain/meetings/meetingValidation.ts": {
     "mtime": 1795247629.3379605,
@@ -426,10 +426,10 @@
     "semantic_hash": "fff640020e4d976bf93b1ffdc9198953"
   },
   "src/backend/domain/profile/profile.ts": {
-    "mtime": 1795931990.5871937,
-    "seen": 1795942679.3183088,
-    "ast_hash": "12c7fcecd60ee94d1ec056579723da9a",
-    "semantic_hash": "12c7fcecd60ee94d1ec056579723da9a"
+    "mtime": 1795943522.3417797,
+    "seen": 1795943654.5977652,
+    "ast_hash": "ee58df5720886e8587c9fc880f7ab98c",
+    "semantic_hash": ""
   },
   "src/backend/domain/timer/fullscreenTimer.ts": {
     "mtime": 1795879748.174229,
@@ -738,10 +738,10 @@
     "semantic_hash": "086a2d992e4308beb29fad6e61a992a5"
   },
   "src/constants/strings/profileEn.ts": {
-    "mtime": 1795931817.7970731,
-    "seen": 1795942679.3184116,
-    "ast_hash": "e0da2872f32a98d898e28466b6b36f9f",
-    "semantic_hash": "e0da2872f32a98d898e28466b6b36f9f"
+    "mtime": 1795943522.346328,
+    "seen": 1795943654.5980692,
+    "ast_hash": "3f391d1d0cb3b6d1ea91d95f884abd60",
+    "semantic_hash": ""
   },
   "src/constants/strings/programFormatting.ts": {
     "mtime": 1795868438.8860762,
@@ -762,10 +762,10 @@
     "semantic_hash": "de37958ec8d64b1d67861cfaf2371bf4"
   },
   "src/constants/strings/timerEn.ts": {
-    "mtime": 1795930077.0343184,
-    "seen": 1795942679.318418,
-    "ast_hash": "6ce2863298c5d977fe2b00a479dd7901",
-    "semantic_hash": "6ce2863298c5d977fe2b00a479dd7901"
+    "mtime": 1795943172.094637,
+    "seen": 1795943234.1182811,
+    "ast_hash": "de50a22b320670fe00ceffebf03b57d1",
+    "semantic_hash": ""
   },
   "src/constants/strings/timerPresentationEn.ts": {
     "mtime": 1795868438.8870769,
@@ -822,10 +822,10 @@
     "semantic_hash": "dc9937b88f354958bcfe6ff61b02c936"
   },
   "src/frontend/components/common/AppIcon.tsx": {
-    "mtime": 1795932583.5950544,
-    "seen": 1795942679.3184345,
-    "ast_hash": "ba7b339d1a38e6743b0dd1a5cf5cd25e",
-    "semantic_hash": "ba7b339d1a38e6743b0dd1a5cf5cd25e"
+    "mtime": 1795943029.2559845,
+    "seen": 1795943234.1183102,
+    "ast_hash": "e91492d904e046392df8eb36b1bab1ee",
+    "semantic_hash": ""
   },
   "src/frontend/components/common/AppInput.tsx": {
     "mtime": 1795363062.2733274,
@@ -948,16 +948,16 @@
     "semantic_hash": "2b7b6fffd40a9031b77aa15302e8654b"
   },
   "src/frontend/components/profile/MeetingScheduleFields.tsx": {
-    "mtime": 1795931817.796071,
-    "seen": 1795942679.31847,
-    "ast_hash": "2fd92107c73ccdde740e3adbb35bf496",
-    "semantic_hash": "2fd92107c73ccdde740e3adbb35bf496"
+    "mtime": 1795943522.3565173,
+    "seen": 1795943654.598176,
+    "ast_hash": "380841c55b966c0c4b6439bed0b85df1",
+    "semantic_hash": ""
   },
   "src/frontend/components/profile/ProfileForm.tsx": {
-    "mtime": 1795931739.920243,
-    "seen": 1795942679.3184717,
-    "ast_hash": "301c9214949316ef51f4804cedd5a1f2",
-    "semantic_hash": "301c9214949316ef51f4804cedd5a1f2"
+    "mtime": 1795943522.3615694,
+    "seen": 1795943654.5981789,
+    "ast_hash": "0d2795496554ff85e5cfb186b4a15fb3",
+    "semantic_hash": ""
   },
   "src/frontend/components/profile/TimezonePicker.tsx": {
     "mtime": 1795868438.9063103,
@@ -1008,10 +1008,10 @@
     "semantic_hash": "ad80e75b946f16393f197a6ba72d81b5"
   },
   "src/frontend/components/timer/TimerControls.tsx": {
-    "mtime": 1795930077.0419633,
-    "seen": 1795942679.3184915,
-    "ast_hash": "882f5f369ab8fbaa22c99b8b9c0cc015",
-    "semantic_hash": "882f5f369ab8fbaa22c99b8b9c0cc015"
+    "mtime": 1795943172.0923576,
+    "seen": 1795943234.1183999,
+    "ast_hash": "fe15ab3ac82d8766617f7d0119306500",
+    "semantic_hash": ""
   },
   "src/frontend/components/timer/TimerCountdown.tsx": {
     "mtime": 1795941147.427975,
@@ -1020,10 +1020,10 @@
     "semantic_hash": "b0c7fcf03af2ce26ab69f7366dc2ebd2"
   },
   "src/frontend/components/timer/TimerSessionMessages.tsx": {
-    "mtime": 1795363062.3027408,
-    "seen": 1795942679.318498,
-    "ast_hash": "99778578b05efb799eb513af4226957d",
-    "semantic_hash": "99778578b05efb799eb513af4226957d"
+    "mtime": 1795943029.2676497,
+    "seen": 1795943234.118405,
+    "ast_hash": "94e301a207855e4c168978932929d0fb",
+    "semantic_hash": ""
   },
   "src/frontend/components/timer/TimerSessionView.tsx": {
     "mtime": 1795868438.9106297,
@@ -1110,10 +1110,10 @@
     "semantic_hash": "e4ac30f8a70a961385da030829d0f101"
   },
   "src/frontend/hooks/useProfileForm.ts": {
-    "mtime": 1795931739.9059033,
-    "seen": 1795942679.3185458,
-    "ast_hash": "35c0ae8effddf0862d9033a830fec3e9",
-    "semantic_hash": "35c0ae8effddf0862d9033a830fec3e9"
+    "mtime": 1795943522.3543797,
+    "seen": 1795943654.5982668,
+    "ast_hash": "baeac3a06a3db11e8736b65d90c84cfd",
+    "semantic_hash": ""
   },
   "src/frontend/hooks/useSectionScreen.ts": {
     "mtime": 1795785601.9002786,
@@ -1134,16 +1134,16 @@
     "semantic_hash": "09043b33e24c7d57c808b1b862757b1a"
   },
   "src/frontend/hooks/useTimerAgenda.ts": {
-    "mtime": 1795785601.901454,
-    "seen": 1795942679.3185558,
-    "ast_hash": "052db295beb488752c880aff8fa022ee",
-    "semantic_hash": "052db295beb488752c880aff8fa022ee"
+    "mtime": 1795943029.252423,
+    "seen": 1795943234.118457,
+    "ast_hash": "ffa7e05baffe1efe3f0ee85f3369a668",
+    "semantic_hash": ""
   },
   "src/frontend/hooks/useTimerSession.ts": {
-    "mtime": 1795930077.0445535,
-    "seen": 1795942679.318559,
-    "ast_hash": "4bbbfcbdfbee91314ef881207af59084",
-    "semantic_hash": "4bbbfcbdfbee91314ef881207af59084"
+    "mtime": 1795943801.2077625,
+    "seen": 1795943808.928012,
+    "ast_hash": "6e109c6675559501e8992c17795e553c",
+    "semantic_hash": ""
   },
   "src/frontend/hooks/useWorkbookFile.ts": {
     "mtime": 1795785601.904752,
@@ -1422,10 +1422,10 @@
     "semantic_hash": "a278835113a3a1d3e09af4c884895bb5"
   },
   "tests/meetingSchedule.test.ts": {
-    "mtime": 1795931885.374442,
-    "seen": 1795942679.3186474,
-    "ast_hash": "a9452dbe443a91f74d07df05d954f25d",
-    "semantic_hash": "a9452dbe443a91f74d07df05d954f25d"
+    "mtime": 1795943469.2905917,
+    "seen": 1795943654.598436,
+    "ast_hash": "21edb1d7c59f2380f0bf553af28b838b",
+    "semantic_hash": ""
   },
   "tests/meetingWeek.test.ts": {
     "mtime": 1795785601.9343262,
@@ -1734,10 +1734,10 @@
     "semantic_hash": "cf9d22ef0b110ad71b8c6959d994001f"
   },
   "docs/API.md": {
-    "mtime": 1795931990.6643429,
-    "seen": 1795942679.3187363,
-    "ast_hash": "a245fca970ae3cdbcf85cf35a1b75161",
-    "semantic_hash": "a245fca970ae3cdbcf85cf35a1b75161"
+    "mtime": 1795943644.9060748,
+    "seen": 1795943654.5986125,
+    "ast_hash": "99f8397741df915ae60e8cfd0edaa2e0",
+    "semantic_hash": ""
   },
   "docs/CI_CD_ROADMAP.md": {
     "mtime": 1795930077.0144987,
@@ -1770,10 +1770,10 @@
     "semantic_hash": "101cb33b8ffe742ca9ba5a917e7a95dd"
   },
   "docs/SCREEN_FLOWS.md": {
-    "mtime": 1795941062.9327323,
-    "seen": 1795942679.3187466,
-    "ast_hash": "28ebfae1be37c683fec64772fbc4f056",
-    "semantic_hash": "28ebfae1be37c683fec64772fbc4f056"
+    "mtime": 1795943644.9060748,
+    "seen": 1795943654.5986304,
+    "ast_hash": "df0291ba75db0f0c1fa82bf062e0f92f",
+    "semantic_hash": ""
   },
   "docs/SYSTEM_DESIGN.md": {
     "mtime": 1795931990.6844275,
@@ -1884,10 +1884,10 @@
     "semantic_hash": "772823e9e1ba8c51cab423df61459329"
   },
   "docs/superpowers/plans/2026-11-29-ui-ux-refinement-plan.md": {
-    "mtime": 1795941147.43512,
-    "seen": 1795942679.3187807,
-    "ast_hash": "f0793ce5c2a21b12abf264106d9f7dcc",
-    "semantic_hash": "f0793ce5c2a21b12abf264106d9f7dcc"
+    "mtime": 1795943801.5897796,
+    "seen": 1795943808.9284084,
+    "ast_hash": "fce4ada943c0a7aa72578770bc27179d",
+    "semantic_hash": ""
   },
   "tests/fixtures/wol-en-midweek.html": {
     "mtime": 1795785601.9221811,
@@ -1924,5 +1924,35 @@
     "seen": 1795942679.3187907,
     "ast_hash": "77594133b713f873d632c8bf6791599b",
     "semantic_hash": "77594133b713f873d632c8bf6791599b"
+  },
+  "src/frontend/utils/timerPartPresentation.ts": {
+    "mtime": 1795943029.248423,
+    "seen": 1795943234.1185474,
+    "ast_hash": "f59ec8829a13eb5478fa9946c5d3d062",
+    "semantic_hash": ""
+  },
+  "tests/timerPartPresentation.test.ts": {
+    "mtime": 1795943108.5389247,
+    "seen": 1795943234.1186154,
+    "ast_hash": "23e58e0a23a0d68052c31b87d348e72c",
+    "semantic_hash": ""
+  },
+  "src/frontend/utils/profileSchedulePresentation.ts": {
+    "mtime": 1795943522.347381,
+    "seen": 1795943654.59838,
+    "ast_hash": "7a0c5e685a98f10803062d6151fa4a23",
+    "semantic_hash": ""
+  },
+  "tests/profileSchedulePresentation.test.ts": {
+    "mtime": 1795943469.2895932,
+    "seen": 1795943654.5984442,
+    "ast_hash": "9df72ec067d9701af209fd27dad1ef1f",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1795930077.024727,
+    "seen": 1795943234.1188393,
+    "ast_hash": "289ce4c194e662d27134121928b8afc8",
+    "semantic_hash": ""
   }
 }

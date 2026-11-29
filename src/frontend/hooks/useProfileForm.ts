@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { CommonActions, useNavigation, usePreventRemove, useRoute } from '@react-navigation/native';
 import { PROFILE_TEXT } from '../../constants/strings/profileEn';
-import { validateProfile, type ProfileDraft, type ProfileErrorCode } from '../../backend/domain/profile/profile';
+import { validateProfile, type ProfileDraft, type ProfileResult } from '../../backend/domain/profile/profile';
 import { useLocalProfile } from './useLocalProfile';
+import { meetingScheduleChanged } from '../../backend/domain/meetings/meetingSchedule';
+import { profileErrorMessage } from '../utils/profileSchedulePresentation';
 
 function deviceTimezone(): string {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone; }
@@ -25,7 +27,8 @@ export function useProfileForm() {
   const [reviewing, setReviewing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [completed, setCompleted] = useState(false);
-  const [error, setError] = useState<ProfileErrorCode | null>(null);
+  const [failure, setFailure] = useState<Extract<ProfileResult<never>, { readonly ok: false }> | null>(null);
+  const scheduleChanges = (['midweek', 'weekend'] as const).filter(type => meetingScheduleChanged(draft, original, type));
   const savingRef = useRef(false);
   const dirty = draft.name !== initialDraft.name || draft.timezone !== initialDraft.timezone || draft.programLanguage !== initialDraft.programLanguage || JSON.stringify(draft.meetingSchedule ?? {}) !== JSON.stringify(initialDraft.meetingSchedule ?? {});
 
@@ -65,9 +68,9 @@ export function useProfileForm() {
 
   function review() {
     const result = validateProfile(draft);
-    if (!result.ok) { setError(result.code); return; }
+    if (!result.ok) { setFailure(result); return; }
     setDraft(result.value);
-    setError(null);
+    setFailure(null);
     setReviewing(true);
   }
 
@@ -79,14 +82,14 @@ export function useProfileForm() {
     if (!result.ok) {
       savingRef.current = false;
       setSaving(false);
-      setError(result.code);
+      setFailure(result);
       return;
     }
     setCompleted(true);
   }
 
   return {
-    original, draft, setDraft, reviewing, setReviewing, saving, error, review, confirmSave, leave,
+    original, draft, setDraft, reviewing, setReviewing, saving, error: failure?.code ?? null, errorMessage: profileErrorMessage(failure, draft), scheduleChanges, review, confirmSave, leave,
     languageLabel: draft.programLanguage === 'war' ? PROFILE_TEXT.waray : PROFILE_TEXT.english,
   };
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -7,10 +7,13 @@ import { fullscreenPresentation as fullscreenTheme, timerPresentation } from '..
 import { timerPresentationEn as presentation } from '../../../constants/strings/timerPresentationEn';
 
 import { useAppTheme } from '../../context/AppearanceContext';
+import { useFullscreenTimer } from '../../context/FullscreenTimerContext';
+import { fullscreenDisplayColors } from '../../utils/timerPresentation';
 import type { useTimerSession } from '../../hooks/useTimerSession';
 
 import AppIcon from '../common/AppIcon';
 import SessionTimerEditor from './SessionTimerEditor';
+import { timerPartSummaries } from '../../utils/timerPartPresentation';
 
 type Model = ReturnType<typeof useTimerSession>;
 
@@ -20,6 +23,8 @@ export default function TimerControls({
   readonly model: Model;
 }) {
   const { palette } = useAppTheme();
+  const { preferences } = useFullscreenTimer();
+  const fullscreenPalette = useMemo(() => fullscreenDisplayColors(preferences), [preferences]);
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
   const completed = model.timer.status === 'completed';
@@ -66,14 +71,18 @@ export default function TimerControls({
     },
   ];
 
-  const timerList = (
+  const timerList = expanded && !selectionLocked ? (
     <ScrollView style={{ maxHeight: 280 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
-      {model.program.parts.map((part, index) => {
+      {timerPartSummaries(model.program, model.timer, model.nowMs).map(part => {
+        const index = part.index;
+        const context = text.chooserContext(index + 1, model.program.parts.length, part.sectionTitle);
+        const timing = text.chooserTiming(part.durationLabel, part.elapsedLabel);
         const selected = index === model.timer.partIndex;
         return (
           <View key={part.id} className="flex-row items-center border-t border-app-border">
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={part.title + `. ${context}. ${timing}`}
               accessibilityState={{ selected, disabled: selected && !completed }}
               disabled={selected && !completed}
               onPress={() => {
@@ -85,9 +94,15 @@ export default function TimerControls({
               <Text className="text-app-body" style={{ color: selected ? (model.fullscreen ? fullscreenTheme.muted : palette.brand) : (model.fullscreen ? fullscreenTheme.text : palette.text) }}>
                 {part.title}
               </Text>
+              <Text className="text-xs" style={{ color: model.fullscreen ? fullscreenTheme.muted : palette.secondary }}>
+                {context}
+              </Text>
+              <Text className="text-sm" style={{ color: model.fullscreen ? fullscreenTheme.muted : palette.secondary }}>
+                {timing}
+              </Text>
             </Pressable>
             {!model.fullscreen ? (
-              <Pressable accessibilityRole="button" accessibilityLabel={text.editTimerLabel(part.title)}
+              <Pressable accessibilityRole="button" accessibilityLabel={text.editTimerLabel(part.title) + `. ${context}`}
                 accessibilityState={{ disabled: editLocked }} disabled={editLocked}
                 onPress={() => {
                   if (editLocked) return;
@@ -114,7 +129,7 @@ export default function TimerControls({
         </Pressable>
       ) : null}
     </ScrollView>
-  );
+  ) : null;
 
   if (model.fullscreen) {
     const programButton = (
@@ -173,6 +188,9 @@ export default function TimerControls({
           ) : null}
         </View>
         {!landscape ? programButton : null}
+        {model.timer.status === 'running' ? (
+          <Text className="text-sm" style={{ color: fullscreenPalette.muted }}>{text.pauseToChooseFullscreen}</Text>
+        ) : null}
         <Modal
           visible={expanded && !selectionLocked && model.active}
           animationType="fade"
@@ -238,12 +256,15 @@ export default function TimerControls({
         >
           <AppIcon name="list" color={palette.brand} size={18} />
           <Text className="flex-1 text-sm font-semibold text-app-text">{text.chooseTimer}</Text>
-          <Text accessible={false} className="text-app-body text-app-secondary">{expanded ? '⌃' : '⌄'}</Text>
+          <AppIcon name={expanded ? 'chevronUp' : 'chevronDown'} color={palette.secondary} size={18} />
         </Pressable>
         {expanded && !selectionLocked ? (
           timerList
         ) : null}
       </View>
+      {model.timer.status === 'running' ? (
+        <Text className="text-sm text-app-secondary">{text.pauseToChoose}</Text>
+      ) : null}
       {editing && editingPart && editing.program === model.program && !editLocked && model.active ? (
         <SessionTimerEditor part={editingPart}
           onCancel={() => setEditing(null)}

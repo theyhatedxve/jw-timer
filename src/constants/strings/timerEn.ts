@@ -24,9 +24,15 @@ export const timerEn = {
   resetAllMessage:
     'Reload saved meeting durations and clear elapsed time for every part. The first timer will wait for Start. Saved meetings will not change.',
   chooseTimer: 'Choose timer',
+  pauseToChoose: 'Pause to choose or edit a timer.',
+  pauseToChooseFullscreen: 'Pause to choose a timer.',
+  chooserContext: (position: number, total: number, section?: string): string =>
+    `Part ${position} of ${total}` + (section ? `: ${section}` : ''),
+  chooserTiming: (duration: string, elapsed: string): string =>
+    `Allotted ${duration}; Elapsed ${elapsed}`,
   edit: 'Edit',
-  editTimer: 'Edit timer',
-  editTimerLabel: (title: string) => `Edit timer: ${title}`,
+  editTimer: 'Edit session timer',
+  editTimerLabel: (title: string) => `Edit session timer: ${title}`,
   editSessionNote: 'Changes apply only to this timer session. Saved meeting programs stay unchanged. Elapsed time is kept.',
   timerTitle: 'Timer title',
   minutes: 'Minutes',
@@ -46,9 +52,12 @@ export const timerEn = {
   cancel: 'Cancel',
   partMenu: 'Part actions',
   recover: 'Recover saved timer?',
-  restoreReady: 'Restore part ready',
-  restorePaused: 'Restore checkpoint paused',
-  restartRecovered: 'Restart part and wait',
+  restoreReady: 'Keep saved progress, ready',
+  restorePaused: 'Keep saved progress, paused',
+  restartRecovered: 'Reset this part to zero, ready',
+  recoveryRestartTitle: 'Reset saved progress for this part?',
+  recoveryRestartMessage: (title: string): string =>
+    `Clear saved elapsed time for "${title}" only? Other parts keep their progress. This part will wait for Start.`,
   recoveryNote:
     'The app was closed for over an hour, or its clock changed. Recover the paused checkpoint without adding closed time. Pause manually before leaving if you want timing to stop.',
   retrySaving: 'Retry saving',

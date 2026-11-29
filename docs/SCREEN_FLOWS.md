@@ -1474,3 +1474,61 @@ Owner checks: paired buttons in both themes; Normal/Warning/zero/Overtime; white
 dark and medium-gray custom backgrounds; all three display styles; compact
 portrait/landscape; 200% text and TalkBack. Check thin hands/captions over both
 filled and unfilled sectors, long fitted countdowns and unchanged saved colors.
+
+
+## Timer selection and recovery clarity (2026-11-29)
+
+Approved Task 2 source implementation is present. Source review passed; owner
+typecheck, regression tests and rendered/device checks remain pending.
+
+Choose Timer rows now show allotted duration and elapsed time, with part position
+and section context. The active row reads the timer engine; other rows read retained
+per-part history. Repeated titles remain distinct by position and section, including
+TalkBack selection and icon-only edit labels. Rows are constructed only while the
+chooser is open. Duration formatting is shared with the existing agenda.
+
+The chooser uses Lucide chevrons. Running-state guidance explains pause-before-
+selection/editing on the normal Timer screen; fullscreen guidance mentions selection
+only, matching its existing controls. Its text uses the actual-background contrast
+resolver. The editor explicitly names the session scope. Existing selection
+confirmation, saved meeting independence and explicit Start/Resume remain unchanged.
+
+Long-interruption recovery keeps Restore primary and Reset this part secondary.
+Reset confirms before discarding nonzero selected-part elapsed progress. Cancel,
+Android Back and dismiss perform no recovery write. An unchanged zero-elapsed part
+can reset without confirmation. A confirmed reset still waits Ready for Start;
+other part histories and saved meeting defaults remain intact.
+
+A captured checkpoint and lifecycle epoch guard reject confirmation after background,
+focus loss or checkpoint replacement. The existing prompt lock prevents duplicate
+confirmations. Storage failure retains pending recovery for retry. The one-hour
+catch-up/paused-recovery policy is unchanged.
+
+Owner checks: repeated titles and different elapsed histories; current/future
+session edits while Ready/Paused; checkpoint reopen; TalkBack and large text;
+portrait/landscape fullscreen with light/custom backgrounds; nonzero recovery
+cancel/confirm/Back, repeated taps, storage failures and stale confirmation.
+
+
+## Congregation schedule feedback and accessibility (2026-11-29)
+
+Approved Task 3 source implementation/review passed. Owner tests, real SQLite
+rollback checks and rendered/accessibility evidence remain pending.
+
+Day/time picker accessibility labels include the selected weekday/time or Not set.
+Incomplete weekly schedule feedback identifies Midweek, Weekend or both. Editing
+and picker cancellation retain the existing draft behavior.
+
+Review warnings appear only for configured meeting types whose schedule or timezone
+actually changes. They show old and new schedule/timezone values. Name/language-only
+edits do not show reschedule warnings. Clearing a schedule retains the existing rule:
+it disables future alignment without moving existing programs.
+
+An imported program with a custom end interval crossing midnight raises a typed
+schedule conflict. Profile saving catches this only after the existing transaction
+unwinds. Feedback names the original program title/date, states that nothing was
+saved, and suggests adjusting its end time in Meetings or choosing an earlier start.
+The editable profile draft remains available through Keep editing and a new review.
+
+No transaction boundaries, meeting persistence, child parts, import provenance,
+manual programs or active timer snapshots were changed.

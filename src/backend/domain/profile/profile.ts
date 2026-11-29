@@ -42,13 +42,21 @@ export type ProfileErrorCode =
   | 'timezone'
   | 'language'
   | 'schedule'
+  | 'schedule-conflict'
   | 'storage'
   | 'corrupt'
   | 'conflict';
 
 export type ProfileResult<T> =
   | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly code: ProfileErrorCode };
+  | {
+      readonly ok: false;
+      readonly code: ProfileErrorCode;
+      readonly scheduleConflict?: {
+        readonly programTitle: string;
+        readonly meetingDate: string;
+      };
+    };
 
 export const PROFILE_LIMITS = {
   name: 100,

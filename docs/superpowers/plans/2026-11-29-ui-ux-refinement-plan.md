@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Owner-only test/build execution overrides automated execution steps.
 
-**Status:** Owner approved Task 1 on 2026-11-29. Task 1 source implemented; owner verification pending. Tasks 2-6 remain proposed.
+**Status:** Task 1 checks completed as owner-reported. Tasks 2 and 3 source implementation/review passed; owner verification remains pending. Tasks 4-6 remain proposed.
 **Goal:** Improve timer readability, action clarity and recovery feedback while preserving existing meeting and timer behavior.
 **Architecture:** Extend existing presentation helpers, components and typed service errors. Reuse the existing session editor, timer engine, SQLite transaction and import/update flows. No new state store, schema or dependency is planned.
 **Tech Stack:** Expo 58, React Native, TypeScript, NativeWind, Lucide React Native, SQLite.
@@ -75,7 +75,13 @@ All review agents are read-only. The lead alone owns this plan. After approval, 
 
 ## Task 2: Timer Selection and Recovery Clarity
 
+**Execution notes (2026-11-29):** Chooser rows derive live/current and retained per-part elapsed values from existing timer state. The existing agenda duration formatter moved unchanged to timerPartPresentation.ts and is reused by useTimerAgenda. Added chooser and recovered-restart regression cases without executing them. Recovery Restart uses the existing prompt lock plus checkpoint identity, focus, foreground and lifecycle-epoch guards. No timer transitions, one-hour threshold, meeting persistence or schema were changed. Independent finish reviewer: source PASS; runtime and visual checks remain owner-run.
+
 **Files**
+- src/frontend/utils/timerPartPresentation.ts (new pure presentation helper)
+- src/frontend/hooks/useTimerAgenda.ts (reuse shared duration formatter)
+- src/frontend/components/common/AppIcon.tsx (Lucide ChevronUp registration)
+- tests/timerPartPresentation.test.ts (new regression cases)
 - src/frontend/components/timer/TimerControls.tsx
 - src/frontend/components/timer/SessionTimerEditor.tsx
 - src/frontend/components/timer/TimerSessionMessages.tsx
@@ -86,11 +92,11 @@ All review agents are read-only. The lead alone owns this plan. After approval, 
 
 **Interfaces:** Reuse existing model.editPart and session snapshot/history. The editor already exists and is wired; do not rebuild it or write session edits to saved meetings.
 
-- [ ] Add duration and saved progress to chooser rows; include section/position when repeated titles need distinction.
-- [ ] Replace text chevrons with Lucide icons. Keep icon-only edit accessible and at least 48dp.
-- [ ] Explain the locked state: pause before choosing or editing. Clarify edits apply only to this session.
-- [ ] Retain existing selection confirmation, pause-before-choose and explicit Start/Resume. Cancellation leaves the current paused session intact.
-- [ ] Make existing paused-checkpoint Restore the primary long-recovery action. Confirm Restart when it would discard nonzero elapsed time.
+- [x] Add duration and saved progress to chooser rows; include section/position when repeated titles need distinction.
+- [x] Replace text chevrons with Lucide icons. Keep icon-only edit accessible and at least 48dp.
+- [x] Explain the locked state: pause before choosing or editing. Clarify edits apply only to this session.
+- [x] Retain existing selection confirmation, pause-before-choose and explicit Start/Resume. Cancellation leaves the current paused session intact.
+- [x] Make existing paused-checkpoint Restore the primary long-recovery action. Confirm Restart when it would discard nonzero elapsed time.
 - [ ] Pin current/future-part edit invariants: IDs and other histories retained; cancel unchanged; shortening below elapsed remains overtime.
 - [ ] Owner checks duplicate titles, Ready/Paused edits, checkpoint persistence, storage failure, restart cancellation and stale drafts.
 - [ ] Regression-check <=3,600,000ms Running catch-up once; Ready/Paused do not accrue; >1 hour/invalid clock restores paused excluding absence; Completed stays complete.
@@ -99,7 +105,12 @@ All review agents are read-only. The lead alone owns this plan. After approval, 
 
 ## Task 3: Profile Schedule Safety and Accessibility
 
+**Execution notes (2026-11-29):** Added typed MeetingScheduleConflict with the original program title/date. The profile result carries optional conflict context; mapping occurs after transaction unwinding. The form stores one typed failure and retains its draft. Picker accessibility values and conditional old/new schedule/timezone summaries use existing validation/change policies. meetingRepository transaction and rescheduling code remain unchanged.
+
 **Files**
+- src/backend/domain/profile/profile.ts (typed failure context)
+- src/frontend/utils/profileSchedulePresentation.ts (new pure feedback formatter)
+- tests/profileSchedulePresentation.test.ts (new focused coverage)
 - src/frontend/components/profile/MeetingScheduleFields.tsx
 - src/frontend/components/profile/ProfileForm.tsx
 - src/frontend/hooks/useProfileForm.ts
@@ -111,9 +122,9 @@ All review agents are read-only. The lead alone owns this plan. After approval, 
 
 **Interfaces:** Preserve the existing profile/reschedule SQLite transaction. Represent schedule conflicts as a typed domain result/error through the existing repository result pattern; presentation must not parse error text.
 
-- [ ] Include current weekday/time or Not set in picker accessibility labels/values. Identify incomplete Midweek or Weekend schedules precisely.
-- [ ] Show reschedule review copy only for actual schedule/timezone changes; explain affected imported programs.
-- [ ] Map midnight/custom-end conflicts to useful feedback with a safe available program title/date. State that nothing was saved; retain the editable draft.
+- [x] Include current weekday/time or Not set in picker accessibility labels/values. Identify incomplete Midweek or Weekend schedules precisely.
+- [x] Show reschedule review copy only for actual schedule/timezone changes; explain affected imported programs.
+- [x] Map midnight/custom-end conflicts to useful feedback with a safe available program title/date. State that nothing was saved; retain the editable draft.
 - [ ] Test midnight rejection and original draft immutability. Owner verifies actual SQLite transaction rollback using isolated test data.
 - [ ] Verify successful saves only change relevant imported scheduling fields/revisions. Manual programs, part IDs/durations/provenance and active session snapshots remain unchanged.
 - [ ] Owner checks native picker cancellation, TalkBack, failure/retry and timezone changes.
@@ -190,3 +201,26 @@ Owner approval is required before Task 1. Recommended execution: sequential impl
 - git diff --check: passed; no tests, typecheck, builds or device checks executed.
 - Final sizing guard applies before native fitting in both regular and fullscreen faces, including the initial fullscreen layout.
 - Owner checks: npm.cmd run typecheck; npx.cmd --no-install tsx --test tests/timerPresentation.test.ts; physical-device visual/accessibility checks described above.
+
+
+### Task 2 verification record
+
+- Owner reported Step 1 complete before approving Step 2.
+- Step 2 source review: PASS after fixing fullscreen hint contrast and wording.
+- Static syntax parse: 8 changed TypeScript files, zero syntax diagnostics. Tests/typecheck/build/device checks were not run.
+- Owner commands: npm.cmd run typecheck; npx.cmd --no-install tsx --test tests/timerPartPresentation.test.ts tests/timerAgenda.test.ts tests/timerProgram.test.ts.
+- Owner device checks: duplicate titles, saved history, paused editing, both fullscreen orientations/custom backgrounds, recovery cancel/Back/repeated taps, storage failure and confirmation across background/focus changes.
+
+
+### Task 3 verification record
+
+- Independent finish reviewer: source PASS; owner/runtime gate HOLD.
+- Static syntax parse: 10 changed TypeScript files, zero diagnostics. Scoped whitespace check passed.
+- New tests cover typed midnight conflict identity/immutability, incomplete Midweek/Weekend feedback, and profile-service preservation of conflict context. Tests were not executed.
+- Owner commands: npm.cmd run typecheck; npx.cmd --no-install tsx --test tests/meetingSchedule.test.ts tests/profileSchedulePresentation.test.ts tests/profileScope.test.ts.
+- Owner device proof: actual SQLite rollback of profile and all affected imported programs, retained draft, corrected retry, manual programs and active session preservation, native picker cancellation and TalkBack.
+
+
+### Owner verification follow-up
+
+Owner output reports all 15 schedule/profile tests passing. Typecheck identified a nullable captured checkpoint inside resetSavedPart. Added a direct null guard inside that callback, preserving checkpoint identity and lifecycle checks. Owner typecheck rerun remains pending; no tests or typecheck were run by the agent.

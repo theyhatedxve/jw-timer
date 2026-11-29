@@ -523,3 +523,18 @@ modules/meeting-schedule-picker supplies Android day/time dialogs through the
 existing Expo local-module mechanism. It introduces no npm dependency or new
 permission. Cancelled dialogs return null; missing native support asks for a
 rebuild. A full Android build and owner-run device verification are required.
+
+
+## Profile schedule-conflict result (2026-11-29)
+
+ProfileResult failure codes include schedule-conflict. Its optional scheduleConflict
+context contains programTitle and meetingDate from the validated imported draft.
+MeetingScheduleConflict owns midnight/custom-end interval rejection; profileRepository
+maps that error after the shared profile/reschedule transaction has unwound. Generic
+storage and revision-conflict handling remain separate.
+
+The frontend retains the typed failure and editable draft, formats actionable local
+feedback without parsing exception messages, and identifies incomplete schedule types
+through the existing isWeeklyMeetingSchedule policy. No schema or backup format changes
+were introduced. Source review passed; actual SQLite rollback and runtime checks remain
+owner-run and pending.

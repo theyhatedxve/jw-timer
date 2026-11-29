@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { rescheduleImportedMeetings } from './meetingRepository';
+import { MeetingScheduleConflict } from '../../domain/meetings/meetingSchedule';
 
 import {
   AppDatabaseError,
@@ -30,6 +31,12 @@ function safely<T>(
   try {
     return { ok: true, value: operation() };
   } catch (error) {
+    if (error instanceof MeetingScheduleConflict) {
+      return {
+        ok: false, code: 'schedule-conflict',
+        scheduleConflict: { programTitle: error.programTitle, meetingDate: error.meetingDate },
+      };
+    }
     return {
       ok: false,
       code:

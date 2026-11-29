@@ -1,5 +1,7 @@
 export const onboardingEn = {
   appName: 'JW Meeting Timer',
+  consoleWelcome: 'Welcome to JW Timer',
+  consoleBody: 'Import meeting programs and operate each timer locally. Saved programs remain available offline.',
   tagline: 'A simple and reliable timer for your meetings',
   getStarted: 'Get started',
   back: 'Back',

@@ -186,3 +186,23 @@ Owner acceptance remains pending:
   PDF import reports/errors; update phases and reset cancellation.
 
 Next bounded batch: Onboarding artwork and composition after owner validation.
+
+
+## Onboarding batch execution
+
+Owner reported Settings checks complete and authorized onboarding edits only,
+with no tests, Git commands or Graphify. Onboarding now uses four supplied themed
+illustrations and the Calm Console native text/button treatment. Existing
+step navigation, Android Back, setup navigation, completion persistence and
+save-error behavior remain. No swiping or Skip restored. Progress covers all
+four pages; long content and large text can scroll to actions.
+
+Files: OnboardingScreen.tsx, onboardingEn.ts, eight theme-specific PNG assets,
+and these flow/plan notes. No tests, semantic/syntax checks, builds, app launches,
+Git commands or Graphify operations were run in this batch. No verification pass
+is claimed. Owner checks: all four pages/buttons, both themes, narrow/landscape,
+large text, TalkBack, Back, setup/later, persistence and reset-to-onboarding.
+Owner commands: npm.cmd run typecheck;
+npx.cmd --no-install tsx --test tests/onboarding.test.ts tests/appReset.test.ts.
+
+Next: final feature-parity and owner verification before release preparation.

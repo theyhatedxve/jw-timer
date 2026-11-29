@@ -1739,3 +1739,23 @@ card. Twelve changed TypeScript files parsed without syntax diagnostics; correct
 backup files were parsed again. Scoped whitespace checks passed. AST-only Graphify
 update ran; document semantic indexing did not. Owner tests and rendered checks
 remain pending. No tests, semantic typecheck, build or app launch ran.
+
+
+## Calm Console onboarding redesign (2026-11-29)
+
+The four existing pages use supplied Welcome, Meetings, Timer and Setup PNGs
+with literal Light/Dark mappings. Artwork remains decorative; titles, descriptions,
+progress and actions are native controls. All pages follow the app appearance.
+Get started and Next advance the same bounded step state. Set up now retains the
+SetupProfile route; Do it later retains the existing completion persistence and
+save-error message. No sample programs or profile data are created.
+
+Four progress indicators now describe all four pages and retain accessible
+increment/decrement actions. Android Back returns to the previous page. No swipe,
+Skip or visible back-arrow controls are introduced. Wide screens use two columns
+at normal font sizes; large text uses the stacked layout. The action area sits
+at the bottom for short content and scrolls with long content so it stays reachable.
+
+Only onboarding presentation, strings, eight bundled PNGs and relevant docs changed.
+Owner requested no tests, Git commands or Graphify; none were run. Automated,
+rendered and device validation remain pending.

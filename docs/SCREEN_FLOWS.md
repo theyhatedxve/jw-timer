@@ -2107,3 +2107,16 @@ JavaScript task or exact-alarm permission is required. Text reflects the program
 state at scheduling time. Android may delay or suppress notifications, especially
 when force-stopped or restricted. Source implementation and authored tests are
 pending owner typecheck, test and APK/device acceptance; none ran in this task.
+
+
+### Meeting reminders hierarchy refinement
+
+The owner selected the compact layout. The main reminder switch and truthful
+status lead; permission/errors and retry stay beside that control. Two stacked
+timing rows explain 9 AM and one-hour reminders. The congregation name, saved
+Midweek/Weekend weekday/time and timezone show which schedule is used. Missing
+schedules remain Not set. Queue renewal stays visible; delivery restrictions and
+scheduling-time wording sit under How delivery works. Refresh is secondary.
+Existing scheduler, permissions, persistence and tap routing are unchanged.
+Source-only review; owner checks both themes, large text, permission/error states
+and expanded details on a device. No tests, builds, Git or Graphify ran.

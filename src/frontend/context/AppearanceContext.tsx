@@ -68,6 +68,13 @@ export function AppearanceProvider({
     '--app-on-brand': palette.onBrand,
     '--app-border': palette.border,
     '--app-danger': palette.danger,
+    '--app-raised': palette.raised,
+    '--app-selection': palette.selection,
+    '--app-on-selection': palette.onSelection,
+    '--app-divider': palette.divider,
+    '--app-focus': palette.focus,
+    '--app-disabled': palette.disabled,
+    '--app-disabled-surface': palette.disabledSurface,
   }), [palette]);
 
   function choose(preference: AppearancePreference): void {

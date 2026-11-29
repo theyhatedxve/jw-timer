@@ -29,6 +29,7 @@ import {
   Plus,
   RotateCcw,
   Settings,
+  Shield,
   SkipBack,
   SkipForward,
   Target,
@@ -77,6 +78,7 @@ const icons = {
   globe: Globe,
   database: Database,
   settings: Settings,
+  shield: Shield,
 } as const;
 
 export type AppIconName = keyof typeof icons;

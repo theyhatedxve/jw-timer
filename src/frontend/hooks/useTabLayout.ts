@@ -11,13 +11,13 @@ export function useTabLayout() {
   const { width, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const useRail = width >= dimensions.navigationRailBreakpoint;
-  const height = typography.navigationLineHeight * fontScale * 3 +
-    spacing.large + spacing.medium + insets.bottom;
+  // Reserve icon, scaled label, inner padding, item margins and label gap.
+  const height = Math.max(64, 32 + typography.navigationLineHeight * fontScale + 20) + insets.bottom;
   const barStyle = useMemo(() => [
     styles.bar,
-    { backgroundColor: palette.surface, borderColor: palette.border },
+    { backgroundColor: palette.surface, borderColor: palette.divider },
     useRail ? { width: dimensions.navigationRailWidth } : { height },
-  ], [height, palette.surface, palette.border, useRail]);
+  ], [height, palette.surface, palette.divider, useRail]);
 
   return { useRail, barStyle };
 }

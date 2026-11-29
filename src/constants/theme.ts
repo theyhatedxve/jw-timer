@@ -34,6 +34,6 @@ export const dimensions = {
   navigationRailWidth: 220,
   navigationRailBreakpoint: 600,
   cardRadius: 16,
-  buttonRadius: 10,
+  buttonRadius: 14,
   borderWidth: 1,
 } as const;

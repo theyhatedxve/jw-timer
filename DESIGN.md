@@ -1,3 +1,25 @@
+# Calm Console / Dark Console design system
+
+Owner approved Concept 2.0 on 2026-11-29. The source pack SPEC.md and four Light/Dark
+boards replace the prior visual direction. Implementation is incremental: shared
+foundation first; existing screen compositions are adapted in later approved batches.
+See docs/superpowers/plans/2026-11-29-calm-console-redesign.md for ownership, palette
+roles, feature preservation and owner verification.
+
+The existing theme provider remains authoritative. App palettes are teal/mint with
+light off-white or near-black screens, readable native text, 14dp control corners
+and 20dp shared card corners. Decorative dividers differ from control boundaries.
+The light control border is darkened to #768A83 for raised-surface contrast.
+No fullscreen preferences, semantic countdown colors or timer logic are changed
+by the foundation. Saved custom colors retain their existing render policies.
+
+Reference images are visual targets; existing behavior and current owner decisions
+remain authoritative. No skip/swipe controls or sample programs are added from
+mockups. The prior notes below are historical or retained behavior records; the
+approved Concept 2.0 governs visual conflicts.
+
+## Previous Quiet Focus records
+
 # Quiet Focus design system
 
 The owner-supplied Quiet Focus references are the visual authority for the

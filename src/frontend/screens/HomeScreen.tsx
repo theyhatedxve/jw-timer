@@ -18,6 +18,7 @@ export default function HomeScreen() {
   return (
     <HomeView
       {...model}
+      profile={state.status === 'ready' ? state.profile : null}
       openProgram={meetingId =>
         navigation.navigate('Main', { screen: 'Meetings', params: { meetingId, requestId: String(Date.now()) } })
       }

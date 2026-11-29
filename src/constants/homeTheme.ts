@@ -1,15 +1,8 @@
 // Home-only colors from the approved meeting-overview reference.
-const hero = {
-  hero: '#16323B',
-  heroText: '#FFFFFF',
-  mint: '#B8E8DE',
-  badge: '#00757A',
-  divider: '#526E73',
-} as const;
-
+// Calm Console uses the supplied themed artwork with readable native text over it.
 export const homeTheme = {
-  light: { ...hero, soft: '#DDF3EB', accent: '#006C70' },
-  dark: { ...hero, soft: '#173D38', accent: '#9DE1D5' },
-  heroRadius: 28,
+  light: { hero: '#D7F1E7', heroText: '#183130', detail: '#365C53', badge: '#C5E9DE', accent: '#146C61' },
+  dark: { hero: '#103D36', heroText: '#EFF9F5', detail: '#C4DDD4', badge: '#1A5146', accent: '#9AF2D8' },
+  heroRadius: 24,
   cardRadius: 20,
 } as const;

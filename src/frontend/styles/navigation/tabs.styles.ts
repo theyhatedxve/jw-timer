@@ -16,11 +16,12 @@ export const styles = StyleSheet.create({
   item: {
     minHeight: dimensions.minimumTouchTarget,
     paddingHorizontal: spacing.small,
-    paddingVertical: spacing.small,
+    paddingVertical: 0,
     borderRadius: dimensions.cardRadius,
   },
   label: {
-    fontSize: typography.supporting,
+    fontSize: 12,
+    fontWeight: '600',
     lineHeight: typography.navigationLineHeight,
     textAlign: 'center',
     flexShrink: 1,

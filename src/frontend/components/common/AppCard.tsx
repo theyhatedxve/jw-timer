@@ -7,7 +7,7 @@ export default function AppCard({
   readonly children: ReactNode;
 }) {
   return (
-    <View className="gap-app-medium rounded-app-card border border-app-border bg-app-surface p-app-medium">
+    <View className="gap-app-medium rounded-app-card border border-app-divider bg-app-surface p-app-medium">
       {children}
     </View>
   );

@@ -1612,3 +1612,38 @@ are preserved and can be reported already saved; a WOL duplicate is not created.
 
 Source review/static syntax passed. Owner tests, actual English/Waray import and
 offline relaunch/device proof remain pending. No build was run.
+
+
+## Calm Console foundation (2026-11-29)
+
+Owner approved staged Calm Console/Dark Console redesign from SPEC.md Concept2.0.
+Foundation uses one existing AppearanceProvider and preference store. Shared
+buttons/inputs/cards and tabs use semantic selected, disabled, raised, divider and
+focus roles in both schemes. Touch targets, handler forwarding, font scaling and
+safe areas are preserved. Existing routes, engine owners, services, databases,
+fullscreen colors and import rules are unchanged. Screen layouts/artwork are
+subsequent batches. Owner tests and device/visual proof remain pending.
+
+
+## Calm Console Home redesign
+
+Owner approved the Home batch after reporting foundation checks complete. Home
+uses the supplied Light/Dark hero-card backgrounds through static bundled PNG
+requires. Artwork is decorative; headings, dates, buttons and profile details
+remain native readable controls. No new image/network dependency is introduced.
+
+The existing next-meeting read model supplies the real meeting type, weekday,
+saved start time when present, publication week, part count and allotted duration.
+View meeting program retains its existing Meetings route. Missing start time is
+not replaced with a guessed value. Loading/error/empty states and retry remain.
+
+One compact offline strip precedes the hero. Programs and Timer quick-access
+tiles stack for narrow/large-text layouts. Recent session retains checkpoint
+wording instead of presenting saved time as a live running clock. Your setup
+shows the real profile name, language and timezone with the existing edit route;
+the header profile shortcut remains. Setup-later gating is unchanged.
+
+Source/static checks do not prove visual fidelity. Owner checks include both
+themes, long names, 200percent font, TalkBack, actual callback routes, loading/
+empty/error cases and offline bundled assets. Services, SQLite, timer lifecycle
+and import rules were not changed by this batch.

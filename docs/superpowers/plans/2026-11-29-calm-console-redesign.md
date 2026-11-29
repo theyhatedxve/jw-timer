@@ -1,0 +1,90 @@
+# Calm Console / Dark Console Implementation Plan
+
+Status: owner approved sequence; foundation source implementation in progress.
+Mode: Operate, native Android. No app/domain behavior or schema changes.
+Visual authority: SPEC.md Concept2.0 and four boards under the owner's
+Downloads/JW_Timer_Quiet_Focus_V2_Design_Pack/New folder. Concept1 is historical.
+
+## Preservation contract
+Keep existing React Native/Expo/NativeWind/Lucide/SQLite/navigation stack.
+One existing AppearanceProvider owns Light/Dark/System persistence and scheme.
+No theme switch remounts timer/navigation owners or changes drafts, checkpoints or programs.
+Keep full current Midweek workbook issue import and monthly Weekend import;
+these newer owner decisions supersede the pack's older current-week wording.
+Keep raw timer thresholds, background/recovery rules, local saves and update validation.
+Keep fullscreen overrides independent; foundation does not change fullscreen palette or digits.
+Reference Skip/swipe/sample text are not instructions to restore removed behavior or add fake data.
+Owner alone runs tests/builds/apps/screenshots. No push, publish or release signing changes.
+Use branch ui/calm-console-redesign. Preserve unrelated missing developer-tool references.
+
+## Sequence and exclusive ownership
+One writer per batch; source review before owner validation. No concurrent shared-file edits.
+1. Shared semantic palettes, fields, buttons, cards and navigation.
+2. Home composition and matching offline illustration assets.
+3. Meetings summaries, source choices, readable rows and existing edit/import actions.
+4. Timer and agenda composition using existing engine/commands/session editor.
+5. Fullscreen portrait/landscape and customization across all display modes.
+6. Settings, appearance, profile, PDF import, backups, updates and reset views.
+7. Four onboarding pages, matching themed assets and optional setup.
+8. Final feature parity, owner screenshots/accessibility/lifecycle and complete test suite.
+
+## Foundation file ownership
+- src/constants/appearanceTheme.ts: semantic scheme palettes.
+- src/constants/theme.ts: shared button corner dimension only.
+- AppearanceContext.tsx and tailwind.config.js: bind same resolved scheme to semantic variables.
+- common/AppButton.tsx: primary/secondary/selected/disabled presentation, existing callbacks.
+- common/AppInput.tsx: focus/disabled presentation, preserve caller events and style precedence.
+- common/AppCard.tsx: decorative divider distinction.
+- TabNavigator.tsx, tabs.styles.ts and useTabLayout.ts: tinted selection, readable labels,
+  installed navigator's actual pressable dimensions, safe areas and font scaling.
+- tests/calmConsoleTheme.test.ts: meaningful semantic contrast checks, owner-run.
+
+Primary foreground stays white in Light and dark ink on mint in Dark. Selected buttons
+use onSelection; disabled buttons use dedicated ink/surface without reducing opacity.
+Control borders stay distinct from decorative dividers. Light control border is #768A83,
+slightly darker than proposed #82958F for raised-surface contrast. Buttons14dp, shared
+cards20dp. Caller-specific rounded cards/styles are adapted in their screen batches.
+
+NativeWind4.2.7 already supports vars(); reuse that API. No dependency upgrade.
+Images are available in the sibling JW_Timer_Assets/JW_Timer_Assets light/dark folders.
+Later asset integration uses literal PNG require paths, native text/controls and offline bundles.
+The app logo remains the supplied workbook/stopwatch brand; illustration changes are separate.
+
+## Owner acceptance for foundation
+- npm.cmd run typecheck
+- npx.cmd --no-install tsx --test tests/appearance.test.ts tests/calmConsoleTheme.test.ts
+- Switch Light/Dark/System, cold launch and change Android scheme while running.
+- Verify selected/disabled controls and input validation/focus/caller events in both themes.
+- Verify actual tab touch areas, narrow portrait, landscape rail, 200% font and TalkBack.
+- Confirm running timer/history, input drafts and saved fullscreen colors survive theme changes.
+Source/static PASS is not rendered or release approval. Fullscreen customization and business
+logic are not redesigned in this first batch.
+
+
+Foundation source gate: PASS after correcting the installed navigator touch/label
+height budget. Static syntax parse10files: zero diagnostics. Owner automated,
+visual and accessibility checks remain pending. No tests/builds run by agent.
+
+
+## Home batch execution
+
+Foundation checks completed as owner-reported. Home source composition now uses
+the supplied hero backgrounds, existing real next-meeting data, quick-access
+tiles, retained checkpoint/session wording and profile summary/shortcut. Two
+PNG assets are bundled with literal requires; no dynamic import/network asset
+is used. HomeService/useHomeDashboard and route handlers remain unchanged.
+
+Static syntax: five changed TypeScript files, zero diagnostics. Scoped diff
+whitespace check passed. Owner commands: npm.cmd run typecheck;
+npx.cmd --no-install tsx --test tests/home.test.ts tests/homeService.test.ts.
+Rendered Light/Dark, narrow/large text, TalkBack and offline evidence pending.
+
+Home source gate: PASS after correcting two encoded separators. Visual/device
+checks remain pending. No tests, typecheck, build or app launch were run.
+
+
+Home device follow-up: owner screenshot showed artwork occupying the vertical
+content flow and displacing text/actions. Background now sits inside an explicitly
+absolute, noninteractive wrapper; Image width/height are100percent of that bounded
+layer. Card height remains content-driven. No data/handlers changed. Static syntax
+passed; owner visual rerun pending.

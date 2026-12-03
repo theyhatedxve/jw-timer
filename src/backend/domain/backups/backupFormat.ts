@@ -1,5 +1,6 @@
 import { parseSyncDataset } from '../legacy/syncCodec';
 import type { SyncDataset } from '../legacy/syncTypes';
+import { validateTaskSchedule, type TaskSchedule } from '../assignments/assignments';
 
 export const MAX_BACKUP_BYTES = 8 * 1024 * 1024;
 
@@ -22,7 +23,7 @@ export type BackupRow = Record<string, BackupValue>;
 
 export interface BackupArchive {
   readonly format: 'jw-timer-backup';
-  readonly version: 1 | 2;
+  readonly version: 1 | 2 | 3;
   // Content tables and checksums stay at schema 8 independently of the live DB.
   readonly schema: 8;
   readonly createdAt: number;
@@ -32,6 +33,7 @@ export interface BackupArchive {
   }[];
   readonly tables: Record<BackupTable, readonly BackupRow[]>;
   readonly syncDrafts?: readonly SyncDataset[];
+  readonly taskSchedules?: readonly TaskSchedule[];
 }
 
 export interface BackupSummary {
@@ -74,7 +76,7 @@ export function decodeBackup(serialized: string): BackupArchive {
   if (
     !record(input) ||
     input.format !== 'jw-timer-backup' ||
-    (input.version !== 1 && input.version !== 2) ||
+    (input.version !== 1 && input.version !== 2 && input.version !== 3) ||
     input.schema !== 8 ||
     typeof input.createdAt !== 'number' ||
     !Number.isSafeInteger(input.createdAt) ||
@@ -87,6 +89,25 @@ export function decodeBackup(serialized: string): BackupArchive {
   }
 
   let syncDrafts: readonly SyncDataset[] | undefined;
+  let taskSchedules: readonly TaskSchedule[] | undefined;
+
+  if (input.version === 3) {
+    if (!Array.isArray(input.taskSchedules) || input.taskSchedules.length > 5000) {
+      throw new BackupFailure('invalid');
+    }
+    try {
+      taskSchedules = input.taskSchedules.map(validateTaskSchedule);
+      const ids = new Set(taskSchedules.map(schedule => schedule.id));
+      const dates = new Set(taskSchedules.map(schedule => `${schedule.meetingType}:${schedule.meetingDate}`));
+      if (ids.size !== taskSchedules.length || dates.size !== taskSchedules.length) {
+        throw new BackupFailure('invalid');
+      }
+    } catch {
+      throw new BackupFailure('invalid');
+    }
+  } else if (input.taskSchedules !== undefined) {
+    throw new BackupFailure('invalid');
+  }
 
   if (input.version === 1) {
     if (input.syncDrafts !== undefined) {
@@ -158,5 +179,6 @@ export function decodeBackup(serialized: string): BackupArchive {
   return {
     ...input,
     ...(syncDrafts === undefined ? {} : { syncDrafts }),
+    ...(taskSchedules === undefined ? {} : { taskSchedules }),
   } as unknown as BackupArchive;
 }

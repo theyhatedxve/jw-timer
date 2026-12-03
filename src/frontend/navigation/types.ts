@@ -28,6 +28,8 @@ export type RootStackParamList = {
   Settings: undefined;
   MeetingPrograms: undefined;
   EditProfile: undefined;
+  AssignedTasks: undefined;
+  AssignmentPublishers: undefined;
   PracticeTimer: TimerProgramRequest | undefined;
   Diagnostics: undefined;
   MeetingEditor: {

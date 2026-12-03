@@ -24,6 +24,9 @@ import NativewindPreviewScreen from '../screens/NativewindPreviewScreen';
 import DiagnosticsScreen from '../screens/DiagnosticsScreen';
 import MeetingEditorScreen from '../screens/MeetingEditorScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import AssignedTasksScreen from '../screens/AssignedTasksScreen';
+import AssignmentPublishersScreen from '../screens/AssignmentPublishersScreen';
+import { assignmentsEn } from '../../constants/strings/assignmentsEn';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import TimerSessionScreen from '../screens/TimerSessionScreen';
@@ -158,6 +161,10 @@ export default function AppNavigator() {
           />
 
           <Root.Screen name="EditProfile" component={ProfileScreen} />
+          <Root.Screen name="AssignedTasks" component={AssignedTasksScreen}
+            options={{ headerShown: true, title: assignmentsEn.title }} />
+          <Root.Screen name="AssignmentPublishers" component={AssignmentPublishersScreen}
+            options={{ headerShown: true, title: assignmentsEn.publishers }} />
 
           <Root.Screen
             name="PracticeTimer"

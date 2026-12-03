@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { emptyTaskAssignments } from '../src/backend/domain/assignments/assignments';
 
 import {
   BACKUP_TABLES,
@@ -24,6 +25,18 @@ function archive() {
     tables,
   };
 }
+
+test('version 3 carries dated task schedules while legacy formats cannot carry them', () => {
+  const task = { id: 'b'.repeat(32), meetingType: 'midweek', meetingDate: '2026-12-09',
+    revision: 1, updatedAt: 1, assignments: { ...emptyTaskAssignments(), timer: 'a'.repeat(32) } };
+  const value = { ...archive(), version: 3, syncDrafts: [], taskSchedules: [task] };
+  assert.deepEqual(decodeBackup(JSON.stringify(value)).taskSchedules, [task]);
+  assert.throws(() => decodeBackup(JSON.stringify({ ...value, version: 2 })));
+  assert.throws(() => decodeBackup(JSON.stringify({ ...value, taskSchedules: [task, task] })));
+  assert.throws(() => decodeBackup(JSON.stringify({ ...value, taskSchedules: [{ ...task, meetingDate: 'invalid' }] })));
+  assert.throws(() => decodeBackup(JSON.stringify({ ...value, taskSchedules: [{ ...task,
+    assignments: { ...task.assignments, 'mic-server-1': 'a'.repeat(32) } }] })));
+});
 
 test('accepts legacy version 1 content without sync drafts', () => {
   const decoded = decodeBackup(JSON.stringify(archive()));
@@ -61,10 +74,16 @@ test('rejects malformed JSON', () => {
 });
 
 test('rejects unsupported archive and database versions', () => {
-  for (const change of [{ version: 0 }, { version: 3 }, { schema: 9 }]) {
+  for (const change of [{ version: 0 }, { version: 4 }, { schema: 9 }]) {
     assert.throws(() =>
       decodeBackup(JSON.stringify({ ...archive(), ...change })),
     );
+  }
+});
+
+test('version 3 requires a bounded list of valid task schedules', () => {
+  for (const taskSchedules of [undefined, null, {}, [null], Array.from({ length: 5001 }, () => ({}))]) {
+    assert.throws(() => decodeBackup(JSON.stringify({ ...archive(), version: 3, syncDrafts: [], taskSchedules })));
   }
 });
 

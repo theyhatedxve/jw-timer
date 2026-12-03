@@ -1,7 +1,7 @@
 # Assigned Tasks Feature Plan
 
 Date: 2026-12-03
-Status: Agreed requirements; implementation pending.
+Status: Local Assignment screen implementation prepared; owner verification pending.
 
 ## Purpose
 
@@ -156,6 +156,14 @@ Integrate new owned and received records into backup, restore, and reset behavio
 
 ## Implementation Status
 
-This document records the agreed feature scope. No product code, database
-migrations, dependencies, or release metadata have been changed for this feature.
-Implementation sequencing and focused owner-run checks will be prepared separately.
+The first local slice adds a Profile entry, dated Assignment screen, publisher
+management, cooldown validation and optional task-rotation recommendations.
+Migration 10 adds task schedules without modifying applied migrations. Backup
+format v3 includes them, while v1/v2 restore remains supported. No new dependency
+or release metadata change is required for this slice.
+
+Preview/image export, schedule-file sharing/import, and Received Schedules remain
+planned. The full feature is not complete. See the
+[implementation plan](superpowers/plans/2026-12-03-assignment-screen.md) and
+[UI handoff](ASSIGNMENT_SCREEN_UI.md). Tests, typecheck, build and rendered device
+verification remain owner-run; prepared source is not runtime proof.

@@ -4,6 +4,7 @@ import type { ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PROFILE_TEXT as text } from '../../../constants/strings/profileEn';
+import { assignmentsEn } from '../../../constants/strings/assignmentsEn';
 import { PROFILE_LIMITS, validateProfile } from '../../../backend/domain/profile/profile';
 import type { useProfileForm } from '../../hooks/useProfileForm';
 import { useAppTheme } from '../../context/AppearanceContext';
@@ -234,6 +235,10 @@ export default function ProfileForm(model: Model) {
                     <Text style={styles.footnote}>{text.interfaceLanguage}</Text>
                   </ProfileSection>
                   <View style={styles.actions}>
+                    {!model.reviewing && model.openAssignments ? <>
+                      <Text style={styles.footnote}>{assignmentsEn.profileHint}</Text>
+                      <ProfileAction label={assignmentsEn.title} icon="assignments" disabled={saving} onPress={model.openAssignments} secondary />
+                    </> : null}
                     {model.reviewing ? <ProfileAction label={saving ? text.saving : model.scheduleChanges.length > 0 ? text.saveSchedules : text.save} icon="check" disabled={saving} onPress={model.confirmSave} />
                       : <ProfileAction label={text.done} icon="check" disabled={saving} onPress={model.leave} />}
                     {model.reviewing ? <ProfileAction label={text.previousStep} icon="arrowLeft" disabled={saving} onPress={() => editStep(2)} secondary /> : null}

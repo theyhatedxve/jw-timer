@@ -24,6 +24,15 @@ JW Timer helps meeting attendants and timer operators run Midweek and Weekend me
 
 ## Features
 
+### In Development: Assigned Tasks
+
+The source checkout adds **Congregation profile > Assigned tasks** for local
+publisher management and six task slots per dated Midweek or Weekend meeting.
+Assignments enforce a seven-day cooldown and recommend task rotation.
+This work is not included in the linked v0.0.6 release and awaits owner verification.
+Preview images and importable schedule-file sharing are planned next; see
+[the feature plan](docs/ASSIGNED_TASKS_FEATURE_PLAN.md).
+
 ### Live Meeting Timer & 12-Hour Finish Tracking
 - **Deliberate operator control**: Every part waits for an explicit **Start** or **Resume**—timers never auto-advance at zero.
 - **Overtime tracking**: Reaching `00:00` switches to overtime (`+00:00`, `+00:01`, ...) until you advance or finish.

@@ -1,5 +1,12 @@
 # JW Meeting Timer — API and Integration Contract
 
+**Local assignment update (2026-12-03):** The unreleased Assignment screen uses
+`src/backend/services/assignmentService.ts` in process, with no HTTP server.
+It exposes publisher list/save, dated schedule read/save, and eligibility queries.
+Schedule saves require the expected revision, validate the complete draft, and
+check cooldown rules in the persistence transaction. The new local six-slot model
+is independent of legacy device-sharing contracts below. See [ADR 0007](adr/0007-local-task-assignments.md).
+
 **Source mapping update (2026-11-21):** [ADR 0003](adr/0003-react-navigation-and-source-layout.md) supersedes the older Expo Router/features/infrastructure path examples. Current profile, timer and diagnostics source ownership is listed in [DIRECTORY_STRUCTURE.md](DIRECTORY_STRUCTURE.md). This refactor changes no in-process operation semantics, peer protocol, permission or data format. Verification is pending.
 
 **File:** `API.md`  

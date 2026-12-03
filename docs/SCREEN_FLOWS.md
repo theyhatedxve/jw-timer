@@ -1,5 +1,13 @@
 # JW Meeting Timer — Screen Flows and Navigation Specification
 
+**Assignment screen update (2026-12-03):** The current local assignment slice opens
+from Congregation Profile, with no new tab. It selects a dated Midweek or Weekend
+meeting, manages publishers, and edits six task slots under a seven-day cooldown.
+See [ADR 0007](adr/0007-local-task-assignments.md) and the
+[UI handoff](ASSIGNMENT_SCREEN_UI.md). Historical sharing and assignment flows below
+do not describe this narrower restoration. Preview and file exchange are subsequent
+work; owner verification is pending.
+
 **Navigation/source update (2026-11-21):** [ADR 0003](adr/0003-react-navigation-and-source-layout.md) replaces Expo Router route files with typed React Navigation 7 stacks/tabs. Existing URL paths are retained through `src/navigation/linking.ts`; current files are mapped in [DIRECTORY_STRUCTURE.md](DIRECTORY_STRUCTURE.md). First-run guards are profile-based, not publishing/sharing authorization. Runtime verification is pending.
 
 **File:** `SCREEN_FLOWS.md`  

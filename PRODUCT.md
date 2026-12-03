@@ -24,6 +24,11 @@ and local SQLite implementation. See docs/DIRECTORY_STRUCTURE.md.
 
 ## Capabilities and Constraints
 
+- The unreleased source adds local assigned tasks from Congregation Profile:
+  six slots per dated Midweek or Weekend meeting, publisher management, and a
+  seven-calendar-day cooldown. Preview/image export and schedule-file exchange
+  remain planned. See docs/ASSIGNED_TASKS_FEATURE_PLAN.md and ADR 0007.
+
 - Local PDF import and website-based WOL import create saved programs.
 - Each part waits for explicit Start/Resume. Zero does not auto-advance.
 - Switching parts retains their individual elapsed time.

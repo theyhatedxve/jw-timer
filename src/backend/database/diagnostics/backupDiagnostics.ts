@@ -7,6 +7,8 @@ import {
 
 import { createBackupRepository } from '../repositories/backupRepository';
 import { createMeetingRepository } from '../repositories/meetingRepository';
+import { createAssignmentRepository } from '../repositories/assignmentRepository';
+import { emptyTaskAssignments } from '../../domain/assignments/assignments';
 import { backupCrypto } from '../../files/backupCrypto';
 
 import {
@@ -409,6 +411,95 @@ export async function runBackupChecks():
           JSON.stringify(archived.tables.legacy_part_assignments_v6),
         'The archived assignment did not survive restore.',
       );
+    });
+    await check('Schema 9 upgrade preserves publishers and migration history', () => {
+      const upgrade = openDatabaseSync(':memory:', { useNewConnection: true });
+      try {
+        upgrade.execSync(`PRAGMA foreign_keys = ON;
+          CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, checksum TEXT, applied_at INTEGER);`);
+        for (const migration of APP_SCHEMA_MIGRATIONS.filter(value => value.version <= 9)) {
+          upgrade.execSync(migration.sql);
+          upgrade.runSync('INSERT INTO schema_migrations VALUES (?, ?, 1)', migration.version, migrationChecksum(migration.sql));
+        }
+        upgrade.runSync(`INSERT INTO local_publishers
+          (id, display_name, is_active, revision, created_at, updated_at) VALUES (?, 'Upgrade publisher', 1, 3, 1, 1)`, publisherId);
+        const before = JSON.stringify(upgrade.getAllSync('SELECT * FROM schema_migrations ORDER BY version'));
+        const migration = APP_SCHEMA_MIGRATIONS.find(value => value.version === 10);
+        if (!migration) throw new Error('Assignment migration missing.');
+        upgrade.withTransactionSync(() => {
+          upgrade.execSync(migration.sql);
+          upgrade.runSync('INSERT INTO schema_migrations VALUES (?, ?, 1)', migration.version, migrationChecksum(migration.sql));
+        });
+        requireCondition(JSON.stringify(upgrade.getAllSync('SELECT * FROM schema_migrations WHERE version <= 9 ORDER BY version')) === before,
+          'Upgrade changed applied migration history.');
+        requireCondition(upgrade.getFirstSync<{ revision: number }>('SELECT revision FROM local_publishers WHERE id = ?', publisherId)?.revision === 3,
+          'Upgrade changed an existing publisher.');
+        requireCondition(createAssignmentRepository(() => upgrade).listHistory().length === 0,
+          'Upgrade did not create empty assignment storage.');
+      } finally { upgrade.closeSync(); }
+    });
+    await check('Assignment transactions, cooldown, backup and legacy restore', () => {
+      const assignments = createAssignmentRepository(() => db);
+      const initial = repository.capture();
+      const first = assignments.saveSchedule({ meetingType: 'midweek', meetingDate: '2026-12-02',
+        assignments: { ...emptyTaskAssignments(), timer: publisherId } }, null);
+      const baseline = repository.token();
+      const rejects = (operation: () => unknown) => {
+        let rejected = false;
+        try { operation(); } catch { rejected = true; }
+        requireCondition(rejected, 'Invalid assignment operation was accepted.');
+        requireCondition(repository.token() === baseline, 'Rejected operation changed durable data.');
+      };
+      rejects(() => assignments.saveSchedule({ meetingType: 'weekend', meetingDate: '2026-12-08',
+        assignments: { ...emptyTaskAssignments(), 'sound-operator': publisherId } }, null));
+      rejects(() => assignments.saveSchedule({ ...first,
+        assignments: { ...first.assignments, 'mic-server-1': publisherId } }, first.revision));
+      rejects(() => assignments.saveSchedule(first, 0));
+      db.execSync(`CREATE TEMP TRIGGER assignment_save_abort BEFORE INSERT ON local_task_assignments
+        WHEN NEW.slot_key = 'timer' BEGIN SELECT RAISE(ABORT, 'EXPECTED_ASSIGNMENT_ABORT'); END;`);
+      try {
+        rejects(() => assignments.saveSchedule(first, first.revision));
+      } finally {
+        db.execSync('DROP TRIGGER IF EXISTS assignment_save_abort');
+      }
+      const second = assignments.saveSchedule({ meetingType: 'weekend', meetingDate: '2026-12-09',
+        assignments: { ...emptyTaskAssignments(), 'sound-operator': publisherId } }, null);
+      const person = assignments.listPublishers().find(value => value.id === publisherId);
+      requireCondition(Boolean(person), 'Publisher missing.');
+      if (!person) return;
+      assignments.savePublisher({ ...person, isActive: false });
+      let stalePublisherRejected = false;
+      try { assignments.savePublisher({ ...person, displayName: 'Stale edit' }); }
+      catch { stalePublisherRejected = true; }
+      requireCondition(stalePublisherRejected, 'Stale publisher edit was accepted.');
+      // Deactivation does not prevent saving existing historical assignments unchanged.
+      assignments.saveSchedule(second, second.revision);
+      const taskBackup = repository.capture();
+      requireCondition(taskBackup.version === 3 && taskBackup.taskSchedules?.length === 2,
+        'Assignment snapshots missing from backup.');
+      repository.prepare(taskBackup);
+      const beforeInvalidRestore = repository.token();
+      let invalidReferenceRejected = false;
+      try {
+        repository.prepare({ ...taskBackup, taskSchedules: [{ ...first,
+          assignments: { ...emptyTaskAssignments(), timer: 'e'.repeat(32) } }] });
+      } catch { invalidReferenceRejected = true; }
+      requireCondition(invalidReferenceRejected && repository.token() === beforeInvalidRestore,
+        'Invalid assignment backup was accepted or changed current data.');
+      repository.restore(initial, repository.token());
+      requireCondition(assignments.listHistory().length === 0, 'Restore retained unrelated newer assignments.');
+      repository.restore(taskBackup, repository.token());
+      requireCondition(assignments.listHistory().length === 2 && !assignments.listPublishers()
+        .find(value => value.id === publisherId)?.isActive, 'Assignment backup round trip failed.');
+      const { taskSchedules: omitted, ...legacy } = initial;
+      void omitted;
+      repository.restore(decodeBackup(JSON.stringify({ ...legacy, version: 2 })), repository.token());
+      requireCondition(assignments.listHistory().length === 0, 'Legacy restore did not clear new assignment records.');
+      repository.restore(taskBackup, repository.token());
+      const { syncDrafts: omittedDrafts, ...versionOne } = legacy;
+      void omittedDrafts;
+      repository.restore(decodeBackup(JSON.stringify({ ...versionOne, version: 1 })), repository.token());
+      requireCondition(assignments.listHistory().length === 0, 'Version 1 restore retained new assignment records.');
     });
   } catch {
     results.push({

@@ -5,6 +5,9 @@ export interface TimerState {
   readonly durationMs: number;
   readonly elapsedBeforeMs: number;
   readonly startedAtMs: number | null;
+  readonly programStartedAtMs?: number;
+  readonly pausedMs?: number;
+  readonly pausedAtMs?: number;
   readonly partElapsedMs?: readonly number[];
   readonly status: TimerStatus;
 }
@@ -49,18 +52,69 @@ export function elapsed(state: TimerState, nowMs: number): number {
   );
 }
 
-export function start(state: TimerState, nowMs: number): TimerState {
+function isValidWallMs(value: number | undefined): value is number {
+  return value !== undefined && Number.isSafeInteger(value) && value >= 0;
+}
+
+function commitPause(state: TimerState, wallNowMs?: number): number | undefined {
+  if (state.pausedAtMs !== undefined && isValidWallMs(wallNowMs)) {
+    return (state.pausedMs ?? 0) + Math.max(0, wallNowMs - state.pausedAtMs);
+  }
+  return state.pausedMs;
+}
+
+export function start(state: TimerState, nowMs: number, wallNowMs?: number): TimerState {
   if (state.status !== 'ready' && state.status !== 'paused') return state;
-  return { ...state, status: 'running', startedAtMs: nowMs };
+  const programStartedAtMs =
+    state.programStartedAtMs === undefined && isValidWallMs(wallNowMs)
+      ? wallNowMs
+      : state.programStartedAtMs;
+  const pausedMs = commitPause(state, wallNowMs);
+  const { pausedAtMs: _clearedPause, ...rest } = state;
+  return {
+    ...rest,
+    status: 'running',
+    startedAtMs: nowMs,
+    ...(programStartedAtMs === undefined ? {} : { programStartedAtMs }),
+    ...(pausedMs === undefined ? {} : { pausedMs }),
+  };
 }
 
-export function pause(state: TimerState, nowMs: number): TimerState {
+export function pause(state: TimerState, nowMs: number, wallNowMs?: number): TimerState {
   if (state.status !== 'running') return state;
-  return { ...state, status: 'paused', elapsedBeforeMs: elapsed(state, nowMs), startedAtMs: null };
+  const pausedAtMs =
+    state.programStartedAtMs !== undefined && isValidWallMs(wallNowMs)
+      ? wallNowMs
+      : undefined;
+  return {
+    ...state,
+    status: 'paused',
+    elapsedBeforeMs: elapsed(state, nowMs),
+    startedAtMs: null,
+    ...(pausedAtMs === undefined ? {} : { pausedAtMs }),
+  };
 }
 
-export function restart(state: TimerState): TimerState {
-  return { ...state, status: 'ready', elapsedBeforeMs: 0, startedAtMs: null };
+export function restart(state: TimerState, wallNowMs?: number): TimerState {
+  const pausedMs = commitPause(state, wallNowMs);
+  const pausedAtMs =
+    state.programStartedAtMs !== undefined && isValidWallMs(wallNowMs)
+      ? wallNowMs
+      : undefined;
+  const { pausedAtMs: _clearedPause, ...rest } = state;
+  return {
+    ...rest,
+    status: 'ready',
+    elapsedBeforeMs: 0,
+    startedAtMs: null,
+    ...(pausedMs === undefined ? {} : { pausedMs }),
+    ...(pausedAtMs === undefined ? {} : { pausedAtMs }),
+    ...(state.partElapsedMs === undefined ? {} : {
+      partElapsedMs: state.partElapsedMs.map((time, index) =>
+        index === state.partIndex ? 0 : time,
+      ),
+    }),
+  };
 }
 
 export function next(
@@ -68,6 +122,7 @@ export function next(
   nowMs: number,
   durations: readonly number[] =
     PART_TITLES.map(() => state.durationMs),
+  wallNowMs?: number,
 ): TimerState {
   if (state.status === 'completed') return state;
 
@@ -85,12 +140,24 @@ export function next(
     throw new Error('Invalid timer program.');
   }
 
+  const currentElapsedMs = Math.floor(elapsed(state, nowMs));
+  const progress =
+    state.partElapsedMs && state.partElapsedMs.length === durations.length
+      ? [...state.partElapsedMs]
+      : durations.map(() => 0);
+  progress[state.partIndex] = currentElapsedMs;
+
+  const pausedMs = commitPause(state, wallNowMs);
+  const { pausedAtMs: _clearedPause, ...rest } = state;
+
   if (state.partIndex === durations.length - 1) {
     return {
-      ...state,
+      ...rest,
       status: 'completed',
       elapsedBeforeMs: elapsed(state, nowMs),
+      partElapsedMs: progress,
       startedAtMs: null,
+      ...(pausedMs === undefined ? {} : { pausedMs }),
     };
   }
 
@@ -101,10 +168,20 @@ export function next(
     throw new Error('The next part is unavailable.');
   }
 
+  const nextElapsedMs = progress[partIndex] ?? 0;
+  const nextPausedAtMs =
+    state.programStartedAtMs !== undefined && isValidWallMs(wallNowMs)
+      ? wallNowMs
+      : undefined;
+
   return {
-    ...restart(state),
+    ...restart(state, wallNowMs),
     partIndex,
     durationMs,
+    partElapsedMs: progress,
+    elapsedBeforeMs: nextElapsedMs,
+    status: nextElapsedMs > 0 ? 'paused' : 'ready',
+    ...(nextPausedAtMs === undefined ? {} : { pausedAtMs: nextPausedAtMs }),
   };
 }
 

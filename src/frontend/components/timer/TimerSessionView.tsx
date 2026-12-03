@@ -211,13 +211,19 @@ export default function TimerSessionView(model: Model) {
                 <View className="gap-app-small rounded-app-card bg-app-selection p-app-large">
                   <View className="flex-row items-center gap-app-small">
                     <AppIcon name="clock" color={palette.onSelection} size={20} />
-                    <Text className="flex-1 text-app-body font-semibold text-app-onSelection">{text.estimatedFinish}</Text>
+                    <Text className="flex-1 text-app-body font-semibold text-app-onSelection">{text.fixedFinish}</Text>
                   </View>
-                  <Text accessibilityLiveRegion="none" className="text-app-title font-bold tabular-nums text-app-text">{agenda.estimatedFinish}</Text>
+                  <Text accessibilityLiveRegion="none" className="text-app-title font-bold tabular-nums text-app-text">{agenda.fixedFinish}</Text>
                   <Text className="text-sm text-app-secondary">{agenda.estimateNote}</Text>
-                  <View className="flex-row flex-wrap items-center justify-between gap-app-small border-t border-app-divider pt-app-medium">
-                    <Text className="text-sm text-app-secondary">{text.currentTime}</Text>
-                    <Text accessibilityLiveRegion="none" className="text-app-body font-semibold tabular-nums text-app-text">{agenda.clock}</Text>
+                  <View className="gap-app-small border-t border-app-divider pt-app-medium">
+                    <View className="flex-row flex-wrap items-center justify-between gap-app-small">
+                      <Text className="text-sm text-app-secondary">{text.estimatedFinish}</Text>
+                      <Text accessibilityLiveRegion="none" className="text-app-body font-semibold tabular-nums text-app-text">{agenda.estimatedFinish}</Text>
+                    </View>
+                    <View className="flex-row flex-wrap items-center justify-between gap-app-small">
+                      <Text className="text-sm text-app-secondary">{text.currentTime}</Text>
+                      <Text accessibilityLiveRegion="none" className="text-app-body font-semibold tabular-nums text-app-text">{agenda.clock}</Text>
+                    </View>
                   </View>
                   <Text className="text-xs text-app-secondary">{agenda.timezone}</Text>
                 </View>

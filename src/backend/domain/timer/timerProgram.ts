@@ -39,6 +39,9 @@ export interface TimerProgram {
 
 export interface SessionCheckpoint {
   readonly schemaVersion: 2;
+  readonly programStartedAtMs?: number;
+  readonly pausedMs?: number;
+  readonly pausedAtMs?: number;
   readonly partElapsedMs?: readonly number[];
   readonly program: TimerProgram;
   readonly partIndex: number;
@@ -269,6 +272,39 @@ export function isSessionCheckpoint(
     return false;
   }
 
+  if (
+    value.programStartedAtMs !== undefined &&
+    (
+      typeof value.programStartedAtMs !== 'number' ||
+      !Number.isSafeInteger(value.programStartedAtMs) ||
+      value.programStartedAtMs < 0
+    )
+  ) {
+    return false;
+  }
+
+  if (
+    value.pausedMs !== undefined &&
+    (
+      typeof value.pausedMs !== 'number' ||
+      !Number.isSafeInteger(value.pausedMs) ||
+      value.pausedMs < 0
+    )
+  ) {
+    return false;
+  }
+
+  if (
+    value.pausedAtMs !== undefined &&
+    (
+      typeof value.pausedAtMs !== 'number' ||
+      !Number.isSafeInteger(value.pausedAtMs) ||
+      value.pausedAtMs < 0
+    )
+  ) {
+    return false;
+  }
+
   if (value.partElapsedMs !== undefined && (
     !Array.isArray(value.partElapsedMs) ||
     value.partElapsedMs.length !== value.program.parts.length ||
@@ -330,6 +366,15 @@ export function makeSessionCheckpoint(
     program,
     partIndex: state.partIndex,
     elapsedMs: Math.floor(elapsed(state, nowMs)),
+    ...(state.programStartedAtMs === undefined ? {} : {
+      programStartedAtMs: state.programStartedAtMs,
+    }),
+    ...(state.pausedMs === undefined ? {} : {
+      pausedMs: state.pausedMs,
+    }),
+    ...(state.pausedAtMs === undefined ? {} : {
+      pausedAtMs: state.pausedAtMs,
+    }),
     ...(state.partElapsedMs === undefined ? {} : {
       partElapsedMs: state.partElapsedMs.map((time, index) =>
         index === state.partIndex ? Math.floor(elapsed(state, nowMs)) : time,
@@ -357,6 +402,9 @@ export function restoreSession(
     partIndex: saved.partIndex,
     durationMs: part.durationMs,
     elapsedBeforeMs: saved.elapsedMs,
+    ...(saved.programStartedAtMs === undefined ? {} : { programStartedAtMs: saved.programStartedAtMs }),
+    ...(saved.pausedMs === undefined ? {} : { pausedMs: saved.pausedMs }),
+    ...(saved.pausedAtMs === undefined ? {} : { pausedAtMs: saved.pausedAtMs }),
     ...(saved.partElapsedMs === undefined ? {} : { partElapsedMs: [...saved.partElapsedMs] }),
     startedAtMs: null,
     status: saved.status === 'running'

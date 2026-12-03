@@ -3,6 +3,7 @@ import { useWindowDimensions } from 'react-native';
 
 import {
   estimatedProgramFinishMs,
+  fixedProgramFinishMs,
 } from '../../backend/domain/timer/timerAgenda';
 
 import {
@@ -14,7 +15,10 @@ import {
 } from '../../constants/timerTheme';
 
 import { useLocalProfile } from './useLocalProfile';
-import { formatTimerDuration } from '../utils/timerPartPresentation';
+import {
+  createClock12HourFormatter,
+  formatTimerDuration,
+} from '../utils/timerPartPresentation';
 
 import type { useTimerSession } from './useTimerSession';
 
@@ -70,24 +74,12 @@ export function useTimerAgenda(model: SessionModel) {
     model.program.timezone ?? profileTimezone ?? 'UTC';
 
   const timeFormatter = useMemo(
-    () => new Intl.DateTimeFormat('en-GB', {
-      timeZone: timezone,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23',
-    }),
+    () => createClock12HourFormatter(timezone),
     [timezone],
   );
 
   const finishFormatter = useMemo(
-    () => new Intl.DateTimeFormat('en-GB', {
-      timeZone: timezone,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23',
-    }),
+    () => createClock12HourFormatter(timezone),
     [timezone],
   );
 
@@ -131,9 +123,13 @@ export function useTimerAgenda(model: SessionModel) {
   const finish = useRef<{
     readonly program: SessionModel['program'];
     readonly timestampMs: number;
+    readonly fixedTimestampMs: number;
   } | null>(null);
   const previousFinishMs = finish.current?.program === model.program
     ? finish.current.timestampMs
+    : undefined;
+  const previousFixedFinishMs = finish.current?.program === model.program
+    ? finish.current.fixedTimestampMs
     : undefined;
   const finishMs = model.ready && !model.pendingRecovery && !model.locked
     ? estimatedProgramFinishMs(
@@ -144,17 +140,32 @@ export function useTimerAgenda(model: SessionModel) {
       previousFinishMs,
     )
     : previousFinishMs;
+  const fixedFinishMs = model.ready && !model.pendingRecovery && !model.locked
+    ? fixedProgramFinishMs(
+      model.program,
+      model.timer,
+      wallOffsetMs + model.nowMs,
+      previousFixedFinishMs,
+    )
+    : previousFixedFinishMs;
 
   // Cache for completion/recovery without scheduling a second render per tick.
   useEffect(() => {
-    if (finishMs !== undefined) {
-      finish.current = { program: model.program, timestampMs: finishMs };
+    if (finishMs !== undefined && fixedFinishMs !== undefined) {
+      finish.current = {
+        program: model.program,
+        timestampMs: finishMs,
+        fixedTimestampMs: fixedFinishMs,
+      };
     }
-  }, [model.program, finishMs]);
+  }, [model.program, finishMs, fixedFinishMs]);
 
   const wallNow = Date.now();
   const estimatedFinish = finishMs !== undefined
     ? finishFormatter.format(new Date(finishMs))
+    : '—';
+  const fixedFinish = fixedFinishMs !== undefined
+    ? finishFormatter.format(new Date(fixedFinishMs))
     : '—';
 
   return {
@@ -168,6 +179,7 @@ export function useTimerAgenda(model: SessionModel) {
       width < timerLayout.tableBreakpoint ||
       fontScale > 1.3,
     estimatedFinish,
+    fixedFinish,
     estimateNote: timerEn.estimateNote,
   };
 }

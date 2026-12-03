@@ -8,9 +8,10 @@ export const timerEn = {
   ready: 'Ready',
   earlier: 'Earlier in program',
   finished: 'Finished',
-  estimatedFinish: 'Estimated finish',
+  estimatedFinish: 'Estimated Running Finish Time',
+  fixedFinish: 'Estimated Finish',
   estimateNote:
-    'Includes remaining part durations. Pauses and overtime move the finish later.',
+    'Locks at start and changes only when durations are edited. Running finish continues when stopped or overtime.',
   estimateUnavailable:
     'The finish estimate is available while timing is running.',
   start: 'Start',

@@ -1,6 +1,16 @@
 import { elapsed, type TimerState } from '../../backend/domain/timer/timer';
 import type { TimerProgram } from '../../backend/domain/timer/timerProgram';
 
+export function createClock12HourFormatter(timezone: string): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone,
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h12',
+  });
+}
+
 export function formatTimerDuration(milliseconds: number): string {
   const seconds = Math.ceil(milliseconds / 1000);
   return [

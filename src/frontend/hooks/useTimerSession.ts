@@ -145,7 +145,7 @@ export function useTimerSession(
 
       show({
         ...previous,
-        timer: pause(previous.timer, performance.now()),
+        timer: pause(previous.timer, performance.now(), Date.now()),
       });
 
       storageFailed.current = true;
@@ -326,7 +326,7 @@ export function useTimerSession(
       existing.timer.status === 'running' &&
       !commit({
         ...existing,
-        timer: pause(existing.timer, performance.now()),
+        timer: pause(existing.timer, performance.now(), Date.now()),
       })
     ) {
       return;
@@ -451,7 +451,7 @@ export function useTimerSession(
 
       if (commit({
         program: saved.program,
-        timer: restart(restoreSession(saved)),
+        timer: restart(restoreSession(saved), Date.now()),
       })) {
         recovery.current = null;
         setPendingRecovery(null);
@@ -493,8 +493,8 @@ export function useTimerSession(
     commit({
       ...value,
       timer: value.timer.status === 'running'
-        ? pause(value.timer, performance.now())
-        : start(value.timer, performance.now()),
+        ? pause(value.timer, performance.now(), Date.now())
+        : start(value.timer, performance.now(), Date.now()),
     });
   }
 
@@ -509,6 +509,7 @@ export function useTimerSession(
         value.timer,
         performance.now(),
         value.program.parts.map(part => part.durationMs),
+        Date.now(),
       ),
     });
   }
@@ -576,7 +577,7 @@ export function useTimerSession(
 
             commit({
               ...value,
-              timer: restart(value.timer),
+              timer: restart(value.timer, Date.now()),
             });
           },
         },
@@ -623,7 +624,7 @@ function selectPart(index: number) {
 
     commit({
       program: existing.program,
-      timer: switchProgramPart(existing.program, current.current.timer, index, performance.now()),
+      timer: switchProgramPart(existing.program, current.current.timer, index, performance.now(), Date.now()),
     });
   }
 
@@ -636,7 +637,7 @@ function selectPart(index: number) {
     existing.timer.status === 'running' &&
     !commit({
       ...existing,
-      timer: pause(existing.timer, performance.now()),
+      timer: pause(existing.timer, performance.now(), Date.now()),
     })
   ) {
     return;

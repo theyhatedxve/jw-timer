@@ -21,10 +21,15 @@ import {
 import {
   editSessionPart,
   estimatedProgramFinishMs,
+  fixedProgramFinishMs,
   remainingProgramMs,
   selectProgramPart,
   switchProgramPart,
 } from '../src/backend/domain/timer/timerAgenda';
+
+import {
+  createClock12HourFormatter,
+} from '../src/frontend/utils/timerPartPresentation';
 
 const program: TimerProgram = {
   meetingId: null,
@@ -148,47 +153,121 @@ test('legacy session checkpoints can begin preserving per-part elapsed time', ()
   assert.equal(firstAgain.elapsedBeforeMs, 4000);
 });
 
-test('finish estimate stays fixed while running and moves later during pauses', () => {
-  const running = start(selectProgramPart(program, 0), 1000);
-  const finish = estimatedProgramFinishMs(program, running, 1000, 101000);
-  assert.equal(finish, 131000);
-  assert.equal(estimatedProgramFinishMs(program, running, 6000, 106000, finish), finish);
+test('finish estimate stays fixed while running, continues when stopped, and stays same at undertime next', () => {
+  const running = start(selectProgramPart(program, 0), 1000, 100_000);
+  const finish = estimatedProgramFinishMs(program, running, 1000, 100_000);
+  assert.equal(finish, 130_000);
+  assert.equal(estimatedProgramFinishMs(program, running, 6000, 105_000, finish), finish);
 
-  const paused = pause(running, 6000);
-  assert.equal(elapsed(paused, 60000), 5000);
-  assert.equal(estimatedProgramFinishMs(program, paused, 7000, 107000, finish), finish + 1000);
-  assert.equal(estimatedProgramFinishMs(program, paused, 60000, 160000, finish), 185000);
+  // Pausing moves estimated finish later by stopped wall time.
+  const paused = pause(running, 6000, 105_000);
+  assert.equal(elapsed(paused, 60_000), 5000);
+  assert.equal(estimatedProgramFinishMs(program, paused, 7000, 106_000, finish), 131_000);
+  assert.equal(estimatedProgramFinishMs(program, paused, 16_000, 115_000, finish), 140_000);
 
-  const resumed = start(paused, 60000);
-  assert.equal(estimatedProgramFinishMs(program, resumed, 60000, 160000, finish), 185000);
-  assert.equal(estimatedProgramFinishMs(program, resumed, 65000, 165000, finish), 185000);
+  // Resuming locks the adjusted finish while running.
+  const resumed = start(paused, 16_000, 115_000);
+  assert.equal(estimatedProgramFinishMs(program, resumed, 16_000, 115_000, finish), 140_000);
+  assert.equal(estimatedProgramFinishMs(program, resumed, 18_000, 117_000, finish), 140_000);
+
+  // Proceeding to next while undertime (7s elapsed of 10s allotted) keeps finish unchanged at Next,
+  // then continues moving while waiting (not moving) in ready state until Start.
+  const second = next(resumed, 18_000, [10_000, 20_000], 117_000);
+  assert.equal(second.programStartedAtMs, 100_000);
+  assert.equal(estimatedProgramFinishMs(program, second, 18_000, 117_000, 140_000), 140_000);
+  assert.equal(estimatedProgramFinishMs(program, second, 25_000, 124_000, 140_000), 147_000);
+
+  const runningSecond = start(second, 25_000, 124_000);
+  assert.equal(estimatedProgramFinishMs(program, runningSecond, 35_000, 134_000, 147_000), 147_000);
 });
 
-test('running overtime adds to the finish without consuming later allotted time', () => {
-  const running = start(selectProgramPart(program, 0), 1000);
-  assert.equal(estimatedProgramFinishMs(program, running, 11000, 111000), 131000);
-  const overtimeFinish = estimatedProgramFinishMs(program, running, 16000, 116000);
-  assert.equal(overtimeFinish, 136000);
-  assert.equal(
-    estimatedProgramFinishMs(program, pause(running, 16000), 60000, 160000, overtimeFinish),
-    overtimeFinish + 44000,
-  );
-});
-
-test('finish estimate uses saved remaining durations when a selected part starts', () => {
-  const first = start(selectProgramPart(program, 0), 1000);
-  const second = switchProgramPart(program, first, 1, 3750);
-  const returning = switchProgramPart(program, start(second, 5000), 0, 6500);
-  const resumed = start(returning, 10000);
-  assert.equal(estimatedProgramFinishMs(program, resumed, 10000, 110000), 135750);
-});
-
-test('initial ready estimate includes all upcoming parts and completion retains the finish', () => {
+test('fixed finish locks at program start and only changes when part durations are edited', () => {
   const ready = selectProgramPart(program, 0);
-  assert.equal(estimatedProgramFinishMs(program, ready, 0, 100000), 130000);
-  assert.equal(estimatedProgramFinishMs(program, ready, 5000, 105000, 130000), 135000);
-  const completed = next(next(ready, 0, [10000, 20000]), 0, [10000, 20000]);
-  assert.equal(estimatedProgramFinishMs(program, completed, 60000, 160000, 130000), 130000);
+  assert.equal(fixedProgramFinishMs(program, ready, 100_000), 130_000);
+  assert.equal(fixedProgramFinishMs(program, ready, 105_000), 135_000);
+
+  const running = start(ready, 1000, 105_000);
+  assert.equal(fixedProgramFinishMs(program, running, 105_000), 135_000);
+  assert.equal(fixedProgramFinishMs(program, running, 125_000), 135_000);
+
+  const paused = pause(running, 16_000, 120_000);
+  assert.equal(fixedProgramFinishMs(program, paused, 180_000), 135_000);
+
+  const added = editSessionPart(program, paused, 1, 'Second part', 25_000, 16_000);
+  assert.equal(fixedProgramFinishMs(added.program, added.timer, 180_000), 140_000);
+
+  const reduced = editSessionPart(added.program, added.timer, 1, 'Second part', 15_000, 16_000);
+  assert.equal(fixedProgramFinishMs(reduced.program, reduced.timer, 180_000), 130_000);
+
+  const second = next(reduced.timer, 16_000, [10_000, 15_000], 180_000);
+  assert.equal(fixedProgramFinishMs(reduced.program, second, 200_000), 130_000);
+});
+
+test('overtime adds to fixed finish and is preserved after moving to next part', () => {
+  const running = start(selectProgramPart(program, 0), 1000, 100_000);
+  assert.equal(estimatedProgramFinishMs(program, running, 11_000, 110_000), 130_000);
+  const overtimeFinish = estimatedProgramFinishMs(program, running, 16_000, 115_000);
+  assert.equal(overtimeFinish, 135_000);
+
+  const second = next(running, 16_000, [10_000, 20_000], 115_000);
+  assert.equal(estimatedProgramFinishMs(program, second, 16_000, 115_000), 135_000);
+  assert.equal(estimatedProgramFinishMs(program, second, 20_000, 119_000), 139_000);
+
+  const secondOvertime = start(second, 20_000, 119_000);
+  assert.equal(estimatedProgramFinishMs(program, secondOvertime, 43_000, 142_000), 142_000);
+
+  const completed = next(secondOvertime, 43_000, [10_000, 20_000], 142_000);
+  assert.equal(completed.status, 'completed');
+  assert.equal(estimatedProgramFinishMs(program, completed, 90_000, 189_000), 142_000);
+});
+
+test('editing another part duration adjusts fixed estimated finish for the whole program', () => {
+  const running = start(selectProgramPart(program, 0), 1000, 100_000);
+  const paused = pause(running, 5000, 104_000);
+  assert.equal(estimatedProgramFinishMs(program, paused, 5000, 104_000), 130_000);
+
+  const longer = editSessionPart(program, paused, 1, 'Second part', 25_000, 5000);
+  assert.equal(estimatedProgramFinishMs(longer.program, longer.timer, 5000, 104_000), 135_000);
+
+  const shorter = editSessionPart(longer.program, longer.timer, 1, 'Second part', 15_000, 5000);
+  assert.equal(estimatedProgramFinishMs(shorter.program, shorter.timer, 5000, 104_000), 125_000);
+});
+
+test('program start and pause anchors survive switching parts and checkpoint restore', () => {
+  const first = start(selectProgramPart(program, 0), 1000, 100_000);
+  const paused = pause(first, 3750, 102_750);
+  const second = switchProgramPart(program, paused, 1, 3750, 107_750);
+  assert.equal(second.programStartedAtMs, 100_000);
+  assert.equal(second.pausedMs, 5000);
+  assert.equal(second.pausedAtMs, 107_750);
+  const saved = makeSessionCheckpoint(program, second, 3750, 107_750);
+  assert.equal(saved.programStartedAtMs, 100_000);
+  assert.equal(saved.pausedMs, 5000);
+  const restored = restoreSession(parseSessionCheckpoint(JSON.parse(JSON.stringify(saved))));
+  assert.equal(restored.programStartedAtMs, 100_000);
+  assert.equal(restored.pausedMs, 5000);
+  assert.equal(estimatedProgramFinishMs(program, restored, 3750, 107_750), 135_000);
+  assert.equal(estimatedProgramFinishMs(program, restored, 50_000, 150_000), 177_250);
+  assert.equal(fixedProgramFinishMs(program, restored, 150_000), 130_000);
+  assert.throws(() => parseSessionCheckpoint({ ...saved, programStartedAtMs: -1 }));
+  assert.throws(() => parseSessionCheckpoint({ ...saved, programStartedAtMs: 1.5 }));
+  assert.throws(() => parseSessionCheckpoint({ ...saved, pausedMs: -1 }));
+  assert.throws(() => parseSessionCheckpoint({ ...saved, pausedAtMs: -1 }));
+});
+
+test('initial ready estimate tracks wall time before first start and completion retains finish', () => {
+  const ready = selectProgramPart(program, 0);
+  assert.equal(estimatedProgramFinishMs(program, ready, 0, 100_000), 130_000);
+  assert.equal(estimatedProgramFinishMs(program, ready, 5000, 105_000, 130_000), 135_000);
+  const completed = next(next(ready, 0, [10_000, 20_000]), 0, [10_000, 20_000]);
+  assert.equal(estimatedProgramFinishMs(program, completed, 60_000, 160_000, 130_000), 130_000);
+});
+
+test('estimated finish clock formatter uses 12-hour AM/PM format', () => {
+  const formatter = createClock12HourFormatter('UTC');
+  assert.equal(formatter.format(new Date('2026-12-03T00:05:09.000Z')), '12:05:09 AM');
+  assert.equal(formatter.format(new Date('2026-12-03T12:30:00.000Z')), '12:30:00 PM');
+  assert.equal(formatter.format(new Date('2026-12-03T20:37:33.000Z')), '8:37:33 PM');
 });
 
 test('editing the active session timer preserves elapsed time, progress and source program', () => {

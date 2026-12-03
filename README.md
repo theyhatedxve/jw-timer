@@ -1,153 +1,136 @@
-# JW Timer
+<p align="center">
+  <img src="assets/app-icon.png" alt="JW Timer logo" width="112" height="112" />
+</p>
 
-JW Timer is an Android app for running Midweek and Weekend meeting timers. Import a program, adjust its parts, and use a digital or analog countdown during the meeting.
+<h1 align="center">JW Timer</h1>
 
-The app stores its data locally. Timing, saved programs, and supported local PDF imports work offline. Online imports retrieve public meeting pages from WOL.
+<p align="center">
+  A calm, offline-first Android timer for Midweek and Weekend meeting programs.
+</p>
+
+<p align="center">
+  <a href="https://github.com/theyhatedxve/jw-timer/releases"><strong>Download Latest APK (v0.0.6)</strong></a>
+</p>
+
+---
+
+JW Timer helps meeting attendants and timer operators run Midweek and Weekend meeting programs with precision and calm readability. Import programs from Watchtower Online Library (WOL) or supported local PDFs, adjust part durations on the fly, track 12-hour finish times, and present clean Digital, Analog, or Hybrid fullscreen displays—all stored locally on your device.
+
+<p align="center">
+  <img src="assets/illustrations/light/onboarding-meetings.svg" alt="Meeting programs" width="220" />
+  <img src="assets/illustrations/light/onboarding-timer.svg" alt="Live countdown timer" width="220" />
+  <img src="assets/illustrations/light/onboarding-setup.svg" alt="Congregation setup" width="220" />
+</p>
 
 ## Features
 
-- Home dashboard with quick access to Meetings and Timer.
-- Midweek and Weekend programs with calendar-based week selection.
-- Complete current Midweek workbook issue and current-month Weekend import from WOL, with saved offline programs.
-- Local Meeting Workbook and Watchtower PDF imports.
-- Program editing, including adding, changing, and deleting timer parts.
-- Start, pause, resume, restart, part selection, overtime, and estimated finish time.
-- Fullscreen Digital, Digital + Analog, and Analog displays.
-- Custom fullscreen colors, digit sizes, current-part title, and progress visibility.
-- Congregation name, content language, time zone, and recurring Midweek/Weekend weekday and time settings.
-- Light, Dark, and System appearance.
-- Password-protected local backups, restore, and app reset.
-- Daily GitHub release reminders and a manual update check in Settings (0.0.3).
+### Live Meeting Timer & 12-Hour Finish Tracking
+- **Deliberate operator control**: Every part waits for an explicit **Start** or **Resume**—timers never auto-advance at zero.
+- **Overtime tracking**: Reaching `00:00` switches to overtime (`+00:00`, `+00:01`, ...) until you advance or finish.
+- **Dual 12-hour finish estimates**:
+  - **Estimated Finish**: Locks when the first part starts across the full program and adjusts only when part durations are edited.
+  - **Estimated Running Finish Time**: Continues moving later while the timer is stopped/paused or running overtime, stays steady when advancing undertime to the next part, and adjusts on duration edits.
+- **Session-only edits**: Edit any part's title or duration during a live session without altering your saved meeting program.
+- **Per-part progress & safe switching**: Switching parts via the **Change selected part** dialog preserves each part's elapsed time and shows its position, allotted duration, and saved progress.
+- **Interruption recovery**: Returning within one hour automatically resumes a running timer with elapsed time intact; absences over one hour open a recovery prompt so you stay in control.
 
-## Install
+### Fullscreen Presentation
+- **Three display styles**: **Digital**, **Digital + Analog**, and **Analog only** in both portrait and landscape orientations.
+- **Semantic readability colors**: Automatic countdown shading—green above 10% remaining, yellow at or below 10%, and red at zero/overtime.
+- **Customizable appearance**: Configure fullscreen background, text/detail colors, digit size, title visibility, progress bar, and **Keep screen awake**.
 
-Download a published APK from GitHub Releases. Open it on your Android phone and allow installation from that source when Android prompts you.
+### Meeting Programs & Imports
+- **Online WOL import**: Import the complete current Midweek workbook issue or the current month of Weekend programs using your congregation's language and time zone.
+- **Local PDF import**: Import supported Meeting Workbook and Watchtower PDF files offline.
+- **Full program editor**: Add, edit, reorder, or remove timed parts for both Midweek and Weekend meetings.
+- **Weekly schedule alignment**: Configure recurring Midweek and Weekend weekdays and times in your Congregation Profile to automatically align imported programs.
 
-For an update, install the newer APK over the existing app. Project builds must keep the same Android package and release signing key to preserve update compatibility.
+### Reminders, Appearance & Backups
+- **Meeting-day reminders**: Local Android notifications at 9:00 AM and one hour before each scheduled meeting (queued offline for 8 weeks).
+- **Light, Dark, and System themes**: Built with high-contrast, accessible typography and 48 dp minimum touch targets.
+- **Encrypted local backups**: Export and restore password-protected local backups (12–128 character password) and reset app data cleanly from Settings.
+- **In-app update reminders**: Daily automatic checks against public GitHub Releases show an **Update available** reminder pop-up that guides you straight to **Settings > Check for updates** for verified in-app APK downloads.
 
-[Download releases](https://github.com/theyhatedxve/jw-timer/releases)
+---
 
-Current source version is **0.0.5** (Android version code **5**), pending owner checks and a new build. For version 0.0.2, the owner reported a completed EAS APK build and successful installation and launch on an Honor phone. Additional-device compatibility, full feature checks, and public release publication remain unconfirmed.
+## Installation (Android)
 
-## Update reminders
+1. Open [GitHub Releases](https://github.com/theyhatedxve/jw-timer/releases) on your Android device.
+2. Download the `.apk` file from the latest release (**v0.0.6**).
+3. Open the downloaded APK and allow installation when Android prompts you.
 
-Since version 0.0.3, the app checks public GitHub Releases at most once per 24 hours when the app opens or returns to the foreground after onboarding. Settings also provides **Check for updates**. Automatic connection failures stay silent, and the timer continues to work offline.
+### Updating an Existing Installation
+- When a newer stable release is published, JW Timer shows a **New update available** pop-up reminder.
+- Tap **Update now** to go directly to **Settings**, then tap **Check for updates** to download, verify (SHA-256 digest, package, version, and signing certificate), and launch the Android installer.
+- All saved meetings, profile settings, and preferences remain intact on your device.
 
-A newer stable release with one universal APK offers **Download update** and **Later**. The APK downloads inside JW Timer with progress and cancellation. After verification, **Install update** opens the Android system installer. Android may first ask you to allow installations from JW Timer; return and tap Install update again. No browser is opened. Updates require the same signing key. Downloaded APKs must match the published SHA-256 digest, app package, advertised version, and installed signing certificate, with a higher Android version code. Users on 0.0.2 must first install 0.0.3 to receive future reminders. No congregation data is included in the version lookup.
+---
 
-## First use
+## How to Use
 
-When the app opens, a loading screen shows the app logo, name, and installed build version while startup checks and profile loading complete. The app then opens onboarding or Home as appropriate.
+### 1. First-Time Setup
+1. Launch JW Timer and follow the short onboarding screens.
+2. Tap **Set up now** (or choose to complete setup later in **Settings > Congregation profile**).
+3. Enter your congregation name, time zone (for example, `Asia/Manila`), and content language (**English** or **Waray-Waray** for meeting imports).
+4. Set your recurring Midweek and Weekend meeting days and times.
 
-1. Follow onboarding. Choose **Set up now**, or complete setup later from Settings.
-2. Enter the congregation name and time zone. Use `Asia/Manila` for the Philippines.
-3. Choose English or Waray-Waray for supported meeting-content imports. The interface currently uses English.
-4. Open **Meetings** and choose Midweek or Weekend.
+### 2. Import or Create a Meeting Program
+- **From WOL (Online)**: Open the **Meetings** tab, choose **Midweek** or **Weekend**, and tap **WOL**. Programs are saved locally for offline use.
+- **From PDF (Offline)**: Tap **PDF** in **Meetings** (or **Settings > Import meeting PDF**) and choose a supported workbook or Watchtower PDF.
+- **Edit a Program**: Open any saved program's actions in **Meetings** to add, edit, or delete parts.
 
-Profile setup supplies the time zone and content language used by meeting imports. In **Settings > Congregation profile**, choose a weekday and time for Midweek and Weekend meetings using the native pickers. These are recurring weekly schedules, not single calendar dates.
+### 3. Run a Live Meeting
+1. Open a saved program in the **Timer** tab.
+2. Tap **Start** on the first part. **Estimated Finish** locks to the full program duration in 12-hour AM/PM format.
+3. Use **Pause / Resume** or **Restart** as needed.
+4. To move to the next part or jump to another part, pause the timer and tap the **Next part** card, **Choose timer**, or the top-right **Agenda** icon. Confirm in the **Change selected part** dialog.
+5. To adjust a timer mid-meeting without changing your saved program, pause, expand **Choose timer**, and tap the **Edit (pencil)** icon beside any part.
+6. Tap **Enter fullscreen** for a distraction-free stage or lectern display. Press Android Back or the close button to exit fullscreen.
+7. Open the **Agenda** modal and tap **Reset all timers** when you want to restore the original meeting durations and clear all session progress.
 
-New PDF and WOL programs are scheduled on that weekday within their original publication week. Changing a schedule also reschedules existing imported programs of that type. The profile and program changes save together. Parts, durations, and active timer sessions stay unchanged. Manual programs are preserved. Clearing a schedule stops future alignment for that type and leaves its already saved dates/times in place.
+### 4. Configure Meeting Reminders & Backups
+- **Meeting reminders**: Go to **Settings > Meeting reminders**, enable reminders, and grant Android notification permission.
+- **Backups**: Go to **Settings > Backups and restore** to export or restore an encrypted local backup file.
+- **Reset app**: Go to **Settings > Reset app** to erase all local data and return to onboarding.
 
-## Import and edit a program
+---
 
-### Online
+## Privacy & Offline Use
 
-Use **WOL** in Meetings to import the complete current Midweek workbook issue, or the current month for Weekend, using the congregation time zone and language. Completed weeks stay saved offline after closing the app; retry skips existing programs and checks missing weeks. The app reads the website and creates the timers automatically. Browsing another week still lets you open its saved programs.
+- **100% local storage**: Meeting programs, congregation profile, preferences, and timer checkpoints are stored locally in SQLite on your device.
+- **No accounts or tracking**: JW Timer requires no sign-in, no cloud database, and collects no analytics or telemetry.
+- **Minimal network access**: The internet is used only when you explicitly import public meeting pages from WOL or when checking public GitHub Releases for app updates. No personal or congregation data is sent during update checks.
 
-### Local PDF
+---
 
-Use **PDF** in Meetings, or **Import meeting PDF** in Settings, and select a supported Meeting Workbook or Watchtower PDF. Recognized programs are saved automatically. Existing matching programs are skipped.
+## Building from Source
 
-Weekend programs include song parts, a 30-minute public talk, and a 60-minute Watchtower study.
+JW Timer is built with **TypeScript**, **React Native**, **Expo**, **React Navigation**, **SQLite**, **NativeWind**, and **Lucide React Native**.
 
-### Edit
+### Prerequisites
+- Node.js (LTS) and npm
+- Android SDK and a compatible JDK (for local Android builds)
 
-Open a saved program's actions in Meetings to edit its parts, add a timer, or delete a program. Import source choices identify PDF and WOL programs.
-
-## Run a meeting
-
-1. Open the program in Timer.
-2. Tap **Start** for the selected part.
-3. Use **Pause/Resume** or **Restart part** as needed.
-4. Pause before using the program picker to select a different part. Each part retains its elapsed time.
-5. At zero, timing continues into overtime until you advance or finish the program.
-
-While Ready or Paused, expand **Choose timer** and tap the **pencil icon** beside a timer to change its title and duration for this session only. Elapsed time is kept, including overtime. Saved meeting programs stay unchanged. Edits remain in the recoverable session checkpoint; **Reset all timers** or reopening the program from Meetings restores saved meeting defaults.
-
-Running timers keep progressing across tab changes and app interruptions. Returning within one hour automatically resumes a running checkpoint and includes time spent away, even if Android killed the process. Manually paused timers stay paused. After more than an hour away, the app shows **Recover saved timer** and restores the checkpoint paused without adding closed time. Tap Pause before leaving if you want timing to stop. Abrupt kills use the last periodic checkpoint; the app does not require a background service.
-
-The agenda shows all parts and an estimated finish time. **Reset all timers** reloads saved meeting defaults and clears session progress.
-
-## Fullscreen display
-
-Open **Settings > Fullscreen display** to choose a display style and save it.
-
-- **Digital** shows the numeric countdown.
-- **Digital + Analog** stacks Digital above Analog in portrait and places them side by side in landscape.
-- **Analog only** shows the countdown dial.
-
-The thick hand shows minutes and the thin hand shows seconds. Longer parts include an hour count. The colored sector represents the remaining portion of the current part.
-
-Countdown digits, progress, analog hands, and the remaining-time sector use automatic colors in both Timer and fullscreen: green above 10% remaining, yellow at 10% or less while time remains, and red at zero or overtime. The same rule appears in the fullscreen preview. Digit size remains configurable. Custom colors apply to the background, titles/details, and overtime accents. The dial has a transparent background.
-
-Landscape fullscreen includes an overtime Next action and a Close button beside the status badge. The regular Timer screen returns to portrait after leaving fullscreen.
-
-## Backup and reset
-
-Use **Settings > Backups and restore** to export a password-protected backup or restore saved meeting data. Backup passwords must contain 12 to 128 characters. Keep the backup file and password somewhere safe.
-
-Restore asks for confirmation before replacing local data. **Reset app** erases local app data and returns to onboarding. Original PDFs and backups saved outside the app remain in their chosen locations.
-
-## Development
-
-The project uses TypeScript, React Native, Expo native modules, React Navigation, SQLite, NativeWind, and Lucide React Native.
-
-Install dependencies and run checks from the project root.
-
-```powershell
-npm.cmd ci
-npm.cmd run typecheck
-npm.cmd test
+### Run Checks & Tests
+```bash
+npm ci
+npm run typecheck
+npm test
 ```
 
-The default test command selects the core suites. Run the complete test-file set when preparing a release.
-
-```powershell
-npx.cmd --no-install tsx --test tests/*.test.ts
+### Run on an Android Device or Emulator
+```bash
+npm run android
 ```
 
-Local Android development requires the Android SDK, a compatible Java installation, and an emulator or connected device.
-
-```powershell
-npm.cmd run android
+### Build an Android Release APK
+Using Expo EAS:
+```bash
+npx eas-cli build --platform android --profile production-apk
 ```
 
-Release APKs can be built with Expo EAS in the cloud or with local Gradle. Follow [Android release builds](docs/ANDROID_RELEASE_BUILDS.md) for account linking, existing-key signing, upload checks, and both workflows.
-
-Build a release APK from the generated Android project after configuring the permanent signing key and supplying its password.
-
-```powershell
+Or locally with Gradle (requires your own Android release signing configuration):
+```bash
 cd android
-.\gradlew.bat assembleRelease --max-workers=1 --no-parallel
+./gradlew assembleRelease
 ```
-
-The APK is written to `android/app/build/outputs/apk/release/app-release.apk`.
-
-Keep keystores and credentials outside version control. Each update needs a higher Android version code and consistent version values in `app.config.ts` and the generated `android/app/build.gradle`.
-
-Project architecture and working instructions are in `docs/`. The app is under active development. Release notes identify tested changes and known issues for each published APK.
-
-
-## Meeting reminders
-
-Enable **Settings > Meeting reminders** and allow Android notifications. The app
-uses your congregation's saved weekly schedule and time zone to queue a reminder
-at 9:00 AM and one hour before each meeting. Meetings at or before 9:00 AM receive
-only the preparation reminder; coinciding reminders are combined.
-
-Missing programs prompt you to import; saved programs prompt you to check them
-and prepare the timer. Tapping opens the relevant meeting type and week.
-Reminders work locally while the app is closed, with an eight-week queue renewed
-when the app opens. Imports and schedule changes refresh it. Wording reflects
-saved programs when scheduled. Android battery restrictions and force-stop can
-prevent or delay delivery. This feature requires a new APK with Expo Notifications.

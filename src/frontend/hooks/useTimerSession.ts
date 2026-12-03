@@ -103,6 +103,14 @@ export function useTimerSession(
   const recovery = useRef<SessionCheckpoint | null>(null);
 
   const [promptOpen, setPromptOpen] = useState(false);
+  const [pendingPartSelection, setPendingPartSelection] = useState<{
+    readonly index: number;
+    readonly program: TimerProgram;
+  } | null>(null);
+  const pendingSelectionRef = useRef<{
+    readonly index: number;
+    readonly program: TimerProgram;
+  } | null>(null);
   const [now, setNow] = useState(() => performance.now());
   const [fullscreen, setFullscreen] = useState(false);
   const [active, setActive] = useState(
@@ -262,6 +270,46 @@ export function useTimerSession(
       };
     }, []),
   );
+
+  const cancelSelectPart = useCallback(() => {
+    if (!pendingSelectionRef.current) return;
+    pendingSelectionRef.current = null;
+    promptActive.current = false;
+    setPromptOpen(false);
+    setPendingPartSelection(null);
+  }, []);
+
+  const confirmSelectPart = useCallback(() => {
+    const pending = pendingSelectionRef.current;
+    if (!pending) return;
+    pendingSelectionRef.current = null;
+    promptActive.current = false;
+    setPromptOpen(false);
+    setPendingPartSelection(null);
+
+    if (
+      !canControl() ||
+      !navigation.isFocused() ||
+      current.current.program !== pending.program
+    ) {
+      return;
+    }
+
+    commit({
+      program: pending.program,
+      timer: switchProgramPart(
+        pending.program,
+        current.current.timer,
+        pending.index,
+        performance.now(),
+        Date.now(),
+      ),
+    });
+  }, [commit, navigation]);
+
+  useEffect(() => {
+    if (!focused || !active) cancelSelectPart();
+  }, [focused, active, cancelSelectPart]);
 
   useEffect(() => {
     if (!focused) return;
@@ -645,38 +693,9 @@ function selectPart(index: number) {
 
   promptActive.current = true;
   setPromptOpen(true);
-
-  let settled = false;
-
-  function finish(accept: boolean) {
-    if (settled) return;
-    settled = true;
-
-    promptActive.current = false;
-    setPromptOpen(false);
-
-    if (accept) loadSelectedPart();
-  }
-
-  Alert.alert(
-    timerEn.selectTitle,
-    `${part.title}\n\n${timerEn.selectMessage}`,
-    [
-      {
-        text: timerEn.keepCurrent,
-        style: 'cancel',
-        onPress: () => finish(false),
-      },
-      {
-        text: timerEn.selectPart,
-        onPress: () => finish(true),
-      },
-    ],
-    {
-      cancelable: true,
-      onDismiss: () => finish(false),
-    },
-  );
+  const pending = { index, program: existing.program };
+  pendingSelectionRef.current = pending;
+  setPendingPartSelection(pending);
 }
 
   function editPart(index: number, title: string, durationMs: number, expectedProgram: TimerProgram): boolean {
@@ -802,6 +821,9 @@ function selectPart(index: number) {
     restartRecoveredPart,
     toggleRunning,
     selectPart,
+    pendingPartSelection,
+    confirmSelectPart,
+    cancelSelectPart,
     advancePart,
     retrySaving: () => commit(current.current),
     toggleFullscreen: () => {

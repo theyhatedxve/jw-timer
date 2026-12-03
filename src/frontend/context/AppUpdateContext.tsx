@@ -7,21 +7,26 @@ import type { AppUpdateService, UpdateResult } from '../../backend/services/appU
 import { appUpdateDownloader } from '../../backend/files/appUpdateDownloader';
 import { appUpdateEn as text } from '../../constants/strings/appUpdateEn';
 import AppUpdateDialog, { type UpdateDownloadPhase } from '../components/settings/AppUpdateDialog';
+import AppUpdateReminderDialog from '../components/settings/AppUpdateReminderDialog';
 import { useLocalProfile } from '../hooks/useLocalProfile';
 import { useOnboarding } from './OnboardingContext';
 
 type AvailableUpdate = Extract<UpdateResult, { status: 'available' }>;
 const AppUpdateContext = createContext<{
   readonly checking: boolean;
+  readonly availableVersion: string | null;
   readonly checkForUpdates: () => void;
 } | null>(null);
 
-export function AppUpdateProvider({ service, children, automaticChecksEnabled = true }: {
+export function AppUpdateProvider({ service, children, automaticChecksEnabled = true, onOpenSettings }: {
   readonly service: AppUpdateService;
   readonly automaticChecksEnabled?: boolean;
+  readonly onOpenSettings?: () => void;
   readonly children: ReactNode;
 }) {
   const [checking, setChecking] = useState(false);
+  const [availableVersion, setAvailableVersion] = useState<string | null>(null);
+  const [reminder, setReminder] = useState<AvailableUpdate | null>(null);
   const [offer, setOffer] = useState<AvailableUpdate | null>(null);
   const [phase, setPhase] = useState<UpdateDownloadPhase>('offer');
   const [progress, setProgress] = useState(0);
@@ -29,6 +34,7 @@ export function AppUpdateProvider({ service, children, automaticChecksEnabled = 
   const [installing, setInstalling] = useState(false);
   const pending = useRef<AbortController | null>(null);
   const activeOffer = useRef<AvailableUpdate | null>(null);
+  const activeReminder = useRef<AvailableUpdate | null>(null);
   const transfer = useRef(0);
   const downloading = useRef(false);
   const openingInstaller = useRef(false);
@@ -39,20 +45,30 @@ export function AppUpdateProvider({ service, children, automaticChecksEnabled = 
     (profile.profile !== null || (onboarding.ok && onboarding.completed));
 
   const check = useCallback((manual: boolean): void => {
-    if (!alive.current || pending.current || activeOffer.current || AppState.currentState !== 'active') return;
+    if (!alive.current || pending.current || activeOffer.current || (!manual && activeReminder.current) || AppState.currentState !== 'active') return;
     const controller = new AbortController();
     pending.current = controller;
     setChecking(true);
     void service.check(manual, controller.signal).then(result => {
       if (controller.signal.aborted || !alive.current || AppState.currentState !== 'active') return;
       if (result.status === 'available') {
-        activeOffer.current = result;
-        setOffer(result);
-        setPhase('offer');
-        setNotice(null);
+        setAvailableVersion(result.version);
+        if (manual) {
+          activeReminder.current = null;
+          setReminder(null);
+          activeOffer.current = result;
+          setOffer(result);
+          setPhase('offer');
+          setNotice(null);
+        } else {
+          activeReminder.current = result;
+          setReminder(result);
+        }
       } else if (manual && result.status === 'current') {
+        setAvailableVersion(null);
         Alert.alert(text.currentTitle, text.currentMessage);
       } else if (manual && result.status === 'none') {
+        setAvailableVersion(null);
         Alert.alert(text.noneTitle, text.noneMessage);
       } else if (manual && result.status === 'unavailable' && result.reason !== 'cancelled') {
         Alert.alert(text.errorTitle, text.checkErrors[result.reason], [
@@ -161,9 +177,28 @@ export function AppUpdateProvider({ service, children, automaticChecksEnabled = 
     });
   }
 
+  function dismissReminder() {
+    activeReminder.current = null;
+    setReminder(null);
+  }
+
+  function openSettingsForUpdate() {
+    activeReminder.current = null;
+    setReminder(null);
+    onOpenSettings?.();
+  }
+
   return (
-    <AppUpdateContext.Provider value={{ checking, checkForUpdates: () => check(true) }}>
+    <AppUpdateContext.Provider value={{ checking, availableVersion, checkForUpdates: () => check(true) }}>
       {children}
+      {reminder && !offer ? (
+        <AppUpdateReminderDialog
+          version={reminder.version}
+          size={reminder.asset.size}
+          onUpdateNow={openSettingsForUpdate}
+          onLater={dismissReminder}
+        />
+      ) : null}
       {offer ? <AppUpdateDialog version={offer.version} size={offer.asset.size} phase={phase} progress={progress} notice={notice}
         installing={installing} onDownload={download} onInstall={install} onClose={close} /> : null}
     </AppUpdateContext.Provider>

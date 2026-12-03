@@ -33,6 +33,7 @@ import TimerControls from './TimerControls';
 import TimerCountdown from './TimerCountdown';
 import TimerSessionMessages from './TimerSessionMessages';
 import SessionTimerEditor from './SessionTimerEditor';
+import SelectPartDialog from './SelectPartDialog';
 
 type Model = ReturnType<typeof useTimerSession>;
 
@@ -63,8 +64,8 @@ export default function TimerSessionView(model: Model) {
   const showCountdown = model.ready && !model.pendingRecovery;
 
   useEffect(() => {
-    if (!model.active || model.fullscreen) setShowAgenda(false);
-  }, [model.active, model.fullscreen]);
+    if (!model.active || model.fullscreen || model.pendingPartSelection) setShowAgenda(false);
+  }, [model.active, model.fullscreen, model.pendingPartSelection]);
 
   const statusBackground = model.timer.status === 'paused'
     ? palette.warningBackground
@@ -349,6 +350,22 @@ export default function TimerSessionView(model: Model) {
           ) : null}
         </SafeAreaView>
       </Modal>
+      {model.pendingPartSelection &&
+      model.pendingPartSelection.program === model.program &&
+      model.active ? (() => {
+        const targetPart = model.program.parts[model.pendingPartSelection.index];
+        if (!targetPart) return null;
+        return (
+          <SelectPartDialog
+            part={targetPart}
+            index={model.pendingPartSelection.index}
+            totalParts={model.program.parts.length}
+            savedElapsedMs={model.timer.partElapsedMs?.[model.pendingPartSelection.index] ?? 0}
+            onConfirm={model.confirmSelectPart}
+            onCancel={model.cancelSelectPart}
+          />
+        );
+      })() : null}
     </SafeAreaView>
   );
 }

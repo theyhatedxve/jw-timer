@@ -118,7 +118,9 @@ function StartupNavigation({ navigationTheme }: {
           reminderDate: target.meetingDate, reminderType: target.meetingType, requestId: 'reminder-' + Date.now(),
         } });
       }}>
-    <AppUpdateProvider service={appUpdateService} automaticChecksEnabled={navigationReady && canEnter && (profile.status === 'ready' && profile.profile === null || tutorialState === 'done') && releaseState === 'done'}>
+    <AppUpdateProvider service={appUpdateService}
+      automaticChecksEnabled={navigationReady && canEnter && (profile.status === 'ready' && profile.profile === null || tutorialState === 'done') && releaseState === 'done'}
+      onOpenSettings={() => { if (navigationRef.isReady()) navigationRef.navigate('Settings'); }}>
     <View style={startupStyles.fill}>
       <View style={startupStyles.fill} pointerEvents={loading ? 'none' : 'auto'}
         accessibilityElementsHidden={loading}

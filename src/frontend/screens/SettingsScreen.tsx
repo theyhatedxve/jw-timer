@@ -16,7 +16,7 @@ import { useSectionScreen } from '../hooks/useSectionScreen';
 
 export default function SettingsScreen() {
   const model = useSectionScreen('settings');
-  const { checking, checkForUpdates } = useAppUpdates();
+  const { checking, availableVersion, checkForUpdates } = useAppUpdates();
   const requestReset = useAppReset();
   const confirmReset = () => Alert.alert(
     appResetEn.confirmTitle,
@@ -43,7 +43,11 @@ export default function SettingsScreen() {
       ]}
       hasNavigationHeader={route.name === 'Settings'}
       values={{
-        'app-updates': checking ? appUpdateEn.checking : appUpdateEn.description,
+        'app-updates': checking
+          ? appUpdateEn.checking
+          : availableVersion
+            ? appUpdateEn.availableShort(availableVersion)
+            : appUpdateEn.description,
         appearance: appearanceEn.options[preference],
         profile: language === undefined
           ? undefined

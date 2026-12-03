@@ -6,6 +6,12 @@ export const whatsNewEn = {
   saveError: 'Your choice could not be saved. Try again, or close for now; this notice may appear next launch.',
   // Add a release entry when shipping a new version. Never show old notes as a new release.
   releases: {
+    '0.0.6': [
+      { title: '12-hour finish times', body: 'Estimated Finish locks at start in 12-hour AM/PM format and adjusts only when durations are edited. Estimated Running Finish Time tracks idle time, pauses, and overtime while keeping undertime Next steady.' },
+      { title: 'Clearer Timer layout', body: 'Promoted schedule and finish times directly under Next part, with Presentation controls grouped cleanly below.' },
+      { title: 'Improved part switcher', body: 'Change selected part now opens a focused dialog showing part position, duration, and saved progress.' },
+      { title: 'Update reminders', body: 'When a newer release is available, a pop-up reminder lets you jump straight to Settings to check and install.' },
+    ],
     '0.0.5': [
       { title: 'Meeting-day reminders', body: 'Enable reminders in Settings for 9 AM and one hour before your meeting, using your congregation schedule and time zone.' },
       { title: 'Import, check and prepare', body: 'Reminders prompt you to import missing programs or check saved ones. Tap a notification to open the matching meeting week.' },

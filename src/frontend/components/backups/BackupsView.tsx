@@ -86,6 +86,7 @@ export default function BackupsView(model: Props) {
                   model.summary.publishers,
                   model.summary.assignments,
                   model.summary.historicalRows,
+                  model.summary.receivedSchedules,
                 )}
               </Text>
               <Text style={styles.error}>{text.replacement}</Text>

@@ -1,12 +1,38 @@
 # JW Meeting Timer — Screen Flows and Navigation Specification
 
+**Received schedules update (2026-12-04):** Settings > Received schedules opens a
+profile-independent list with Import schedule file. Import reviews the complete
+incoming schedule; a newer revision also shows the complete current copy before
+confirmed replacement. Duplicate, older and conflicting files do not overwrite
+the saved copy. Details are view-only with confirmed local deletion. Failed
+confirmation preserves the review for retry/cancel; receipt tokens guard stale
+updates/deletes in transactions. Received copies never change owned assignments,
+publishers or cooldown history. Backup v4 includes these records and older backup
+restores clear them. See [implementation and owner checks](superpowers/plans/2026-12-04-received-schedules.md).
+
 **Assignment screen update (2026-12-03):** The current local assignment slice opens
 from Congregation Profile, with no new tab. It selects a dated Midweek or Weekend
 meeting, manages publishers, and edits six task slots under a seven-day cooldown.
 See [ADR 0007](adr/0007-local-task-assignments.md) and the
 [UI handoff](ASSIGNMENT_SCREEN_UI.md). Historical sharing and assignment flows below
-do not describe this narrower restoration. Preview and file exchange are subsequent
-work; owner verification is pending.
+do not describe this narrower restoration. Received-file behavior is described
+in the current update above; owner verification is pending.
+
+**Schedule-file export update (2026-12-04):** The Assignment screen offers Share
+schedule file, or Save and share schedule file with pending edits. Each attempt
+saves a newer revision before sharing one dated meeting as `.jwtschedule` JSON.
+Preparation locks edits and navigation; a share failure preserves saved state.
+The app reports opening share options, not successful delivery. Recipient import
+uses the separate received-schedule workflow above. See [format](SCHEDULE_FILE_FORMAT.md)
+and [export plan](superpowers/plans/2026-12-04-schedule-file-sharing.md).
+
+**Assignment image update (2026-12-04):** Assigned tasks opens Preview for the
+selected saved meeting. Save and preview first persists pending edits. The complete
+PNG contains congregation, meeting type/date, and all six assignments; controls
+remain outside the image. Save Image uses Android's document picker, and Share
+Image opens Android Share. Rendering, save and share failures are recoverable;
+cancellation does not claim a completed save. The new local Expo module requires
+an Android rebuild. See [image preview implementation](superpowers/plans/2026-12-04-assignment-image-preview.md).
 
 **Navigation/source update (2026-11-21):** [ADR 0003](adr/0003-react-navigation-and-source-layout.md) replaces Expo Router route files with typed React Navigation 7 stacks/tabs. Existing URL paths are retained through `src/navigation/linking.ts`; current files are mapped in [DIRECTORY_STRUCTURE.md](DIRECTORY_STRUCTURE.md). First-run guards are profile-based, not publishing/sharing authorization. Runtime verification is pending.
 

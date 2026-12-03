@@ -12,6 +12,7 @@ export const settingsEn = {
     reset: 'Reset app',
   },
   labels: {
+    'received-schedules': 'Received schedules',
     'meeting-reminders': 'Meeting reminders',
     tutorial: 'How to use JW Timer',
     about: 'About JW Timer',
@@ -26,6 +27,7 @@ export const settingsEn = {
     'nativewind-preview': 'Style preview',
   },
   descriptions: {
+    'received-schedules': 'Import and view shared assignment schedules',
     'meeting-reminders': 'Morning and one hour before your meeting',
     tutorial: 'Replay the step-by-step tutorial',
     about: 'Version, app information and project details',

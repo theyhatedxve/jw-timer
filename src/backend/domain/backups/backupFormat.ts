@@ -1,6 +1,7 @@
 import { parseSyncDataset } from '../legacy/syncCodec';
 import type { SyncDataset } from '../legacy/syncTypes';
 import { validateTaskSchedule, type TaskSchedule } from '../assignments/assignments';
+import { MAX_RECEIVED_SCHEDULES, validateReceivedSchedule, type ReceivedSchedule } from '../assignments/receivedSchedule';
 
 export const MAX_BACKUP_BYTES = 8 * 1024 * 1024;
 
@@ -23,7 +24,7 @@ export type BackupRow = Record<string, BackupValue>;
 
 export interface BackupArchive {
   readonly format: 'jw-timer-backup';
-  readonly version: 1 | 2 | 3;
+  readonly version: 1 | 2 | 3 | 4;
   // Content tables and checksums stay at schema 8 independently of the live DB.
   readonly schema: 8;
   readonly createdAt: number;
@@ -34,6 +35,7 @@ export interface BackupArchive {
   readonly tables: Record<BackupTable, readonly BackupRow[]>;
   readonly syncDrafts?: readonly SyncDataset[];
   readonly taskSchedules?: readonly TaskSchedule[];
+  readonly receivedSchedules?: readonly ReceivedSchedule[];
 }
 
 export interface BackupSummary {
@@ -42,6 +44,7 @@ export interface BackupSummary {
   readonly publishers: number;
   readonly assignments: number;
   readonly historicalRows: number;
+  readonly receivedSchedules: number;
 }
 
 export class BackupFailure extends Error {
@@ -76,7 +79,7 @@ export function decodeBackup(serialized: string): BackupArchive {
   if (
     !record(input) ||
     input.format !== 'jw-timer-backup' ||
-    (input.version !== 1 && input.version !== 2 && input.version !== 3) ||
+    (input.version !== 1 && input.version !== 2 && input.version !== 3 && input.version !== 4) ||
     input.schema !== 8 ||
     typeof input.createdAt !== 'number' ||
     !Number.isSafeInteger(input.createdAt) ||
@@ -90,8 +93,20 @@ export function decodeBackup(serialized: string): BackupArchive {
 
   let syncDrafts: readonly SyncDataset[] | undefined;
   let taskSchedules: readonly TaskSchedule[] | undefined;
+  let receivedSchedules: readonly ReceivedSchedule[] | undefined;
 
-  if (input.version === 3) {
+  if (input.version === 4) {
+    if (!Array.isArray(input.receivedSchedules) || input.receivedSchedules.length > MAX_RECEIVED_SCHEDULES) {
+      throw new BackupFailure('invalid');
+    }
+    try {
+      receivedSchedules = input.receivedSchedules.map(validateReceivedSchedule);
+      if (new Set(receivedSchedules.map(record => record.schedule.scheduleId)).size !== receivedSchedules.length ||
+        new Set(receivedSchedules.map(record => record.token)).size !== receivedSchedules.length) throw new BackupFailure('invalid');
+    } catch { throw new BackupFailure('invalid'); }
+  } else if (input.receivedSchedules !== undefined) throw new BackupFailure('invalid');
+
+  if (input.version === 3 || input.version === 4) {
     if (!Array.isArray(input.taskSchedules) || input.taskSchedules.length > 5000) {
       throw new BackupFailure('invalid');
     }
@@ -180,5 +195,6 @@ export function decodeBackup(serialized: string): BackupArchive {
     ...input,
     ...(syncDrafts === undefined ? {} : { syncDrafts }),
     ...(taskSchedules === undefined ? {} : { taskSchedules }),
+    ...(receivedSchedules === undefined ? {} : { receivedSchedules }),
   } as unknown as BackupArchive;
 }

@@ -26,8 +26,15 @@ and local SQLite implementation. See docs/DIRECTORY_STRUCTURE.md.
 
 - The unreleased source adds local assigned tasks from Congregation Profile:
   six slots per dated Midweek or Weekend meeting, publisher management, and a
-  seven-calendar-day cooldown. Preview/image export and schedule-file exchange
-  remain planned. See docs/ASSIGNED_TASKS_FEATURE_PLAN.md and ADR 0007.
+  seven-calendar-day cooldown. Preview displays the complete generated PNG;
+  users can save it through Android's file picker or open Android Share.
+  Share schedule file exports one saved meeting as a versioned `.jwtschedule`
+  file through Android Share. Settings > Received schedules imports independent
+  view-only copies without requiring profile setup. Newer updates require review
+  and confirmation; duplicate/older/conflicting files do not overwrite copies.
+  Received records are included in backup v4 and cleared by app reset. Native image
+  export and schedule-file sharing need a rebuilt Android binary and owner
+  verification. See docs/ASSIGNED_TASKS_FEATURE_PLAN.md and ADR 0007.
 
 - Local PDF import and website-based WOL import create saved programs.
 - Each part waits for explicit Start/Resume. Zero does not auto-advance.

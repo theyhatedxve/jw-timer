@@ -15,6 +15,7 @@ import { MEETING_END_TIME_SQL } from './migrations/007_meeting_end_time';
 import { TECHNICAL_ASSIGNMENT_SQL } from './migrations/006_technical_assignments';
 import { SYNC_DOCUMENT_SQL } from './migrations/009_sync_documents';
 import { TASK_SCHEDULE_SQL } from './migrations/010_task_schedules';
+import { RECEIVED_SCHEDULE_SQL } from './migrations/011_received_schedules';
 
 export class AppDatabaseError extends Error {
   constructor(readonly code: 'corrupt') {
@@ -100,6 +101,7 @@ const MIGRATIONS = [
   { version: 8, sql: WORKBOOK_SOURCE_SQL },
   { version: 9, sql: SYNC_DOCUMENT_SQL },
   { version: 10, sql: TASK_SCHEDULE_SQL },
+  { version: 11, sql: RECEIVED_SCHEDULE_SQL },
 ] as const;
 
 let connection: SQLiteDatabase | null = null;

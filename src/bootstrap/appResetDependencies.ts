@@ -4,7 +4,9 @@ import { deleteAppDatabase } from '../backend/database/appDatabase';
 import { deleteTimerDatabase } from '../backend/database/repositories/timerStorage';
 import { createAppResetService } from '../backend/services/appResetService';
 import { appUpdateDownloader } from '../backend/files/appUpdateDownloader';
+import { assignmentImageFiles } from '../backend/files/assignmentImageFiles';
 import { backupService } from './backupDependencies';
+import { receivedScheduleService } from './receivedScheduleDependencies';
 
 const marker = () => new File(Paths.document, 'jw-timer-reset-pending');
 
@@ -17,6 +19,8 @@ export const appResetService = createAppResetService({
   clear() {
     appUpdateDownloader.clear();
     backupService.clear();
+    receivedScheduleService.cancelImport();
+    assignmentImageFiles.clear();
     deleteAppDatabase();
     deleteTimerDatabase();
 

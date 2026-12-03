@@ -26,6 +26,10 @@ import MeetingEditorScreen from '../screens/MeetingEditorScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import AssignedTasksScreen from '../screens/AssignedTasksScreen';
 import AssignmentPublishersScreen from '../screens/AssignmentPublishersScreen';
+import AssignmentPreviewScreen from '../screens/AssignmentPreviewScreen';
+import ReceivedSchedulesScreen from '../screens/ReceivedSchedulesScreen';
+import ReceivedScheduleDetailScreen from '../screens/ReceivedScheduleDetailScreen';
+import { receivedSchedulesEn } from '../../constants/strings/receivedSchedulesEn';
 import { assignmentsEn } from '../../constants/strings/assignmentsEn';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import SettingsScreen from '../screens/SettingsScreen';
@@ -165,6 +169,12 @@ export default function AppNavigator() {
             options={{ headerShown: true, title: assignmentsEn.title }} />
           <Root.Screen name="AssignmentPublishers" component={AssignmentPublishersScreen}
             options={{ headerShown: true, title: assignmentsEn.publishers }} />
+          <Root.Screen name="AssignmentPreview" component={AssignmentPreviewScreen}
+            options={{ headerShown: true, title: assignmentsEn.previewTitle }} />
+          <Root.Screen name="ReceivedSchedules" component={ReceivedSchedulesScreen}
+            options={{ headerShown: true, title: receivedSchedulesEn.title }} />
+          <Root.Screen name="ReceivedScheduleDetail" component={ReceivedScheduleDetailScreen}
+            options={{ headerShown: true, title: receivedSchedulesEn.detailTitle }} />
 
           <Root.Screen
             name="PracticeTimer"

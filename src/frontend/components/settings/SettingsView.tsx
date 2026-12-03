@@ -22,7 +22,7 @@ const groups: readonly {
   readonly ids: readonly string[];
 }[] = [
   { key: 'general', ids: ['profile', 'appearance', 'meeting-reminders', 'app-updates', 'tutorial', 'about'] },
-  { key: 'programs', ids: ['workbook-import'] },
+  { key: 'programs', ids: ['workbook-import', 'received-schedules'] },
   { key: 'timerData', ids: ['timer-display', 'backups'] },
   { key: 'developer', ids: ['diagnostics', 'backup-checks', 'nativewind-preview'] },
   { key: 'reset', ids: ['reset-app'] },
@@ -36,6 +36,7 @@ const rowIcons: Readonly<Record<string, AppIconName>> = {
   appearance: 'moon',
   profile: 'profile',
   'workbook-import': 'document',
+  'received-schedules': 'assignments',
   'timer-display': 'fullscreen',
   backups: 'shield',
   'reset-app': 'trash',

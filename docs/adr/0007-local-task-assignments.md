@@ -1,7 +1,7 @@
 # ADR 0007: Restore local task assignments through Profile
 
 Date: 2026-12-03
-Status: Implementation in progress; owner verification pending.
+Status: Source implementation prepared; owner verification pending.
 
 ## Decision
 
@@ -17,10 +17,11 @@ a different task from the previous assignment without requiring it.
 
 ## Boundaries
 
-The current implementation slice covers local publisher management, dated task
-schedules, persistence, and conflict feedback. The approved full feature also
-includes preview images and manual view-only schedule-file exchange. Those flows
-remain separate subsequent work and must not be represented by placeholder actions.
+The initial implementation slice covered local publisher management, dated task
+schedules, persistence, and conflict feedback. Subsequent slices added preview
+images, manual schedule-file export and view-only received-file import. No cloud
+service, LAN sync or device-pairing feature was restored. Runtime verification
+remains owner-run.
 
 Assignments are independent of timed meeting parts. Running timer behavior remains
 unchanged. Local assignment schedules must not depend on importing a timer program.
@@ -38,6 +39,13 @@ archives, clearing new schedule records when restoring an archive without them.
 The old v0.0.6 app cannot read schema 10 or v3 backups. Retain a pre-update backup
 for recovery testing; automatic database downgrade is not provided. Keep device
 rollout pending until upgrade, failed-write rollback and restore checks pass.
+
+The received-schedule slice adds migration 11 and backup format v4. Its table is
+independent of local publishers and assignments. Backup v4 retains both stores;
+v1/v2/v3 restore clears received records. Receipt tokens prevent stale update or
+delete confirmations, including deletion/reimport of the same source revision.
+This JavaScript/SQLite slice requires a full app reload, with no native addition.
+See the [received-schedule plan](../superpowers/plans/2026-12-04-received-schedules.md).
 
 ## References
 

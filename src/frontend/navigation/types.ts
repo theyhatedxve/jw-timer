@@ -30,6 +30,9 @@ export type RootStackParamList = {
   EditProfile: undefined;
   AssignedTasks: undefined;
   AssignmentPublishers: undefined;
+  AssignmentPreview: { meetingType: 'midweek' | 'weekend'; meetingDate: string };
+  ReceivedSchedules: undefined;
+  ReceivedScheduleDetail: { scheduleId: string };
   PracticeTimer: TimerProgramRequest | undefined;
   Diagnostics: undefined;
   MeetingEditor: {

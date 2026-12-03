@@ -1,7 +1,7 @@
 # Assigned Tasks Feature Plan
 
 Date: 2026-12-03
-Status: Local Assignment screen implementation prepared; owner verification pending.
+Status: All planned flows implemented in source; owner reported completing stage checks. Release verification remains pending.
 
 ## Purpose
 
@@ -162,8 +162,39 @@ Migration 10 adds task schedules without modifying applied migrations. Backup
 format v3 includes them, while v1/v2 restore remains supported. No new dependency
 or release metadata change is required for this slice.
 
-Preview/image export, schedule-file sharing/import, and Received Schedules remain
-planned. The full feature is not complete. See the
+The second slice adds Preview, Save Image and Share Image for the selected saved
+meeting. Save and preview first persists pending edits. A local Android module
+measures all six rows into a full PNG, shown identically in the preview and export.
+Save uses Android's document picker; Share uses a narrowly scoped content URI and
+retained share copy. A native rebuild is required; no database migration or new
+npm dependency is introduced. See the [image preview implementation plan](superpowers/plans/2026-12-04-assignment-image-preview.md).
+
+The third slice adds Share schedule file from the Assignment screen, using
+`.jwtschedule` UTF-8 JSON for the selected saved meeting only. Each share attempt
+saves a new revision so publisher/profile renames can be shared as newer content.
+The existing native scoped-file transport handles JSON and PNG without changing
+the schema, backup format or dependencies. A native rebuild is required for the
+new share method. See [file format](SCHEDULE_FILE_FORMAT.md) and
+[export implementation plan](superpowers/plans/2026-12-04-schedule-file-sharing.md).
+
+The fourth slice adds Settings > Received schedules, available without profile
+setup, and a secondary Assignment screen entry. Imports use the existing file
+picker and strict version-1 codec, with full review before writing. Received copies
+are view-only, stored independently, and deletable with confirmation. Duplicate
+files are skipped; older or equal-revision conflicting files are rejected. Newer
+revisions require full current/incoming review and confirmed replacement. Receipt
+tokens guard stale confirmation/delete operations inside transactions.
+
+Migration 11 adds received storage without changing applied migrations. Backup v4
+includes received copies, while v1/v2/v3 restores clear them. Import creates no
+publishers, local assignments or cooldown entries. This slice requires no native
+module or dependency addition. See the
+[received implementation plan](superpowers/plans/2026-12-04-received-schedules.md).
+
+The agreed flows now have source implementations. The owner reported completing
+the previous verification handoff; individual command/device results were not
+independently inspected. Signed release-APK readiness remains unverified. See the
+[release checklist and draft notes](ASSIGNMENT_RELEASE_CHECKLIST.md), the
 [implementation plan](superpowers/plans/2026-12-03-assignment-screen.md) and
 [UI handoff](ASSIGNMENT_SCREEN_UI.md). Tests, typecheck, build and rendered device
 verification remain owner-run; prepared source is not runtime proof.

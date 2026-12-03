@@ -9,6 +9,7 @@ import { readMeetingForBackup } from './meetingRepository';
 import {
   readTaskSchedules, validateStoredTaskSchedules, clearTaskSchedules, restoreTaskSchedules,
 } from './assignmentRepository';
+import { readReceivedSchedules, clearReceivedSchedules, restoreReceivedSchedules } from './receivedScheduleRepository';
 import {
   readPublisherForBackup,
   decodeDutyForBackup,
@@ -147,10 +148,12 @@ function validateData(db: SQLiteDatabase): void {
 
   duties.forEach(decodeDutyForBackup);
   validateStoredTaskSchedules(db);
+  readReceivedSchedules(db);
 }
 
 function restoreToken(db: SQLiteDatabase): string {
-  return JSON.stringify({ tables: readTables(db), sync: syncRestoreToken(db), taskSchedules: readTaskSchedules(db) });
+  return JSON.stringify({ tables: readTables(db), sync: syncRestoreToken(db),
+    taskSchedules: readTaskSchedules(db), receivedSchedules: readReceivedSchedules(db) });
 }
 
 function replaceRows(
@@ -158,6 +161,7 @@ function replaceRows(
   archive: BackupArchive,
 ): void {
   clearTaskSchedules(db);
+  clearReceivedSchedules(db);
   for (const table of [...BACKUP_TABLES].reverse()) {
     if (table === 'app_preferences') {
       db.runSync(
@@ -216,13 +220,14 @@ export function createBackupRepository(
 
       archive = decodeBackup(JSON.stringify({
         format: 'jw-timer-backup',
-        version: 3,
+        version: 4,
         schema: 8,
         createdAt: Date.now(),
         migrations: migrationRows(db),
         tables: readTables(db),
         syncDrafts: captureSyncDrafts(db),
         taskSchedules: readTaskSchedules(db),
+        receivedSchedules: readReceivedSchedules(db),
       }));
     });
 
@@ -261,6 +266,7 @@ export function createBackupRepository(
         replaceRows(staged, archive);
         restoreSyncDrafts(staged, archive.syncDrafts ?? []);
         restoreTaskSchedules(staged, archive.taskSchedules ?? []);
+        restoreReceivedSchedules(staged, archive.receivedSchedules ?? []);
         validateData(staged);
       });
     } finally {
@@ -279,6 +285,7 @@ export function createBackupRepository(
         archive.tables.local_part_assignments.length +
         archive.tables.local_meeting_duties.length +
         archive.tables.legacy_part_assignments_v6.length,
+      receivedSchedules: archive.receivedSchedules?.length ?? 0,
     };
   },
 
@@ -295,6 +302,7 @@ export function createBackupRepository(
       replaceRows(db, archive);
       restoreSyncDrafts(db, archive.syncDrafts ?? []);
       restoreTaskSchedules(db, archive.taskSchedules ?? []);
+      restoreReceivedSchedules(db, archive.receivedSchedules ?? []);
       validateData(db);
     });
   },

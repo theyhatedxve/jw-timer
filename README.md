@@ -30,8 +30,24 @@ The source checkout adds **Congregation profile > Assigned tasks** for local
 publisher management and six task slots per dated Midweek or Weekend meeting.
 Assignments enforce a seven-day cooldown and recommend task rotation.
 This work is not included in the linked v0.0.6 release and awaits owner verification.
-Preview images and importable schedule-file sharing are planned next; see
-[the feature plan](docs/ASSIGNED_TASKS_FEATURE_PLAN.md).
+Open **Preview** after saving, or **Save and preview** with pending changes.
+The preview includes the selected meeting date/type and all six tasks.
+**Save Image** saves a PNG to a location chosen through Android's file picker;
+**Share Image** opens Android Share for Messenger or another installed app.
+**Share schedule file** saves the selected meeting and opens Android Share with
+a versioned `.jwtschedule` file containing only that meeting's assigned names.
+Pending edits use **Save and share schedule file**. Every attempt reserves a new
+revision, including exports after publisher renames.
+A native rebuild is required for image export and schedule-file sharing in this
+checkout. Recipients can save the attachment to Files, then open
+**Settings > Received schedules > Import schedule file**. Review all six tasks
+before confirming. Received copies are view-only and can be deleted locally.
+Newer revisions require replacement confirmation; duplicate, older and conflicting
+files cannot silently overwrite the saved copy. Congregation setup is not required
+for received schedules. This import slice uses existing native dependencies.
+See
+[the feature plan](docs/ASSIGNED_TASKS_FEATURE_PLAN.md) and
+[file format](docs/SCHEDULE_FILE_FORMAT.md).
 
 ### Live Meeting Timer & 12-Hour Finish Tracking
 - **Deliberate operator control**: Every part waits for an explicit **Start** or **Resume**—timers never auto-advance at zero.

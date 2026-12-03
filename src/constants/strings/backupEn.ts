@@ -17,15 +17,16 @@ export const backupEn = {
   guidance:
     'Use a long, unique password of 12–128 characters. Lost passwords cannot be recovered. Choose local storage; selected storage apps may sync files online.',
   replacement:
-    'Restore replaces the current profile, meetings, publishers, and assignments. Current records absent from the backup will be removed. Published sync content returns as drafts in a fresh congregation scope. Publishing and device permissions need explicit reapproval.',
+    'Restore replaces the current profile, meetings, publishers, assignments, and received schedules. Current records absent from the backup will be removed. Published sync content returns as drafts in a fresh congregation scope. Publishing and device permissions need explicit reapproval.',
   summary: (
     meetings: number,
     publishers: number,
     assignments: number,
     historicalRows: number,
+    receivedSchedules: number,
   ): string =>
     `${meetings} meetings\n${publishers} publishers\n` +
-    `${assignments} assigned duties\n${historicalRows} historical rows`,
+    `${assignments} assigned duties\n${receivedSchedules} received schedules\n${historicalRows} historical rows`,
   errors: {
     invalid:
       'Backup operation failed. Check the password, file, available storage, and app version.',

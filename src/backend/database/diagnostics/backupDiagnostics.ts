@@ -8,7 +8,10 @@ import {
 import { createBackupRepository } from '../repositories/backupRepository';
 import { createMeetingRepository } from '../repositories/meetingRepository';
 import { createAssignmentRepository } from '../repositories/assignmentRepository';
-import { emptyTaskAssignments } from '../../domain/assignments/assignments';
+import { createReceivedScheduleRepository } from '../repositories/receivedScheduleRepository';
+import { classifyReceivedImport } from '../../domain/assignments/receivedSchedule';
+import { decodeScheduleFile } from '../../domain/assignments/scheduleFile';
+import { emptyTaskAssignments, validateTaskSchedule } from '../../domain/assignments/assignments';
 import { backupCrypto } from '../../files/backupCrypto';
 
 import {
@@ -436,6 +439,19 @@ export async function runBackupChecks():
           'Upgrade changed an existing publisher.');
         requireCondition(createAssignmentRepository(() => upgrade).listHistory().length === 0,
           'Upgrade did not create empty assignment storage.');
+        const local = validateTaskSchedule(createAssignmentRepository(() => upgrade).saveSchedule({ meetingType: 'midweek', meetingDate: '2026-12-09',
+          assignments: { ...emptyTaskAssignments(), timer: publisherId } }, null));
+        const versionTenHistory = JSON.stringify(upgrade.getAllSync('SELECT * FROM schema_migrations ORDER BY version'));
+        const receivedMigration = APP_SCHEMA_MIGRATIONS.find(value => value.version === 11);
+        if (!receivedMigration) throw new Error('Received schedule migration missing.');
+        upgrade.withTransactionSync(() => {
+          upgrade.execSync(receivedMigration.sql);
+          upgrade.runSync('INSERT INTO schema_migrations VALUES (?, ?, 1)', receivedMigration.version, migrationChecksum(receivedMigration.sql));
+        });
+        requireCondition(JSON.stringify(upgrade.getAllSync('SELECT * FROM schema_migrations WHERE version <= 10 ORDER BY version')) === versionTenHistory &&
+          JSON.stringify(createAssignmentRepository(() => upgrade).listHistory()) === JSON.stringify([local]) &&
+          createReceivedScheduleRepository(() => upgrade).list().length === 0,
+          'Schema 11 upgrade changed applied history or owned assignments.');
       } finally { upgrade.closeSync(); }
     });
     await check('Assignment transactions, cooldown, backup and legacy restore', () => {
@@ -475,7 +491,7 @@ export async function runBackupChecks():
       // Deactivation does not prevent saving existing historical assignments unchanged.
       assignments.saveSchedule(second, second.revision);
       const taskBackup = repository.capture();
-      requireCondition(taskBackup.version === 3 && taskBackup.taskSchedules?.length === 2,
+      requireCondition(taskBackup.version === 4 && taskBackup.taskSchedules?.length === 2,
         'Assignment snapshots missing from backup.');
       repository.prepare(taskBackup);
       const beforeInvalidRestore = repository.token();
@@ -491,8 +507,9 @@ export async function runBackupChecks():
       repository.restore(taskBackup, repository.token());
       requireCondition(assignments.listHistory().length === 2 && !assignments.listPublishers()
         .find(value => value.id === publisherId)?.isActive, 'Assignment backup round trip failed.');
-      const { taskSchedules: omitted, ...legacy } = initial;
+      const { taskSchedules: omitted, receivedSchedules: omittedReceived, ...legacy } = initial;
       void omitted;
+      void omittedReceived;
       repository.restore(decodeBackup(JSON.stringify({ ...legacy, version: 2 })), repository.token());
       requireCondition(assignments.listHistory().length === 0, 'Legacy restore did not clear new assignment records.');
       repository.restore(taskBackup, repository.token());
@@ -500,6 +517,81 @@ export async function runBackupChecks():
       void omittedDrafts;
       repository.restore(decodeBackup(JSON.stringify({ ...versionOne, version: 1 })), repository.token());
       requireCondition(assignments.listHistory().length === 0, 'Version 1 restore retained new assignment records.');
+    });
+    await check('Received schedules stay isolated, revision guarded and compatible with backups', () => {
+      const received = createReceivedScheduleRepository(() => db);
+      const assignments = createAssignmentRepository(() => db);
+      const localSchedule = validateTaskSchedule(assignments.saveSchedule({ meetingType: 'midweek', meetingDate: '2026-12-09',
+        assignments: { ...emptyTaskAssignments(), timer: publisherId } }, null));
+      const initial = repository.capture();
+      requireCondition(initial.taskSchedules?.length === 1 &&
+        JSON.stringify(initial.taskSchedules[0]) === JSON.stringify(localSchedule),
+        'Received diagnostic must start with a nonempty owned assignment schedule.');
+      const owned = () => JSON.stringify({ publishers: repository.capture().tables.local_publishers,
+        tasks: repository.capture().taskSchedules });
+      const ownedBefore = owned();
+      const incoming = decodeScheduleFile(JSON.stringify({ format: 'jw-timer-schedule', version: 1,
+        scheduleId: 'e'.repeat(32), revision: 1, congregationName: 'Received Congregation',
+        meetingType: 'midweek', meetingDate: '2026-12-09', assignments: { ...emptyTaskAssignments(), timer: 'External Publisher' } }));
+      const first = received.commit(incoming, null);
+      const unchanged = repository.token();
+      const rejectUnchanged = (operation: () => unknown) => {
+        let rejected = false;
+        try { operation(); } catch { rejected = true; }
+        requireCondition(rejected && repository.token() === unchanged, 'Rejected import changed records.');
+      };
+      requireCondition(classifyReceivedImport(incoming, first) === 'duplicate', 'Duplicate snapshot classification failed.');
+      rejectUnchanged(() => received.commit(incoming, first.token));
+      rejectUnchanged(() => received.commit({ ...incoming, congregationName: 'Conflicting same revision' }, first.token));
+      rejectUnchanged(() => received.commit({ ...incoming, revision: 2 }, null));
+      db.execSync(`CREATE TEMP TRIGGER received_import_abort BEFORE INSERT ON local_received_schedules
+        BEGIN SELECT RAISE(ABORT, 'EXPECTED_RECEIVED_ABORT'); END;`);
+      try { rejectUnchanged(() => received.commit({ ...incoming, revision: 2 }, first.token)); }
+      finally { db.execSync('DROP TRIGGER IF EXISTS received_import_abort'); }
+      const second = received.commit({ ...incoming, revision: 2, congregationName: 'Updated received name' }, first.token);
+      let staleDelete = false;
+      try { received.delete(first); } catch { staleDelete = true; }
+      requireCondition(staleDelete && received.get(incoming.scheduleId)?.token === second.token, 'Stale deletion removed a newer copy.');
+      let olderRejected = false;
+      try { received.commit(incoming, second.token); } catch { olderRejected = true; }
+      requireCondition(olderRejected && owned() === ownedBefore, 'Received updates changed local publishers or assignments.');
+      received.delete(second);
+      const reimported = received.commit(second.schedule, null);
+      const afterReimport = repository.token();
+      let oldReceiptDeleteRejected = false;
+      try { received.delete(second); } catch { oldReceiptDeleteRejected = true; }
+      let oldPreviewRejected = false;
+      try { received.commit({ ...second.schedule, revision: 3 }, second.token); }
+      catch { oldPreviewRejected = true; }
+      requireCondition(reimported.schedule.revision === second.schedule.revision && reimported.token !== second.token &&
+        oldReceiptDeleteRejected && oldPreviewRejected && repository.token() === afterReimport && owned() === ownedBefore,
+        'Delete and reimport of the same revision reused a stale receipt or changed local assignments.');
+      const captured = repository.capture();
+      requireCondition(captured.version === 4 && captured.receivedSchedules?.length === 1 &&
+        repository.prepare(captured).receivedSchedules === 1, 'Backup v4 omitted received schedules.');
+      received.delete(reimported);
+      requireCondition(received.list().length === 0 && owned() === ownedBefore, 'Received deletion changed local records.');
+      repository.restore(captured, repository.token());
+      requireCondition(received.get(incoming.scheduleId)?.schedule.revision === 2 &&
+        JSON.stringify(assignments.listHistory()) === JSON.stringify([localSchedule]) && owned() === ownedBefore,
+        'Received backup round trip failed or changed the nonempty owned assignment schedule.');
+      const { receivedSchedules: omittedReceived, ...versionThree } = captured;
+      void omittedReceived;
+      repository.restore(decodeBackup(JSON.stringify({ ...versionThree, version: 3 })), repository.token());
+      requireCondition(received.list().length === 0 &&
+        JSON.stringify(assignments.listHistory()) === JSON.stringify([localSchedule]) && owned() === ownedBefore,
+        'Version 3 restore retained received schedules or changed the nonempty owned assignment schedule.');
+      const { receivedSchedules: omittedInitialReceived, taskSchedules: omittedTasks, ...versionTwo } = initial;
+      void omittedInitialReceived;
+      void omittedTasks;
+      repository.restore(captured, repository.token());
+      repository.restore(decodeBackup(JSON.stringify({ ...versionTwo, version: 2 })), repository.token());
+      requireCondition(received.list().length === 0, 'Version 2 restore retained received schedules.');
+      const { syncDrafts: omittedSync, ...versionOne } = versionTwo;
+      void omittedSync;
+      repository.restore(captured, repository.token());
+      repository.restore(decodeBackup(JSON.stringify({ ...versionOne, version: 1 })), repository.token());
+      requireCondition(received.list().length === 0, 'Version 1 restore retained received schedules.');
     });
   } catch {
     results.push({

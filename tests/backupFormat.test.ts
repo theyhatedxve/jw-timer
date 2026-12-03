@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { emptyTaskAssignments } from '../src/backend/domain/assignments/assignments';
+import { MAX_RECEIVED_SCHEDULES } from '../src/backend/domain/assignments/receivedSchedule';
 
 import {
   BACKUP_TABLES,
@@ -25,6 +26,23 @@ function archive() {
     tables,
   };
 }
+
+test('version 4 backs up bounded received snapshots independently of local task schedules', () => {
+  const received = { token: 'c'.repeat(32), receivedAt: 1, schedule: {
+    format: 'jw-timer-schedule', version: 1, scheduleId: 'd'.repeat(32), revision: 2,
+    congregationName: 'Received Congregation', meetingType: 'weekend', meetingDate: '2026-12-13',
+    assignments: { ...emptyTaskAssignments(), timer: 'Received name' },
+  } };
+  const value = { ...archive(), version: 4, syncDrafts: [], taskSchedules: [], receivedSchedules: [received] };
+  assert.deepEqual(decodeBackup(JSON.stringify(value)).receivedSchedules, [received]);
+  for (const receivedSchedules of [undefined, null, {}, [null], [received, received],
+    [received, { ...received, schedule: { ...received.schedule, scheduleId: 'e'.repeat(32) } }],
+    [{ ...received, receivedAt: -1 }], [{ ...received, token: 'invalid' }],
+    [{ ...received, schedule: { ...received.schedule, assignments: { ...received.schedule.assignments, timer: '' } } }],
+    Array.from({ length: MAX_RECEIVED_SCHEDULES + 1 }, () => received),
+  ]) assert.throws(() => decodeBackup(JSON.stringify({ ...value, receivedSchedules })));
+  assert.throws(() => decodeBackup(JSON.stringify({ ...value, version: 3 })));
+});
 
 test('version 3 carries dated task schedules while legacy formats cannot carry them', () => {
   const task = { id: 'b'.repeat(32), meetingType: 'midweek', meetingDate: '2026-12-09',
@@ -74,7 +92,7 @@ test('rejects malformed JSON', () => {
 });
 
 test('rejects unsupported archive and database versions', () => {
-  for (const change of [{ version: 0 }, { version: 4 }, { schema: 9 }]) {
+  for (const change of [{ version: 0 }, { version: 5 }, { schema: 9 }]) {
     assert.throws(() =>
       decodeBackup(JSON.stringify({ ...archive(), ...change })),
     );

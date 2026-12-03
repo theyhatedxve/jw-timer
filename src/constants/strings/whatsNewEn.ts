@@ -6,6 +6,12 @@ export const whatsNewEn = {
   saveError: 'Your choice could not be saved. Try again, or close for now; this notice may appear next launch.',
   // Add a release entry when shipping a new version. Never show old notes as a new release.
   releases: {
+    '0.0.7': [
+      { title: 'Assign meeting tasks', body: 'Open Assigned tasks from your congregation profile. Assign two microphone servers, Timer, Adjuster, Laptop Operator and Amplifier/Sounds Operator for each dated meeting.' },
+      { title: 'Share the work fairly', body: 'A seven-day cooldown applies across Midweek and Weekend meetings. Task recommendations encourage rotation while allowing previous tasks after the cooldown.' },
+      { title: 'Preview and share images', body: 'Preview all six tasks, save a complete PNG, or share the image through another app.' },
+      { title: 'Send and receive schedules', body: 'Share a schedule file and import view-only copies in Settings > Received schedules. Review newer updates before replacing a copy; assignment records are included in encrypted backups.' },
+    ],
     '0.0.6': [
       { title: '12-hour finish times', body: 'Estimated Finish locks at start in 12-hour AM/PM format and adjusts only when durations are edited. Estimated Running Finish Time tracks idle time, pauses, and overtime while keeping undertime Next steady.' },
       { title: 'Clearer Timer layout', body: 'Promoted schedule and finish times directly under Next part, with Presentation controls grouped cleanly below.' },

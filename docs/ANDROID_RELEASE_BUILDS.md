@@ -8,14 +8,14 @@ The app display name is **JW Timer**, replacing **JW Timer Prototype**. The Andr
 
 Keep the Android package `com.jwtimer.feasibility` and the existing permanent signing key. Do not let EAS generate a replacement key: it would prevent updates over existing installs.
 
-Version 0.0.5 uses Android version code 5. EAS reads versions from `app.config.ts`; automatic version increments are disabled. Future releases need a higher version code. Keep the generated local `android/app/build.gradle` version aligned.
+The prepared source metadata is version 0.0.7 with Android version code 7. EAS reads versions from `app.config.ts`; automatic version increments are disabled. Future releases need a higher version code. Keep the generated local `android/app/build.gradle` version aligned. The assignment release is tracked in [the release checklist](ASSIGNMENT_RELEASE_CHECKLIST.md); signed APK verification and publication remain pending.
 
 ## 1. Link the Expo project
 
 Run from the active source checkout:
 
 ```powershell
-cd "D:\App Project to build\JW-Timer"
+cd "D:\App-Project-to-build\JW-Timer"
 npx.cmd eas-cli@latest login
 npx.cmd eas-cli@latest init
 ```
@@ -123,7 +123,7 @@ Run EAS from the project root, not the Android folder. If EAS reports that `cred
 Windows PowerShell's `Set-Content -Encoding UTF8` can add a UTF-8 BOM. A BOM was confirmed during setup and caused EAS to reject otherwise valid JSON. Step 2 uses BOM-free UTF-8. To repair an existing file without printing its contents:
 
 ```powershell
-cd "D:\App Project to build\JW-Timer"
+cd "D:\App-Project-to-build\JW-Timer"
 $credentialsPath = Join-Path $PWD.Path 'credentials.json'
 [System.IO.File]::WriteAllText(
     $credentialsPath,

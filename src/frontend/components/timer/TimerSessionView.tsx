@@ -154,93 +154,128 @@ export default function TimerSessionView(model: Model) {
             <TimerControls model={model} />
 
             {!model.fullscreen && showCountdown && next ? (
-              <View className="gap-app-small">
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={text.chooseTimer + '. ' + next.title}
-                  accessibilityState={{ disabled: model.locked || model.timer.status === 'running' }}
-                  disabled={model.locked || model.timer.status === 'running'}
-                  onPress={() => model.selectPart(model.timer.partIndex + 1)}
-                  className="min-h-app-touch flex-row items-center gap-app-medium rounded-app-card border border-app-divider bg-app-surface p-app-medium active:opacity-75 disabled:opacity-50"
-                >
-                  <View className="flex-1 gap-app-small">
-                    <Text className="text-sm font-bold text-app-text">{presentation.next}</Text>
-                    <Text className="text-app-body text-app-text">{next.title}</Text>
-                    <Text className="text-sm text-app-secondary">
-                      {next.durationLabel}{' · '}
-                      {(model.timer.partElapsedMs?.[model.timer.partIndex + 1] ?? 0) > 0
-                        ? presentation.savedPart : presentation.nextReady}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={text.chooseTimer + '. ' + next.title}
+                accessibilityState={{ disabled: model.locked || model.timer.status === 'running' }}
+                disabled={model.locked || model.timer.status === 'running'}
+                onPress={() => model.selectPart(model.timer.partIndex + 1)}
+                className="min-h-app-touch flex-row items-center gap-app-medium rounded-app-card border border-app-divider bg-app-surface p-app-medium active:opacity-75 disabled:opacity-50"
+              >
+                <View className="flex-1 gap-1">
+                  <View className="flex-row flex-wrap items-center justify-between gap-app-small">
+                    <Text className="text-xs font-semibold uppercase tracking-wide text-app-secondary">
+                      {presentation.next}
                     </Text>
+                    <View className="rounded-full bg-app-raised px-2.5 py-0.5">
+                      <Text className="text-xs font-semibold tabular-nums text-app-text">
+                        {next.durationLabel}
+                      </Text>
+                    </View>
                   </View>
-                  <AppIcon name="chevronRight" color={palette.secondary} size={20} />
-                </Pressable>
-              </View>
+                  <Text className="text-app-body font-bold text-app-text">{next.title}</Text>
+                  <Text className="text-xs text-app-secondary">
+                    {(model.timer.partElapsedMs?.[model.timer.partIndex + 1] ?? 0) > 0
+                      ? presentation.savedPart : presentation.nextReady}
+                  </Text>
+                </View>
+                <AppIcon name="chevronRight" color={palette.secondary} size={20} />
+              </Pressable>
             ) : null}
 
             {!model.fullscreen ? (
               <View className="gap-app-large pt-app-small">
+                <View className="gap-app-medium rounded-app-card bg-app-selection p-app-large">
+                  <View className="gap-1">
+                    <View className="flex-row flex-wrap items-center justify-between gap-app-small">
+                      <View className="flex-row items-center gap-app-small">
+                        <AppIcon name="clock" color={palette.onSelection} size={18} />
+                        <Text className="text-sm font-semibold text-app-onSelection">{text.fixedFinish}</Text>
+                      </View>
+                      <Text className="text-xs text-app-secondary">{agenda.timezone}</Text>
+                    </View>
+                    <Text accessibilityLiveRegion="none" className="text-app-title font-bold tabular-nums text-app-text">
+                      {agenda.fixedFinish}
+                    </Text>
+                  </View>
+
+                  <View className="flex-row flex-wrap gap-app-medium border-t border-app-divider pt-app-medium">
+                    <View className="min-w-app-stat flex-1 gap-1">
+                      <Text className="text-xs font-medium text-app-secondary">{text.estimatedFinish}</Text>
+                      <Text accessibilityLiveRegion="none" className="text-app-body font-bold tabular-nums text-app-text">
+                        {agenda.estimatedFinish}
+                      </Text>
+                    </View>
+                    <View className="min-w-app-stat flex-1 gap-1">
+                      <Text className="text-xs font-medium text-app-secondary">{text.currentTime}</Text>
+                      <Text accessibilityLiveRegion="none" className="text-app-body font-bold tabular-nums text-app-text">
+                        {agenda.clock}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Text className="text-xs text-app-secondary">{agenda.estimateNote}</Text>
+                </View>
+
                 <View className="gap-app-small">
-                  <Text accessibilityRole="header" className="text-app-body font-bold text-app-text">{presentation.displayHeading}</Text>
+                  <Text
+                    accessibilityRole="header"
+                    className="px-1 text-xs font-semibold uppercase tracking-wide text-app-secondary"
+                  >
+                    {presentation.displayHeading}
+                  </Text>
                   <View className="overflow-hidden rounded-app-card border border-app-divider bg-app-surface">
                     <TutorialTarget id="timer-fullscreen">
-                    <Pressable accessibilityRole="button" accessibilityLabel={presentation.enterFullscreen}
-                      accessibilityState={{ disabled: model.locked }} disabled={model.locked}
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={presentation.enterFullscreen}
+                      accessibilityState={{ disabled: model.locked }}
+                      disabled={model.locked}
                       onPress={model.toggleFullscreen}
-                      className="min-h-app-touch flex-row items-center gap-app-medium p-app-medium active:opacity-75 disabled:opacity-50">
+                      className="min-h-app-touch flex-row items-center gap-app-medium p-app-medium active:opacity-75 disabled:opacity-50"
+                    >
                       <View className="rounded-app-button bg-app-selection p-app-small">
-                        <AppIcon name="fullscreen" color={palette.onSelection} size={24} />
+                        <AppIcon name="fullscreen" color={palette.onSelection} size={20} />
                       </View>
-                      <View className="flex-1 gap-1">
-                        <Text className="text-app-body font-bold text-app-text">{presentation.enterFullscreen}</Text>
-                        <Text className="text-sm text-app-secondary">{presentation.fullscreenDescription}</Text>
+                      <View className="flex-1 gap-0.5">
+                        <Text className="text-app-body font-semibold text-app-text">{presentation.enterFullscreen}</Text>
+                        <Text className="text-xs text-app-secondary">{presentation.fullscreenDescription}</Text>
                       </View>
                       <AppIcon name="chevronRight" color={palette.secondary} size={20} />
                     </Pressable>
                     </TutorialTarget>
                     <View className="flex-row flex-wrap items-center gap-app-medium border-t border-app-divider p-app-medium">
-                      <View className="min-w-app-stat flex-1 gap-1">
+                      <View className="min-w-app-stat flex-1 gap-0.5">
                         <Text className="text-app-body font-semibold text-app-text">{text.keepAwake}</Text>
-                        <Text className="text-sm text-app-secondary">{presentation.awakeDescription}</Text>
+                        <Text className="text-xs text-app-secondary">{presentation.awakeDescription}</Text>
                       </View>
-                      <Switch accessibilityLabel={text.keepAwake} value={model.keepAwake} onValueChange={model.setKeepAwake}
-                        trackColor={{ false: palette.border, true: palette.brand }} thumbColor={palette.surface} />
+                      <Switch
+                        accessibilityLabel={text.keepAwake}
+                        value={model.keepAwake}
+                        onValueChange={model.setKeepAwake}
+                        trackColor={{ false: palette.border, true: palette.brand }}
+                        thumbColor={palette.surface}
+                      />
                     </View>
                   </View>
                 </View>
 
-                <View className="gap-app-small rounded-app-card bg-app-selection p-app-large">
-                  <View className="flex-row items-center gap-app-small">
-                    <AppIcon name="clock" color={palette.onSelection} size={20} />
-                    <Text className="flex-1 text-app-body font-semibold text-app-onSelection">{text.fixedFinish}</Text>
-                  </View>
-                  <Text accessibilityLiveRegion="none" className="text-app-title font-bold tabular-nums text-app-text">{agenda.fixedFinish}</Text>
-                  <Text className="text-sm text-app-secondary">{agenda.estimateNote}</Text>
-                  <View className="gap-app-small border-t border-app-divider pt-app-medium">
-                    <View className="flex-row flex-wrap items-center justify-between gap-app-small">
-                      <Text className="text-sm text-app-secondary">{text.estimatedFinish}</Text>
-                      <Text accessibilityLiveRegion="none" className="text-app-body font-semibold tabular-nums text-app-text">{agenda.estimatedFinish}</Text>
-                    </View>
-                    <View className="flex-row flex-wrap items-center justify-between gap-app-small">
-                      <Text className="text-sm text-app-secondary">{text.currentTime}</Text>
-                      <Text accessibilityLiveRegion="none" className="text-app-body font-semibold tabular-nums text-app-text">{agenda.clock}</Text>
-                    </View>
-                  </View>
-                  <Text className="text-xs text-app-secondary">{agenda.timezone}</Text>
-                </View>
-
-                <View className="gap-app-small border-t border-app-divider">
-                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: showSessionDetails }}
+                <View className="gap-app-small border-t border-app-divider pt-app-small">
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: showSessionDetails }}
                     onPress={() => setShowSessionDetails(value => !value)}
-                    className="min-h-app-touch flex-row items-center gap-app-small py-app-small active:opacity-75">
-                    <AppIcon name="shield" color={palette.secondary} size={18} />
-                    <Text className="flex-1 text-sm font-semibold text-app-secondary">{presentation.sessionDetails}</Text>
-                    <AppIcon name={showSessionDetails ? 'chevronUp' : 'chevronDown'} color={palette.secondary} size={18} />
+                    className="min-h-app-touch flex-row items-center gap-app-small py-app-small active:opacity-75"
+                  >
+                    <AppIcon name="shield" color={palette.secondary} size={16} />
+                    <Text className="flex-1 text-xs font-semibold text-app-secondary">{presentation.sessionDetails}</Text>
+                    <AppIcon name={showSessionDetails ? 'chevronUp' : 'chevronDown'} color={palette.secondary} size={16} />
                   </Pressable>
                   {showSessionDetails ? (
                     <View className="gap-app-small pb-app-medium">
-                      <Text className="text-sm text-app-secondary">{text.snapshotNote}</Text>
+                      <Text className="text-xs text-app-secondary">{text.snapshotNote}</Text>
                       {model.program.meetingId && !model.program.meetingDate ? (
-                        <Text className="text-sm text-app-secondary">{text.legacyMetadata}</Text>
+                        <Text className="text-xs text-app-secondary">{text.legacyMetadata}</Text>
                       ) : null}
                     </View>
                   ) : null}

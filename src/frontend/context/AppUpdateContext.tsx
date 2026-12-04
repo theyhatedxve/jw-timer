@@ -15,7 +15,10 @@ type AvailableUpdate = Extract<UpdateResult, { status: 'available' }>;
 const AppUpdateContext = createContext<{
   readonly checking: boolean;
   readonly availableVersion: string | null;
-  readonly checkForUpdates: () => void;
+  readonly availableUpdate: AvailableUpdate | null;
+  readonly lastResult: UpdateResult | null;
+  readonly checkForUpdates: (options?: { readonly silentAlerts?: boolean }) => void;
+  readonly startUpdate: () => void;
 } | null>(null);
 
 export function AppUpdateProvider({ service, children, automaticChecksEnabled = true, onOpenSettings }: {
@@ -25,7 +28,8 @@ export function AppUpdateProvider({ service, children, automaticChecksEnabled = 
   readonly children: ReactNode;
 }) {
   const [checking, setChecking] = useState(false);
-  const [availableVersion, setAvailableVersion] = useState<string | null>(null);
+  const [availableUpdate, setAvailableUpdate] = useState<AvailableUpdate | null>(null);
+  const [lastResult, setLastResult] = useState<UpdateResult | null>(null);
   const [reminder, setReminder] = useState<AvailableUpdate | null>(null);
   const [offer, setOffer] = useState<AvailableUpdate | null>(null);
   const [phase, setPhase] = useState<UpdateDownloadPhase>('offer');
@@ -44,37 +48,42 @@ export function AppUpdateProvider({ service, children, automaticChecksEnabled = 
   const enabled = automaticChecksEnabled && profile.status === 'ready' &&
     (profile.profile !== null || (onboarding.ok && onboarding.completed));
 
-  const check = useCallback((manual: boolean): void => {
+  const check = useCallback((manual: boolean, silentAlerts = false): void => {
     if (!alive.current || pending.current || activeOffer.current || (!manual && activeReminder.current) || AppState.currentState !== 'active') return;
     const controller = new AbortController();
     pending.current = controller;
     setChecking(true);
     void service.check(manual, controller.signal).then(result => {
       if (controller.signal.aborted || !alive.current || AppState.currentState !== 'active') return;
+      if (result.status !== 'skipped' && result.status !== 'busy') setLastResult(result);
       if (result.status === 'available') {
-        setAvailableVersion(result.version);
+        setAvailableUpdate(result);
         if (manual) {
           activeReminder.current = null;
           setReminder(null);
-          activeOffer.current = result;
-          setOffer(result);
-          setPhase('offer');
-          setNotice(null);
+          if (!silentAlerts) {
+            activeOffer.current = result;
+            setOffer(result);
+            setPhase('offer');
+            setNotice(null);
+          }
         } else {
           activeReminder.current = result;
           setReminder(result);
         }
       } else if (manual && result.status === 'current') {
-        setAvailableVersion(null);
-        Alert.alert(text.currentTitle, text.currentMessage);
+        setAvailableUpdate(null);
+        if (!silentAlerts) Alert.alert(text.currentTitle, text.currentMessage);
       } else if (manual && result.status === 'none') {
-        setAvailableVersion(null);
-        Alert.alert(text.noneTitle, text.noneMessage);
+        setAvailableUpdate(null);
+        if (!silentAlerts) Alert.alert(text.noneTitle, text.noneMessage);
       } else if (manual && result.status === 'unavailable' && result.reason !== 'cancelled') {
-        Alert.alert(text.errorTitle, text.checkErrors[result.reason], [
-          { text: text.close, style: 'cancel' },
-          ...(result.reason === 'configuration' ? [] : [{ text: text.tryAgain, onPress: () => check(true) }]),
-        ]);
+        if (!silentAlerts) {
+          Alert.alert(text.errorTitle, text.checkErrors[result.reason], [
+            { text: text.close, style: 'cancel' },
+            ...(result.reason === 'configuration' ? [] : [{ text: text.tryAgain, onPress: () => check(true) }]),
+          ]);
+        }
       }
     }).finally(() => {
       if (!controller.signal.aborted && alive.current) setChecking(false);
@@ -188,8 +197,27 @@ export function AppUpdateProvider({ service, children, automaticChecksEnabled = 
     onOpenSettings?.();
   }
 
+  function startUpdate() {
+    if (!availableUpdate || activeOffer.current) return;
+    activeReminder.current = null;
+    setReminder(null);
+    activeOffer.current = availableUpdate;
+    setOffer(availableUpdate);
+    setPhase('offer');
+    setNotice(null);
+  }
+
   return (
-    <AppUpdateContext.Provider value={{ checking, availableVersion, checkForUpdates: () => check(true) }}>
+    <AppUpdateContext.Provider
+      value={{
+        checking,
+        availableVersion: availableUpdate?.version ?? null,
+        availableUpdate,
+        lastResult,
+        checkForUpdates: options => check(true, options?.silentAlerts ?? false),
+        startUpdate,
+      }}
+    >
       {children}
       {reminder && !offer ? (
         <AppUpdateReminderDialog

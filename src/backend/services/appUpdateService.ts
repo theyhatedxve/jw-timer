@@ -10,7 +10,7 @@ export interface UpdateAsset {
 }
 
 export type UpdateResult =
-  | { readonly status: 'available'; readonly version: string; readonly asset: UpdateAsset }
+  | { readonly status: 'available'; readonly version: string; readonly asset: UpdateAsset; readonly notes?: string }
   | { readonly status: 'current' | 'none' | 'skipped' | 'busy' }
   | { readonly status: 'unavailable'; readonly reason: UpdateFailureReason };
 
@@ -50,9 +50,14 @@ function releaseResult(value: unknown, installed: string): UpdateResult {
       apk.size > 512 * 1024 * 1024 || typeof apk.digest !== 'string' ||
       !/^sha256:[a-fA-F0-9]{64}$/.test(apk.digest)) return { status: 'unavailable', reason: 'metadata' };
   if (!isNewerVersion(release.tag_name, installed)) return { status: 'current' };
+  const rawNotes = typeof release.body === 'string'
+    ? release.body.replace(/\r\n/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim()
+    : '';
+  const notes = rawNotes ? rawNotes.slice(0, 4000) : undefined;
   return {
     status: 'available',
     version: release.tag_name.replace(/^v/, ''),
+    ...(notes ? { notes } : {}),
     // Never download a URL supplied by a remote payload.
     asset: {
       url: DOWNLOAD_ROOT + encodeURIComponent(release.tag_name) + '/' + encodeURIComponent(apk.name),

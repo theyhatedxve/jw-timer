@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { assignmentService } from '../../backend/services/assignmentService';
 import { TASK_SLOTS, type TaskSlot } from '../../backend/domain/assignments/assignments';
 import { assignmentsEn as text } from '../../constants/strings/assignmentsEn';
-import { receivedSchedulesEn } from '../../constants/strings/receivedSchedulesEn';
+import { homeTheme } from '../../constants/homeTheme';
 import AppScreen from '../components/common/AppScreen';
 import AppButton from '../components/common/AppButton';
 import AppIcon, { type AppIconName } from '../components/common/AppIcon';
@@ -26,7 +26,8 @@ const icons: Record<TaskSlot, AppIconName> = {
 export default function AssignedTasksScreen() {
   const navigation = useNavigation();
   const model = useAssignments();
-  const { palette } = useAppTheme();
+  const { palette, resolved } = useAppTheme();
+  const heroColors = homeTheme[resolved];
   const [dateOpen, setDateOpen] = useState(false);
   const [slot, setSlot] = useState<TaskSlot | null>(null);
 
@@ -41,23 +42,20 @@ export default function AssignedTasksScreen() {
   const names = new Map(publishers.map(person => [person.id, person.displayName]));
   const hasActivePublishers = publishers.some(person => person.isActive);
   const count = TASK_SLOTS.filter(task => model.draft[task.key] !== null).length;
-  const progressPercent: `${number}%` = `${Math.round((count / TASK_SLOTS.length) * 100)}%`;
-  const dateLabel = new Intl.DateTimeFormat('en', {
-    dateStyle: 'full',
-    timeZone: 'UTC',
-  }).format(new Date(model.meetingDate + 'T12:00:00Z'));
+  const meetingInstant = new Date(model.meetingDate + 'T12:00:00Z');
+  const monthShort = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(meetingInstant).toUpperCase();
+  const dayNumber = new Intl.DateTimeFormat('en', { day: 'numeric', timeZone: 'UTC' }).format(meetingInstant);
+  const weekdayLabel = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' }).format(meetingInstant);
+  const monthYearLabel = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(meetingInstant);
+  const dateLabel = `${weekdayLabel}, ${monthShort} ${dayNumber}, ${meetingInstant.getUTCFullYear()}`;
   const selectedTask = TASK_SLOTS.find(task => task.key === slot);
 
   if (!model.profile) {
     return (
       <AppScreen>
         <View className="gap-app-medium rounded-app-card border border-app-divider bg-app-surface p-app-large">
-          <View className="h-10 w-10 items-center justify-center rounded-app-button bg-app-selection">
-            <AppIcon name="profile" color={palette.onSelection} size={20} />
-          </View>
           <Text className="text-app-body text-app-secondary">{text.profileRequired}</Text>
           <AppButton label={text.profileAction} onPress={() => navigation.navigate('EditProfile')} />
-          <AppButton label={receivedSchedulesEn.title} onPress={() => navigation.navigate('ReceivedSchedules')} variant="secondary" />
         </View>
       </AppScreen>
     );
@@ -66,11 +64,49 @@ export default function AssignedTasksScreen() {
   return (
     <>
       <AppScreen>
-        <View className="gap-app-medium rounded-app-card bg-app-selection p-app-medium">
+        <View
+          className="gap-app-medium p-app-medium"
+          style={{
+            backgroundColor: heroColors.hero,
+            borderColor: heroColors.badge,
+            borderWidth: 1,
+            borderRadius: homeTheme.heroRadius,
+          }}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${text.date}: ${dateLabel}`}
+            accessibilityState={{ expanded: dateOpen }}
+            onPress={() => setDateOpen(true)}
+            className="min-h-app-touch flex-row items-center gap-app-medium active:opacity-75"
+          >
+            <View
+              className="h-14 w-14 items-center justify-center rounded-app-button"
+              style={{ backgroundColor: heroColors.badge }}
+            >
+              <Text className="text-xs font-bold tracking-wider" style={{ color: heroColors.accent }}>
+                {monthShort}
+              </Text>
+              <Text className="text-xl font-extrabold leading-6 tabular-nums" style={{ color: heroColors.heroText }}>
+                {dayNumber}
+              </Text>
+            </View>
+            <View className="flex-1 gap-0.5">
+              <Text className="text-xl font-extrabold" style={{ color: heroColors.heroText }}>
+                {weekdayLabel}
+              </Text>
+              <Text className="text-sm font-medium" style={{ color: heroColors.detail }}>
+                {monthYearLabel}
+              </Text>
+            </View>
+            <AppIcon name="chevronDown" color={heroColors.detail} size={20} />
+          </Pressable>
+
           <View
             accessibilityRole="radiogroup"
             accessibilityLabel={text.meetingType}
-            className="flex-row gap-1 rounded-app-button bg-app-surface p-1"
+            className="flex-row gap-1 rounded-full p-1"
+            style={{ backgroundColor: heroColors.badge }}
           >
             {(['midweek', 'weekend'] as const).map(type => {
               const checked = model.meetingType === type;
@@ -78,20 +114,14 @@ export default function AssignedTasksScreen() {
                 <Pressable
                   key={type}
                   accessibilityRole="radio"
-                  accessibilityState={{ checked, disabled: model.sharingFile }}
-                  disabled={model.sharingFile}
+                  accessibilityState={{ checked }}
                   onPress={() => model.changeMeeting(type, model.meetingDate)}
-                  className="min-h-app-touch flex-1 flex-row items-center justify-center gap-app-small rounded-app-button px-app-small active:opacity-75 disabled:opacity-50"
+                  className="min-h-app-touch flex-1 items-center justify-center rounded-full px-3 active:opacity-75"
                   style={{ backgroundColor: checked ? palette.brand : 'transparent' }}
                 >
-                  {checked ? <AppIcon name="check" color={palette.onBrand} size={18} /> : null}
                   <Text
                     className="text-sm font-bold"
-                    style={{
-                      color: checked ? palette.onBrand : palette.text,
-                      flexShrink: 1,
-                      textAlign: 'center',
-                    }}
+                    style={{ color: checked ? palette.onBrand : heroColors.heroText }}
                   >
                     {text[type]}
                   </Text>
@@ -100,40 +130,44 @@ export default function AssignedTasksScreen() {
             })}
           </View>
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${text.date}: ${dateLabel}`}
-            accessibilityState={{ expanded: dateOpen, disabled: model.sharingFile }}
-            disabled={model.sharingFile}
-            onPress={() => setDateOpen(true)}
-            className="min-h-app-touch flex-row items-center gap-app-medium rounded-app-button border border-app-divider bg-app-surface px-app-medium py-3 active:opacity-75 disabled:opacity-50"
+          <View
+            className="flex-row items-center justify-between gap-app-small pt-2"
+            style={{ borderTopWidth: 1, borderTopColor: heroColors.badge }}
           >
-            <View className="h-9 w-9 items-center justify-center rounded-app-button bg-app-selection">
-              <AppIcon name="meetings" color={palette.onSelection} size={18} />
-            </View>
-            <View className="flex-1 gap-0.5">
-              <Text className="text-xs font-semibold text-app-secondary">{text.date}</Text>
-              <Text className="text-app-body font-bold text-app-text">{dateLabel}</Text>
-            </View>
-            <AppIcon name="chevronDown" color={palette.secondary} size={20} />
-          </Pressable>
-
-          <View className="gap-2 pt-1">
-            <View className="flex-row items-center justify-between gap-app-small">
-              <Text accessibilityLiveRegion="polite" className="text-xs font-bold tabular-nums text-app-onSelection">
-                {text.assignedCount(count)}
-              </Text>
-              <Text className="text-xs font-semibold tabular-nums text-app-secondary">
-                {progressPercent}
-              </Text>
-            </View>
             <View
-              accessibilityRole="progressbar"
-              accessibilityValue={{ min: 0, max: TASK_SLOTS.length, now: count }}
-              className="h-1.5 overflow-hidden rounded-full bg-app-surface"
+              accessible
+              accessibilityLiveRegion="polite"
+              accessibilityLabel={text.assignedCount(count)}
+              className="flex-row items-center gap-2"
             >
-              <View className="h-full rounded-full bg-app-brand" style={{ width: progressPercent }} />
+              <View className="flex-row items-center gap-1.5">
+                {TASK_SLOTS.map(task => (
+                  <View
+                    key={task.key}
+                    className="h-2 w-2 rounded-full"
+                    style={{
+                      backgroundColor: model.draft[task.key] ? palette.brand : heroColors.badge,
+                    }}
+                  />
+                ))}
+              </View>
+              <Text className="text-xs font-bold tabular-nums" style={{ color: heroColors.detail }}>
+                {count}/{TASK_SLOTS.length}
+              </Text>
             </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={text.publishers}
+              onPress={() => navigation.navigate('AssignmentPublishers')}
+              className="min-h-app-touch flex-row items-center gap-1.5 px-1 active:opacity-75"
+            >
+              <AppIcon name="profile" color={heroColors.accent} size={15} />
+              <Text className="text-xs font-bold" style={{ color: heroColors.accent }}>
+                {text.publishers}
+              </Text>
+              <AppIcon name="chevronRight" color={heroColors.accent} size={14} />
+            </Pressable>
           </View>
         </View>
 
@@ -148,39 +182,17 @@ export default function AssignedTasksScreen() {
             <Text accessibilityRole="alert" className="text-app-body font-semibold text-app-danger">
               {model.error ?? publisherError}
             </Text>
-            <AppButton label={text.reloadSaved} onPress={model.reloadSaved} disabled={model.sharingFile} variant="secondary" />
+            <AppButton label={text.reloadSaved} onPress={model.reloadSaved} variant="secondary" />
           </View>
         ) : null}
 
         {model.status === 'ready' && !publisherError ? (
-          <View className="gap-app-small">
-            <View className="flex-row items-center justify-between gap-app-small px-1">
-              <Text
-                accessibilityRole="header"
-                className="text-xs font-bold uppercase tracking-wide text-app-secondary"
-              >
-                {text.assignments}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={text.publishers}
-                accessibilityState={{ disabled: model.sharingFile }}
-                disabled={model.sharingFile}
-                onPress={() => navigation.navigate('AssignmentPublishers')}
-                className="min-h-app-touch flex-row items-center gap-1.5 rounded-full bg-app-selection px-3 active:opacity-75 disabled:opacity-50"
-              >
-                <AppIcon name="profile" color={palette.onSelection} size={15} />
-                <Text className="text-xs font-bold text-app-onSelection">{text.publishers}</Text>
-                <AppIcon name="chevronRight" color={palette.onSelection} size={14} />
-              </Pressable>
-            </View>
-
+          <>
             {!hasActivePublishers ? (
               <View className="gap-app-small rounded-app-card border border-app-divider bg-app-surface p-app-medium">
                 <Text className="text-sm text-app-secondary">{text.empty}</Text>
                 <AppButton
                   label={text.publishers}
-                  disabled={model.sharingFile}
                   variant="secondary"
                   onPress={() => navigation.navigate('AssignmentPublishers')}
                 />
@@ -192,6 +204,7 @@ export default function AssignedTasksScreen() {
                 const assignedId = model.draft[task.key];
                 const resolvedName = assignedId ? names.get(assignedId) : undefined;
                 const missing = assignedId !== null && resolvedName === undefined;
+                const assigned = assignedId !== null && !missing;
                 const displayName = assignedId
                   ? resolvedName ?? text.missingPublisher
                   : text.notAssigned;
@@ -201,36 +214,26 @@ export default function AssignedTasksScreen() {
                     key={task.key}
                     accessibilityRole="button"
                     accessibilityLabel={text.choose(task.label, displayName)}
-                    accessibilityState={{ disabled: model.sharingFile }}
-                    disabled={model.sharingFile}
                     onPress={() => setSlot(task.key)}
                     className={
-                      'min-h-app-touch flex-row items-center gap-app-medium px-app-medium py-3.5 active:opacity-75 disabled:opacity-50 ' +
+                      'min-h-app-touch flex-row items-center gap-app-medium px-app-medium py-3 active:opacity-75 ' +
                       (index > 0 ? 'border-t border-app-divider' : '')
                     }
                   >
-                    <View
-                      className="h-10 w-10 items-center justify-center rounded-app-button"
-                      style={{
-                        backgroundColor: assignedId && !missing ? palette.selection : palette.raised,
-                      }}
-                    >
-                      <AppIcon
-                        name={icons[task.key]}
-                        color={assignedId && !missing ? palette.onSelection : palette.secondary}
-                        size={19}
-                      />
-                    </View>
+                    <AppIcon
+                      name={icons[task.key]}
+                      color={assigned ? palette.brand : palette.secondary}
+                      size={19}
+                    />
                     <View className="flex-1 gap-0.5">
-                      <Text className="text-xs font-semibold text-app-secondary">{task.label}</Text>
+                      <Text className="text-xs text-app-secondary">{task.label}</Text>
                       <Text
                         className={
-                          'text-app-body ' +
-                          (missing
-                            ? 'font-semibold text-app-danger'
-                            : assignedId
-                              ? 'font-bold text-app-text'
-                              : 'text-app-secondary')
+                          missing
+                            ? 'text-app-body font-semibold text-app-danger'
+                            : assigned
+                              ? 'text-app-body font-bold text-app-text'
+                              : 'text-sm text-app-secondary'
                         }
                       >
                         {displayName}
@@ -242,11 +245,6 @@ export default function AssignedTasksScreen() {
               })}
             </View>
 
-            <View className="flex-row items-start gap-app-small px-1 pt-1">
-              <AppIcon name="clock" color={palette.secondary} size={14} />
-              <Text className="flex-1 text-xs text-app-secondary">{text.cooldown}</Text>
-            </View>
-
             {model.notice ? (
               <View className="flex-row items-center gap-app-small rounded-app-button bg-app-selection px-app-medium py-3">
                 <AppIcon name="check" color={palette.onSelection} size={18} />
@@ -256,25 +254,20 @@ export default function AssignedTasksScreen() {
               </View>
             ) : null}
 
-            <View className="gap-app-small pt-app-small">
-              <AppButton label={text.save} disabled={!model.dirty || model.sharingFile} onPress={model.save} />
-              <AppButton
-                label={model.dirty || !model.hasSavedSchedule ? text.saveAndPreview : text.preview}
-                onPress={model.openPreview}
-                disabled={model.sharingFile}
-                variant="secondary"
-              />
-              <AppButton
-                label={model.sharingFile ? text.sharingScheduleFile
-                  : model.dirty || !model.hasSavedSchedule ? text.saveAndShareScheduleFile : text.shareScheduleFile}
-                onPress={model.shareScheduleFile}
-                disabled={model.sharingFile}
-                variant="secondary"
-              />
+            <View className="flex-row flex-wrap gap-app-small">
+              <View className="min-w-app-stat flex-1">
+                <AppButton label={text.save} disabled={!model.dirty} onPress={model.save} />
+              </View>
+              <View className="min-w-app-stat flex-1">
+                <AppButton
+                  label={model.dirty || !model.hasSavedSchedule ? text.saveAndPreview : text.preview}
+                  onPress={model.openPreview}
+                  variant="secondary"
+                />
+              </View>
             </View>
-          </View>
+          </>
         ) : null}
-        <AppButton label={receivedSchedulesEn.title} onPress={() => navigation.navigate('ReceivedSchedules')} disabled={model.sharingFile} variant="secondary" />
       </AppScreen>
 
       {dateOpen ? (

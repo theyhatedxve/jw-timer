@@ -4,8 +4,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { assignmentService } from '../../backend/services/assignmentService';
-import type { AssignmentPublisher } from '../../backend/domain/assignments/assignments';
+import {
+  PUBLISHER_STANDINGS,
+  publisherStandingLabel,
+  type AssignmentPublisher,
+  type PublisherStanding,
+} from '../../backend/domain/assignments/assignments';
 import { assignmentsEn as text } from '../../constants/strings/assignmentsEn';
+import { homeTheme } from '../../constants/homeTheme';
 import { spacing } from '../../constants/theme';
 import { useAppTheme } from '../context/AppearanceContext';
 import AppScreen from '../components/common/AppScreen';
@@ -28,11 +34,13 @@ export default function AssignmentPublishersScreen() {
   const [editing, setEditing] = useState<AssignmentPublisher | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [name, setName] = useState('');
+  const [standing, setStanding] = useState<PublisherStanding | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editorError, setEditorError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const { palette } = useAppTheme();
+  const { palette, resolved } = useAppTheme();
+  const heroColors = homeTheme[resolved];
 
   const load = useCallback(() => {
     try {
@@ -66,10 +74,11 @@ export default function AssignmentPublishersScreen() {
     const close = () => {
       setEditorOpen(false);
       setName('');
+      setStanding(null);
       setEditing(null);
       setEditorError(null);
     };
-    if (name === (editing?.displayName ?? '')) {
+    if (name === (editing?.displayName ?? '') && standing === (editing?.standing ?? null)) {
       close();
       return;
     }
@@ -82,6 +91,7 @@ export default function AssignmentPublishersScreen() {
   function openEditor(publisher: AssignmentPublisher | null) {
     setEditing(publisher);
     setName(publisher?.displayName ?? '');
+    setStanding(publisher?.standing ?? null);
     setEditorError(null);
     setNotice(null);
     setEditorOpen(true);
@@ -93,10 +103,12 @@ export default function AssignmentPublishersScreen() {
         ...(editing ? { id: editing.id, revision: editing.revision } : {}),
         displayName: name,
         isActive: editing?.isActive ?? true,
+        standing,
       });
       setEditorOpen(false);
       setEditing(null);
       setName('');
+      setStanding(null);
       load();
       setNotice(text.publisherSaved);
     } catch (failure) {
@@ -120,6 +132,7 @@ export default function AssignmentPublishersScreen() {
             }
             setEditing(latest);
             setName(latest.displayName);
+            setStanding(latest.standing ?? null);
             setEditorError(null);
           } catch (failure) {
             setEditorError(failure instanceof Error ? failure.message : text.error);
@@ -152,6 +165,8 @@ export default function AssignmentPublishersScreen() {
 
   function renderPublisherRow(publisher: AssignmentPublisher, index: number) {
     const active = publisher.isActive;
+    const roleLabel = publisherStandingLabel(publisher.standing);
+    const appointed = publisher.standing === 'elder' || publisher.standing === 'ministerial-servant';
     return (
       <View
         key={publisher.id}
@@ -181,6 +196,14 @@ export default function AssignmentPublishersScreen() {
           >
             {publisher.displayName}
           </Text>
+          {roleLabel ? (
+            <Text
+              className="text-xs font-semibold"
+              style={{ color: active && appointed ? palette.brand : palette.secondary }}
+            >
+              {roleLabel}
+            </Text>
+          ) : null}
           {!active ? (
             <Text className="text-xs text-app-secondary">{text.inactive}</Text>
           ) : null}
@@ -219,30 +242,52 @@ export default function AssignmentPublishersScreen() {
   return (
     <>
       <AppScreen>
-        <View className="gap-app-medium rounded-app-card bg-app-selection p-app-medium">
-          <View className="flex-row items-start gap-app-medium">
-            <View className="h-10 w-10 items-center justify-center rounded-app-button bg-app-surface">
-              <AppIcon name="profile" color={palette.brand} size={20} />
+        <View
+          className="gap-app-medium p-app-large"
+          style={{
+            backgroundColor: heroColors.hero,
+            borderColor: heroColors.badge,
+            borderWidth: 1,
+            borderRadius: homeTheme.heroRadius,
+          }}
+        >
+          <View className="flex-row flex-wrap gap-app-small">
+            <View
+              className="min-w-app-stat flex-1 gap-0.5 rounded-app-button px-3.5 py-3"
+              style={{ backgroundColor: heroColors.badge }}
+            >
+              <Text className="text-xs font-bold uppercase tracking-wide" style={{ color: heroColors.accent }}>
+                {text.available}
+              </Text>
+              <Text className="text-2xl font-extrabold tabular-nums" style={{ color: heroColors.heroText }}>
+                {activeCount}
+              </Text>
             </View>
-            <View className="flex-1 gap-1">
-              <View className="flex-row flex-wrap items-center gap-app-small">
-                <View className="rounded-full bg-app-surface px-2.5 py-0.5">
-                  <Text className="text-xs font-bold tabular-nums text-app-text">
-                    {activeCount} {text.available}
-                  </Text>
-                </View>
-                {inactiveCount > 0 ? (
-                  <View className="rounded-full bg-app-surface px-2.5 py-0.5">
-                    <Text className="text-xs font-semibold tabular-nums text-app-secondary">
-                      {inactiveCount} {text.inactive.split(' · ')[0]}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text className="text-xs text-app-secondary">{text.publisherHint}</Text>
+            <View
+              className="min-w-app-stat flex-1 gap-0.5 rounded-app-button px-3.5 py-3"
+              style={{ backgroundColor: heroColors.badge }}
+            >
+              <Text className="text-xs font-bold uppercase tracking-wide" style={{ color: heroColors.detail }}>
+                {inactiveCount > 0 ? text.inactive.split(' · ')[0] : text.publishers}
+              </Text>
+              <Text className="text-2xl font-extrabold tabular-nums" style={{ color: heroColors.heroText }}>
+                {inactiveCount > 0 ? inactiveCount : publishers.length}
+              </Text>
             </View>
           </View>
-          <AppButton label={text.addPublisher} onPress={() => openEditor(null)} />
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={text.addPublisher}
+            onPress={() => openEditor(null)}
+            className="min-h-app-touch flex-row items-center justify-center gap-app-small rounded-app-button px-app-medium py-3 active:opacity-75"
+            style={{ backgroundColor: palette.brand }}
+          >
+            <AppIcon name="plus" color={palette.onBrand} size={20} />
+            <Text className="text-app-body font-bold" style={{ color: palette.onBrand }}>
+              {text.addPublisher}
+            </Text>
+          </Pressable>
         </View>
 
         {error ? (
@@ -333,62 +378,124 @@ export default function AssignmentPublishersScreen() {
               >
                 <View
                   accessibilityViewIsModal
-                  className="w-full max-w-app-content self-center gap-app-medium rounded-app-card border border-app-border bg-app-surface p-app-large"
+                  className="w-full max-w-app-content self-center overflow-hidden rounded-app-card border border-app-border bg-app-surface"
                 >
-                  <View className="flex-row items-center gap-app-small">
-                    <View className="rounded-app-button bg-app-selection p-app-small">
-                      <AppIcon name="profile" color={palette.onSelection} size={20} />
+                  <View
+                    className="flex-row items-center gap-app-medium px-app-large py-app-medium"
+                    style={{ backgroundColor: heroColors.hero, borderBottomWidth: 1, borderBottomColor: heroColors.badge }}
+                  >
+                    <View
+                      className="h-12 w-12 items-center justify-center rounded-app-button"
+                      style={{ backgroundColor: heroColors.badge }}
+                    >
+                      {name.trim() ? (
+                        <Text className="text-base font-extrabold" style={{ color: heroColors.accent }}>
+                          {initialsFor(name)}
+                        </Text>
+                      ) : (
+                        <AppIcon name="profile" color={heroColors.accent} size={22} />
+                      )}
                     </View>
-                    <Text accessibilityRole="header" className="flex-1 text-xl font-bold text-app-text">
-                      {editing ? text.editPublisher : text.addPublisher}
-                    </Text>
+                    <View className="flex-1 gap-0.5">
+                      <Text accessibilityRole="header" className="text-xl font-extrabold" style={{ color: heroColors.heroText }}>
+                        {editing ? text.editPublisher : text.addPublisher}
+                      </Text>
+                      <Text numberOfLines={1} className="text-xs font-medium" style={{ color: heroColors.detail }}>
+                        {name.trim()
+                          ? (publisherStandingLabel(standing) ? `${name.trim()} · ${publisherStandingLabel(standing)}` : name.trim())
+                          : text.namePlaceholder}
+                      </Text>
+                    </View>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={text.cancel}
                       onPress={closeEditor}
                       className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button active:opacity-75"
                     >
-                      <AppIcon name="close" color={palette.secondary} size={20} />
+                      <AppIcon name="close" color={heroColors.detail} size={20} />
                     </Pressable>
                   </View>
 
-                  <View className="gap-app-small">
-                    <View className="flex-row items-center justify-between gap-app-small">
-                      <Text className="text-sm font-bold text-app-text">{text.name}</Text>
-                      <Text className="text-xs tabular-nums text-app-secondary">
-                        {name.trim().length}/100
-                      </Text>
+                  <View className="gap-app-medium p-app-large">
+                    <View className="gap-app-small">
+                      <View className="flex-row items-center justify-between gap-app-small">
+                        <Text className="text-sm font-bold text-app-text">{text.name}</Text>
+                        <Text className="text-xs font-semibold tabular-nums text-app-secondary">
+                          {name.trim().length}/100
+                        </Text>
+                      </View>
+                      <AppInput
+                        autoFocus
+                        accessibilityLabel={text.name}
+                        placeholder={text.namePlaceholder}
+                        value={name}
+                        onChangeText={setName}
+                        maxLength={100}
+                        autoCapitalize="words"
+                        returnKeyType="done"
+                        onSubmitEditing={save}
+                      />
                     </View>
-                    <AppInput
-                      autoFocus
-                      accessibilityLabel={text.name}
-                      placeholder={text.namePlaceholder}
-                      value={name}
-                      onChangeText={setName}
-                      maxLength={100}
-                      autoCapitalize="words"
-                      returnKeyType="done"
-                      onSubmitEditing={save}
-                    />
-                  </View>
 
-                  {editorError ? (
-                    <Text accessibilityRole="alert" className="text-sm font-semibold text-app-danger">
-                      {editorError}
-                    </Text>
-                  ) : null}
+                    <View className="gap-app-small">
+                      <Text className="text-sm font-bold text-app-text">{text.role}</Text>
+                      <View
+                        accessibilityRole="radiogroup"
+                        accessibilityLabel={text.role}
+                        className="flex-row flex-wrap gap-app-small"
+                      >
+                        {PUBLISHER_STANDINGS.map(option => {
+                          const selected = standing === option.key;
+                          return (
+                            <Pressable
+                              key={option.key}
+                              accessibilityRole="radio"
+                              accessibilityLabel={option.label}
+                              accessibilityState={{ checked: selected }}
+                              onPress={() => setStanding(selected ? null : option.key)}
+                              className="min-h-app-touch flex-row items-center justify-center gap-1.5 rounded-app-button border px-3 py-2 active:opacity-75"
+                              style={{
+                                flexGrow: 1,
+                                minWidth: 132,
+                                backgroundColor: selected ? palette.selection : palette.canvas,
+                                borderColor: selected ? palette.focus : palette.divider,
+                              }}
+                            >
+                              {selected ? <AppIcon name="check" color={palette.onSelection} size={15} /> : null}
+                              <Text
+                                className="text-xs font-bold"
+                                style={{ color: selected ? palette.onSelection : palette.text }}
+                              >
+                                {option.label}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    </View>
 
-                  {editing && editorError ? (
-                    <AppButton label={text.reloadPublisher} variant="secondary" onPress={reloadPublisher} />
-                  ) : null}
+                    {editorError ? (
+                      <Text accessibilityRole="alert" className="text-sm font-semibold text-app-danger">
+                        {editorError}
+                      </Text>
+                    ) : null}
 
-                  <View className="gap-app-small">
-                    <AppButton
-                      label={editing ? text.savePublisher : text.addPublisher}
-                      disabled={!name.trim()}
-                      onPress={save}
-                    />
-                    <AppButton label={text.cancel} variant="secondary" onPress={closeEditor} />
+                    {editing && editorError ? (
+                      <AppButton label={text.reloadPublisher} variant="secondary" onPress={reloadPublisher} />
+                    ) : null}
+
+                    <View className="flex-row flex-wrap gap-app-small pt-1">
+                      <View className="min-w-app-stat flex-1">
+                        <AppButton label={text.cancel} variant="secondary" onPress={closeEditor} />
+                      </View>
+                      <View className="min-w-app-stat flex-1">
+                        <AppButton
+                          label={editing ? text.savePublisher : text.addPublisher}
+                          disabled={!name.trim()}
+                          onPress={save}
+                        />
+                      </View>
+                    </View>
                   </View>
                 </View>
               </ScrollView>

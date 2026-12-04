@@ -18,6 +18,7 @@ export interface TimerProgramRequest {
 
 export type RootStackParamList = {
   About: undefined;
+  AppUpdates: undefined;
   MeetingReminders: undefined;
   Appearance: undefined;
   FullscreenTimerSettings: undefined;
@@ -31,6 +32,7 @@ export type RootStackParamList = {
   AssignedTasks: undefined;
   AssignmentPublishers: undefined;
   AssignmentPreview: { meetingType: 'midweek' | 'weekend'; meetingDate: string };
+  MeetingAssignmentsView: { meetingType: 'midweek' | 'weekend'; meetingDate: string };
   ReceivedSchedules: undefined;
   ReceivedScheduleDetail: { scheduleId: string };
   PracticeTimer: TimerProgramRequest | undefined;

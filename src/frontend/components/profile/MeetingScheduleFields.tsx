@@ -13,8 +13,19 @@ interface NativeSchedulePicker {
   pickTime(hour: number, minute: number): Promise<unknown>;
 }
 
+export function formatScheduleTime12Hour(value: string): string {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+  if (!match) return value;
+  const hour24 = Number(match[1]);
+  const period = hour24 >= 12 ? 'PM' : 'AM';
+  const hour12 = hour24 % 12 || 12;
+  return `${hour12}:${match[2]} ${period}`;
+}
+
 export function scheduleLabel(value: WeeklyMeetingSchedule | undefined): string {
-  return value ? (text.weekdays[value.dayOfWeek - 1] ?? text.notSet) + ', ' + value.startLocalTime : text.notSet;
+  if (!value) return text.notSet;
+  const day = text.weekdays[value.dayOfWeek - 1] ?? text.notSet;
+  return `${day}, ${formatScheduleTime12Hour(value.startLocalTime)}`;
 }
 
 export default function MeetingScheduleFields({ label, value, disabled, onChange }: {
@@ -57,11 +68,11 @@ export default function MeetingScheduleFields({ label, value, disabled, onChange
 
   const locked = disabled || busy;
   const dayText = text.weekdays[(value?.dayOfWeek ?? 0) - 1];
-  const timeText = value?.startLocalTime;
+  const timeText = value?.startLocalTime ? formatScheduleTime12Hour(value.startLocalTime) : undefined;
 
   return (
-    <View style={styles.scheduleCard}>
-      <View style={styles.scheduleCardHeader}>
+    <View style={styles.fieldGroup}>
+      <View style={styles.fieldHeader}>
         <Text accessibilityRole="header" style={styles.label}>{label}</Text>
         {value ? (
           <Pressable
@@ -79,41 +90,37 @@ export default function MeetingScheduleFields({ label, value, disabled, onChange
       </View>
 
       <View style={styles.schedulePair}>
-        <View style={styles.scheduleFieldSlot}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={label + ', ' + text.meetingDay + ', ' + (dayText ?? text.notSet)}
-            accessibilityState={{ disabled: locked }}
-            disabled={locked}
-            onPress={() => { void pick('day'); }}
-            style={styles.inputRow}
-            className="active:opacity-75 disabled:opacity-50"
-          >
-            <AppIcon name="meetings" color={palette.brand} size={20} />
-            <Text numberOfLines={1} style={[styles.value, !dayText && styles.placeholderValue]}>
-              {dayText ?? text.chooseDay}
-            </Text>
-            <AppIcon name="chevronDown" color={palette.secondary} size={18} />
-          </Pressable>
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label + ', ' + text.meetingDay + ', ' + (dayText ?? text.notSet)}
+          accessibilityState={{ disabled: locked }}
+          disabled={locked}
+          onPress={() => { void pick('day'); }}
+          style={[styles.inputRow, styles.scheduleFieldSlot]}
+          className="active:opacity-75 disabled:opacity-50"
+        >
+          <AppIcon name="meetings" color={palette.brand} size={18} />
+          <Text numberOfLines={1} style={[styles.value, !dayText && styles.placeholderValue]}>
+            {dayText ?? text.chooseDay}
+          </Text>
+          <AppIcon name="chevronDown" color={palette.secondary} size={18} />
+        </Pressable>
 
-        <View style={styles.scheduleFieldSlot}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={label + ', ' + text.meetingTime + ', ' + (timeText || text.notSet)}
-            accessibilityState={{ disabled: locked }}
-            disabled={locked}
-            onPress={() => { void pick('time'); }}
-            style={styles.inputRow}
-            className="active:opacity-75 disabled:opacity-50"
-          >
-            <AppIcon name="clock" color={palette.brand} size={20} />
-            <Text numberOfLines={1} style={[styles.value, !timeText && styles.placeholderValue]}>
-              {timeText || text.chooseTime}
-            </Text>
-            <AppIcon name="chevronDown" color={palette.secondary} size={18} />
-          </Pressable>
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label + ', ' + text.meetingTime + ', ' + (timeText ?? text.notSet)}
+          accessibilityState={{ disabled: locked }}
+          disabled={locked}
+          onPress={() => { void pick('time'); }}
+          style={[styles.inputRow, styles.scheduleFieldSlot]}
+          className="active:opacity-75 disabled:opacity-50"
+        >
+          <AppIcon name="clock" color={palette.brand} size={18} />
+          <Text numberOfLines={1} style={[styles.value, !timeText && styles.placeholderValue, styles.tabular]}>
+            {timeText ?? text.chooseTime}
+          </Text>
+          <AppIcon name="chevronDown" color={palette.secondary} size={18} />
+        </Pressable>
       </View>
     </View>
   );

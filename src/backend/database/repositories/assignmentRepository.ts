@@ -3,9 +3,9 @@ import { getAppDatabase } from '../appDatabase';
 import { decodePublisherRecord, type PublisherRow } from './legacyStoredRecords';
 import { validPublisherId } from '../../domain/legacy/publisher';
 import {
-  TASK_SLOTS, publisherCandidate, validateAssignmentMeeting, validateAssignmentPublisher,
+  TASK_SLOTS, isPublisherStanding, publisherCandidate, validateAssignmentMeeting, validateAssignmentPublisher,
   validateTaskAssignments, validateTaskSchedule,
-  type AssignmentPublisher, type TaskSchedule, type TaskScheduleDraft,
+  type AssignmentPublisher, type PublisherStanding, type TaskSchedule, type TaskScheduleDraft,
 } from '../../domain/assignments/assignments';
 import type { MeetingType } from '../../domain/meetings/meeting.types';
 
@@ -36,12 +36,30 @@ export function readTaskSchedules(db: SQLiteDatabase): TaskSchedule[] {
   }));
 }
 
+function publisherStandingsExist(db: SQLiteDatabase): boolean {
+  return db.getFirstSync('SELECT 1 FROM sqlite_master WHERE type = ? AND name = ?',
+    'table', 'local_publisher_standings') !== null;
+}
+
 function readPublishers(db: SQLiteDatabase): AssignmentPublisher[] {
+  const standings = new Map<string, PublisherStanding>();
+  if (publisherStandingsExist(db)) {
+    for (const row of db.getAllSync<{ publisher_id: string; standing: string }>(
+      'SELECT publisher_id, standing FROM local_publisher_standings',
+    )) {
+      if (isPublisherStanding(row.standing)) standings.set(row.publisher_id, row.standing);
+    }
+  }
   return db.getAllSync<PublisherRow>('SELECT * FROM local_publishers ORDER BY display_name COLLATE NOCASE, id')
     .map(row => {
       const publisher = decodePublisherRecord(row, []);
-      return { id: publisher.id, displayName: publisher.displayName,
-        isActive: publisher.isActive, revision: publisher.revision };
+      return {
+        id: publisher.id,
+        displayName: publisher.displayName,
+        isActive: publisher.isActive,
+        standing: standings.get(publisher.id) ?? null,
+        revision: publisher.revision,
+      };
     });
 }
 
@@ -99,9 +117,18 @@ export function createAssignmentRepository(database: () => SQLiteDatabase) {
   return {
     listPublishers: () => readPublishers(database()),
     listHistory: () => readTaskSchedules(database()),
-    savePublisher(input: { id?: string; displayName: string; isActive: boolean; revision?: number }): AssignmentPublisher {
+    savePublisher(input: {
+      id?: string;
+      displayName: string;
+      isActive: boolean;
+      standing?: PublisherStanding | null;
+      revision?: number;
+    }): AssignmentPublisher {
       const draft = validateAssignmentPublisher(input.displayName, input.isActive);
       if (input.id !== undefined && !validPublisherId(input.id)) throw new Error('Invalid publisher identity.');
+      if (input.standing !== undefined && input.standing !== null && !isPublisherStanding(input.standing)) {
+        throw new Error('Choose a valid publisher role.');
+      }
       const db = database();
       let saved!: AssignmentPublisher;
       db.withTransactionSync(() => {
@@ -121,7 +148,20 @@ export function createAssignmentRepository(database: () => SQLiteDatabase) {
           db.runSync(`INSERT INTO local_publishers (id, display_name, is_active, revision, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?)`, id, draft.displayName, draft.isActive ? 1 : 0, revision, now, now);
         }
-        saved = { id, displayName: draft.displayName, isActive: draft.isActive, revision };
+        const nextStanding = input.standing === undefined ? (current?.standing ?? null) : input.standing;
+        if (input.standing !== undefined && publisherStandingsExist(db)) {
+          if (input.standing === null) {
+            db.runSync('DELETE FROM local_publisher_standings WHERE publisher_id = ?', id);
+          } else {
+            db.runSync(
+              `INSERT INTO local_publisher_standings (publisher_id, standing)
+               VALUES (?, ?) ON CONFLICT(publisher_id) DO UPDATE SET standing = excluded.standing`,
+              id,
+              input.standing,
+            );
+          }
+        }
+        saved = { id, displayName: draft.displayName, isActive: draft.isActive, standing: nextStanding, revision };
       });
       return saved;
     },

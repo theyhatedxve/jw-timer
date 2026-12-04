@@ -17,8 +17,10 @@ import ProfileBoundary from '../components/common/ProfileBoundary';
 
 import AppearanceScreen from '../screens/AppearanceScreen';
 import AboutScreen from '../screens/AboutScreen';
+import AppUpdatesScreen from '../screens/AppUpdatesScreen';
 import MeetingRemindersScreen from '../screens/MeetingRemindersScreen';
 import { aboutEn } from '../../constants/strings/aboutEn';
+import { appUpdateEn } from '../../constants/strings/appUpdateEn';
 import FullscreenTimerSettingsScreen from '../screens/FullscreenTimerSettingsScreen';
 import NativewindPreviewScreen from '../screens/NativewindPreviewScreen';
 import DiagnosticsScreen from '../screens/DiagnosticsScreen';
@@ -27,6 +29,7 @@ import ProfileScreen from '../screens/ProfileScreen';
 import AssignedTasksScreen from '../screens/AssignedTasksScreen';
 import AssignmentPublishersScreen from '../screens/AssignmentPublishersScreen';
 import AssignmentPreviewScreen from '../screens/AssignmentPreviewScreen';
+import MeetingAssignmentsViewScreen from '../screens/MeetingAssignmentsViewScreen';
 import ReceivedSchedulesScreen from '../screens/ReceivedSchedulesScreen';
 import ReceivedScheduleDetailScreen from '../screens/ReceivedScheduleDetailScreen';
 import { receivedSchedulesEn } from '../../constants/strings/receivedSchedulesEn';
@@ -137,6 +140,8 @@ export default function AppNavigator() {
 
           <Root.Screen name="About" component={AboutScreen}
             options={{ headerShown: true, title: aboutEn.title }} />
+          <Root.Screen name="AppUpdates" component={AppUpdatesScreen}
+            options={{ headerShown: true, title: appUpdateEn.title }} />
 
           <Root.Screen
             name="Settings"
@@ -171,6 +176,8 @@ export default function AppNavigator() {
             options={{ headerShown: true, title: assignmentsEn.publishers }} />
           <Root.Screen name="AssignmentPreview" component={AssignmentPreviewScreen}
             options={{ headerShown: true, title: assignmentsEn.previewTitle }} />
+          <Root.Screen name="MeetingAssignmentsView" component={MeetingAssignmentsViewScreen}
+            options={{ headerShown: true, title: assignmentsEn.title }} />
           <Root.Screen name="ReceivedSchedules" component={ReceivedSchedulesScreen}
             options={{ headerShown: true, title: receivedSchedulesEn.title }} />
           <Root.Screen name="ReceivedScheduleDetail" component={ReceivedScheduleDetailScreen}

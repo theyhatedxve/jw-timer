@@ -33,6 +33,7 @@ export const assignmentsEn = {
   addPublisher: 'Add publisher',
   editPublisher: 'Edit publisher',
   name: 'Publisher name',
+  role: 'Role',
   namePlaceholder: 'Enter a full name',
   savePublisher: 'Save publisher',
   rename: 'Rename',

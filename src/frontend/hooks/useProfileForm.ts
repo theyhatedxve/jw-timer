@@ -91,7 +91,7 @@ export function useProfileForm() {
   return {
     openAssignments: original && route.name === 'EditProfile' ? () => navigation.navigate('AssignedTasks') : undefined,
     openSettings: route.name === 'SetupProfile' ? undefined : () => navigation.navigate('Settings'),
-    original, draft, setDraft, reviewing, setReviewing, saving, error: failure?.code ?? null, errorMessage: profileErrorMessage(failure, draft), scheduleChanges, review, confirmSave, leave,
+    original, draft, setDraft, dirty, reviewing, setReviewing, saving, error: failure?.code ?? null, errorMessage: profileErrorMessage(failure, draft), scheduleChanges, review, confirmSave, leave,
     languageLabel: draft.programLanguage === 'war' ? PROFILE_TEXT.waray : PROFILE_TEXT.english,
   };
 }

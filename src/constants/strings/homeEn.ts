@@ -31,6 +31,10 @@ export const homeEn = {
   profileSummary: (language: 'war' | 'en', timezone: string): string =>
     (language === 'war' ? 'Waray-Waray' : 'English') + ' | ' + timezone,
   openProgram: 'View meeting program',
+  assignedPublishers: 'Assigned publishers',
+  viewOnly: 'View only',
+  noAssignmentsYet: 'No publishers assigned for this meeting yet.',
+  assignedRatio: (count: number) => `${count}/6`,
   meetings: 'Meetings',
   timer: 'Timer',
   timerDescription: 'Control your session',

@@ -3,6 +3,7 @@ import { ActivityIndicator, Image, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { assignmentsEn as text } from '../../constants/strings/assignmentsEn';
+import { homeTheme } from '../../constants/homeTheme';
 import AppScreen from '../components/common/AppScreen';
 import AppButton from '../components/common/AppButton';
 import AppIcon from '../components/common/AppIcon';
@@ -13,7 +14,8 @@ import type { RootStackParamList } from '../navigation/types';
 export default function AssignmentPreviewScreen({
   route,
 }: NativeStackScreenProps<RootStackParamList, 'AssignmentPreview'>) {
-  const { palette } = useAppTheme();
+  const { palette, resolved } = useAppTheme();
+  const heroColors = homeTheme[resolved];
   const model = useAssignmentPreview(route.params.meetingType, route.params.meetingDate);
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const [loadedUri, setLoadedUri] = useState<string | null>(null);
@@ -43,6 +45,7 @@ export default function AssignmentPreviewScreen({
         const imageFailed = failedUri === preview.uri;
         const imageReady = loadedUri === preview.uri && !imageFailed;
         const busy = model.action !== null;
+        const assignedCount = preview.model.rows.filter(row => row.publisherName !== text.notAssigned).length;
         const description = [
           preview.model.congregationName,
           preview.model.meetingLabel,
@@ -52,7 +55,24 @@ export default function AssignmentPreviewScreen({
 
         return (
           <View className="gap-app-medium">
-            <Text className="text-xs text-app-secondary">{text.previewHint}</Text>
+            <View
+              className="flex-row flex-wrap items-center justify-between gap-app-small rounded-app-card px-app-medium py-3"
+              style={{ backgroundColor: heroColors.hero, borderWidth: 1, borderColor: heroColors.badge }}
+            >
+              <View className="flex-1 gap-0.5" style={{ minWidth: 180 }}>
+                <Text className="text-sm font-extrabold" style={{ color: heroColors.heroText }}>
+                  {preview.model.congregationName} · {preview.model.meetingLabel}
+                </Text>
+                <Text className="text-xs font-medium" style={{ color: heroColors.detail }}>
+                  {preview.model.dateLabel}
+                </Text>
+              </View>
+              <View className="rounded-full px-3 py-1" style={{ backgroundColor: heroColors.badge }}>
+                <Text className="text-xs font-extrabold tabular-nums" style={{ color: heroColors.accent }}>
+                  {assignedCount}/{preview.model.rows.length}
+                </Text>
+              </View>
+            </View>
 
             <View className="overflow-hidden rounded-app-card border border-app-border bg-app-surface">
               <Image
@@ -92,7 +112,7 @@ export default function AssignmentPreviewScreen({
               </View>
             ) : null}
 
-            <View className="flex-row flex-wrap gap-app-small pt-app-small">
+            <View className="flex-row flex-wrap gap-app-small">
               <View className="min-w-app-stat flex-1">
                 <AppButton
                   label={model.action === 'save' ? text.savingImage : text.saveImage}

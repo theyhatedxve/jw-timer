@@ -11,12 +11,47 @@ export const TASK_SLOTS = [
   { key: 'sound-operator', label: 'Amplifier/Sounds Operator' },
 ] as const;
 
+export const PUBLISHER_STANDINGS = [
+  { key: 'unbaptized', label: 'Unbaptized' },
+  { key: 'baptized', label: 'Baptized' },
+  { key: 'ministerial-servant', label: 'Ministerial Servant' },
+  { key: 'elder', label: 'Elder' },
+] as const;
+
+export type PublisherStanding = typeof PUBLISHER_STANDINGS[number]['key'];
+
+export function isPublisherStanding(value: unknown): value is PublisherStanding {
+  return PUBLISHER_STANDINGS.some(item => item.key === value);
+}
+
+export function publisherStandingLabel(standing: PublisherStanding | null | undefined): string | null {
+  return PUBLISHER_STANDINGS.find(item => item.key === standing)?.label ?? null;
+}
+
+export const SLOT_ALLOWED_STANDINGS: Record<TaskSlot, readonly PublisherStanding[]> = {
+  'mic-server-1': ['ministerial-servant', 'baptized', 'unbaptized'],
+  'mic-server-2': ['ministerial-servant', 'baptized', 'unbaptized'],
+  timer: ['ministerial-servant', 'baptized'],
+  'microphone-adjuster': ['ministerial-servant', 'baptized'],
+  'laptop-operator': ['ministerial-servant', 'baptized'],
+  'sound-operator': ['ministerial-servant', 'baptized'],
+};
+
+export function isStandingAllowedForSlot(
+  standing: PublisherStanding | null | undefined,
+  slot: TaskSlot,
+): boolean {
+  if (!standing) return true;
+  return SLOT_ALLOWED_STANDINGS[slot].includes(standing);
+}
+
 export type TaskSlot = typeof TASK_SLOTS[number]['key'];
 export type TaskAssignments = Record<TaskSlot, string | null>;
 export interface AssignmentPublisher {
   readonly id: string;
   readonly displayName: string;
   readonly isActive: boolean;
+  readonly standing?: PublisherStanding | null;
   readonly revision: number;
 }
 export interface TaskScheduleDraft {
@@ -96,6 +131,8 @@ export function publisherCandidate(
   const conflict = assignments.find(assignment => Math.abs(assignment.day - targetDay) < 7);
   const previous = assignments.filter(assignment => assignment.day < targetDay)
     .sort((left, right) => right.day - left.day)[0];
+  const roleAllowed = isStandingAllowedForSlot(publisher.standing, slot);
+  const slotLabel = TASK_SLOTS.find(task => task.key === slot)?.label ?? slot;
   let nextDay = targetDay;
   // Advance across overlapping blocked intervals, including future meetings.
   for (const assignment of [...assignments].sort((left, right) => left.day - right.day)) {
@@ -103,11 +140,12 @@ export function publisherCandidate(
   }
   return {
     ...publisher,
-    eligible: publisher.isActive && !conflict,
-    recommended: publisher.isActive && !conflict && (!previous || taskKind(previous.slot) !== taskKind(slot)),
-    reason: !publisher.isActive ? 'Publisher is inactive.' : conflict
-      ? `Already assigned on ${dateFromDay(conflict.day)}. Seven days are required between assignments.` : null,
-    nextEligibleDate: publisher.isActive ? dateFromDay(nextDay) : null,
+    eligible: publisher.isActive && roleAllowed && !conflict,
+    recommended: publisher.isActive && roleAllowed && !conflict && (!previous || taskKind(previous.slot) !== taskKind(slot)),
+    reason: !publisher.isActive ? 'Publisher is inactive.'
+      : !roleAllowed ? `${publisherStandingLabel(publisher.standing) ?? 'This role'} cannot be assigned to ${slotLabel}.`
+      : conflict ? `Already assigned on ${dateFromDay(conflict.day)}. Seven days are required between assignments.` : null,
+    nextEligibleDate: publisher.isActive && roleAllowed ? dateFromDay(nextDay) : null,
   };
 }
 

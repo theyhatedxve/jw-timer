@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { elapsed, restart } from '../src/backend/domain/timer/timer';
-import { makeSessionCheckpoint, restoreSession, type TimerProgram } from '../src/backend/domain/timer/timerProgram';
+import { makeSessionCheckpoint, restoreSession } from '../src/backend/domain/timer/timerCheckpoint';
+import type { TimerProgram } from '../src/backend/domain/timer/timerProgram';
 import { selectProgramPart } from '../src/backend/domain/timer/timerAgenda';
 import { timerPartSummaries } from '../src/frontend/utils/timerPartPresentation';
 

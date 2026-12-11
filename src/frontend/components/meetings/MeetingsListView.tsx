@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { workbookImportEn as importText } from '../../../constants/strings/workbookImportEn';
+import { buildCoVisitProgram } from '../../../backend/domain/meetings/coVisitProgram';
 import { meetingProgramsEn as text } from '../../../constants/strings/meetingProgramsEn';
 import { spacing } from '../../../constants/theme';
 import type { useMeetings } from '../../hooks/useMeetings';
@@ -14,6 +15,7 @@ import AppScreen from '../common/AppScreen';
 import MeetingWeekPicker from './MeetingWeekPicker';
 import MeetingAgenda from './MeetingAgenda';
 import MeetingActionsDialog from './MeetingActionsDialog';
+import CoVisitControls from './CoVisitControls';
 import TutorialTarget from '../onboarding/TutorialTarget';
 
 type Props = ReturnType<typeof useMeetings>;
@@ -24,10 +26,21 @@ export default function MeetingsListView(model: Props) {
   const [actionsOpen, setActionsOpen] = useState(false);
   const saved = model.state.status === 'ready' ? model.state.meeting : null;
   const matches = model.state.status === 'ready' ? model.state.matches : [];
-  const parts = saved ? saved.draft.sections.flatMap(section => section.parts) : [];
+  const meetingKey = saved ? saved.id + ':' + saved.revision : null;
+  const [visit, setVisit] = useState({ meetingKey, enabled: false, songNumber: '' });
+  if (visit.meetingKey !== meetingKey) setVisit({ meetingKey, enabled: false, songNumber: '' });
+
+  const visitEnabled = visit.meetingKey === meetingKey && visit.enabled;
+  const songNumber = visit.songNumber.trim();
+  const closingSongNumber = /^\d{1,3}$/.test(songNumber) ? Number(songNumber) : NaN;
+  const visitOptions = songNumber ? { closingSongNumber } : {};
+  const preview = saved && visitEnabled ? buildCoVisitProgram(saved.draft, visitOptions) : null;
+  const sections = preview?.ok ? preview.value.draft.sections : saved?.draft.sections ?? [];
+  const parts = sections.flatMap(section => section.parts);
   const timedParts = parts.filter(part => part.isTimed);
   const seconds = timedParts.reduce((total, part) => total + part.durationSeconds, 0);
-  const canOpenTimer = timedParts.some(part => part.durationSeconds > 0);
+  const canOpenTimer = preview?.ok !== false && timedParts.length > 0;
+  const timerLabel = visitEnabled ? text.visitTimer : text.timer;
   const sources = { pdf: 0, wol: 0, local: 0 };
   const choices = matches.map(meeting => {
     const source = meeting.importSource
@@ -172,26 +185,31 @@ export default function MeetingsListView(model: Props) {
               </View> : null}
             </View>
             <View className="gap-app-small rounded-app-card bg-app-selection p-app-medium">
-              <View className="flex-row flex-wrap items-center justify-between gap-app-small">
-                <Text className="text-sm font-semibold text-app-onSelection">{selectedSource}</Text>
-                <Pressable accessibilityRole="button" accessibilityLabel={text.addOrImport}
-                  disabled={model.online.busy} accessibilityState={{ disabled: model.online.busy }}
-                  onPress={() => setActionsOpen(true)}
-                  className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button active:opacity-75 disabled:opacity-50">
-                  <AppIcon name="plus" color={palette.onSelection} size={20} />
-                </Pressable>
-              </View>
               <Text accessibilityRole="header" className="text-xl font-bold text-app-text">{saved.draft.title}</Text>
-              <Text className="text-sm text-app-secondary">{text.timedSummary(timedParts.length, seconds)}</Text>
-              <Text className="text-sm text-app-secondary">{text.editPartHint}</Text>
+              <Text className="text-sm text-app-onSelection">{selectedSource}</Text>
+              {preview?.ok !== false ? (
+                <Text className="text-sm tabular-nums text-app-secondary">{text.timedSummary(timedParts.length, seconds)}</Text>
+              ) : null}
             </View>
-            <MeetingAgenda
-              key={saved.id + ':' + saved.revision}
-              sections={saved.draft.sections}
-              save={(section, part, value) => model.changePart(saved, section, part, value)}
-              remove={(section, part) => model.changePart(saved, section, part, null)}
+            <CoVisitControls
+              enabled={visitEnabled}
+              toggle={() => setVisit(current => ({ ...current, enabled: !current.enabled }))}
+              songNumber={visit.songNumber}
+              onSongNumberChange={value => setVisit(current => ({ ...current, songNumber: value }))}
+              error={preview?.ok === false ? preview.error.message : undefined}
             />
-            {!canOpenTimer ? <Text className="text-sm text-app-secondary">{text.noTimedParts}</Text> : null}
+            {preview?.ok !== false ? (
+              <MeetingAgenda
+                key={meetingKey + ':' + visitEnabled}
+                sections={sections}
+                editingActions={visitEnabled ? undefined : {
+                  save: (section, part, value) => model.changePart(saved, section, part, value),
+                  remove: (section, part) => model.changePart(saved, section, part, null),
+                }}
+                visitPartId={preview?.value.visitPartId}
+              />
+            ) : null}
+            {!visitEnabled && !canOpenTimer ? <Text className="text-sm text-app-secondary">{text.noTimedParts}</Text> : null}
           </>
         )}
       </AppScreen>
@@ -200,14 +218,16 @@ export default function MeetingsListView(model: Props) {
         <View className="w-full max-w-app-content self-center px-app-large py-app-small">
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={text.timer}
+            accessibilityLabel={timerLabel}
             accessibilityState={{ disabled: !canOpenTimer }}
             disabled={!canOpenTimer}
-            onPress={() => model.openTimer(saved.id)}
+            onPress={() => preview?.ok
+              ? model.openTimer(saved.id, { coVisit: visitOptions, previewRevision: saved.revision })
+              : model.openTimer(saved.id)}
             className="min-h-app-touch flex-row items-center justify-center gap-app-small rounded-app-button bg-app-brand px-app-medium py-app-small active:opacity-75 disabled:opacity-50"
           >
             <AppIcon name="play" color={palette.onBrand} size={spacing.medium} />
-            <Text className="text-center text-app-body font-bold text-app-onBrand">{text.timer}</Text>
+            <Text className="flex-shrink text-center text-app-body font-bold text-app-onBrand">{timerLabel}</Text>
           </Pressable>
         </View>
       ) : null}

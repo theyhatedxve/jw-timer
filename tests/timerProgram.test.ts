@@ -10,14 +10,18 @@ import {
 } from '../src/backend/domain/timer/timer';
 
 import {
-  createProgramTimer,
+  createProgramTimer, isTimerProgram, practiceProgram,
+  programFromMeeting,
+} from '../src/backend/domain/timer/timerProgram';
+import {
   makeSessionCheckpoint,
   parseSessionCheckpoint,
-  programFromMeeting,
   restoreSession,
   resumeInterruptedSession,
   SESSION_RECOVERY_AFTER_MS,
-} from '../src/backend/domain/timer/timerProgram';
+} from '../src/backend/domain/timer/timerCheckpoint';
+
+import { selectProgramPart, switchProgramPart } from '../src/backend/domain/timer/timerAgenda';
 
 function meeting() {
   return {
@@ -259,4 +263,32 @@ test('completed programs stay completed even after a long closure', () => {
   assert.equal(result.requiresRecovery, false);
   assert.equal(result.timer.status, 'completed');
   assert.equal(elapsed(result.timer, 900_000), 1500);
+});
+
+const practice = practiceProgram();
+const twoPartPractice = { ...practice, parts: practice.parts.slice(0, 2) };
+
+test('optional date metadata rejects impossible dates', () => {
+  assert.equal(isTimerProgram({ ...twoPartPractice, meetingDate: '2026-02-30' }), false);
+  assert.equal(isTimerProgram(twoPartPractice), true);
+});
+
+test('timer history retains overtime and rejects malformed persisted progress', () => {
+  const second = switchProgramPart(twoPartPractice, start(selectProgramPart(twoPartPractice, 0), 0), 1, 12000);
+  const firstAgain = switchProgramPart(twoPartPractice, second, 0, 13000);
+  assert.equal(firstAgain.elapsedBeforeMs, 12000);
+  const saved = makeSessionCheckpoint(twoPartPractice, firstAgain, 13000, 20000);
+  assert.throws(() => parseSessionCheckpoint({ ...saved, partElapsedMs: [1] }));
+  assert.throws(() => parseSessionCheckpoint({ ...saved, partElapsedMs: [-1, 0] }));
+  assert.throws(() => parseSessionCheckpoint({ ...saved, partElapsedMs: [0, 0] }));
+  assert.throws(() => parseSessionCheckpoint({ ...saved, partElapsedMs: [12000, 0.5] }));
+});
+
+test('legacy session checkpoints can begin preserving per-part elapsed time', () => {
+  const saved = makeSessionCheckpoint(twoPartPractice, start(selectProgramPart(twoPartPractice, 0), 1000), 5000, 10000);
+  assert.equal(saved.partElapsedMs, undefined);
+  const recovered = restoreSession(saved);
+  const second = switchProgramPart(twoPartPractice, recovered, 1, 6000);
+  const firstAgain = switchProgramPart(twoPartPractice, second, 0, 7000);
+  assert.equal(firstAgain.elapsedBeforeMs, 4000);
 });

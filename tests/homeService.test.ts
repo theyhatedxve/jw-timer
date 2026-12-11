@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { createHomeService } from '../src/backend/services/homeService';
 import type { SavedMeeting } from '../src/backend/services/meetingService';
-import type { SessionCheckpoint } from '../src/backend/domain/timer/timerProgram';
+import type { SessionCheckpoint } from '../src/backend/domain/timer/timerCheckpoint';
 
 function program(
   id: string,

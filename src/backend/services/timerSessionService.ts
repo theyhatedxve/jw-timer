@@ -1,13 +1,16 @@
 import type { MeetingResult } from '../domain/meetings/meeting.types';
+import { buildCoVisitProgram, type CoVisitOptions } from '../domain/meetings/coVisitProgram';
 import type { TimerState } from '../domain/timer/timer';
 
 import {
-  makeSessionCheckpoint,
   practiceProgram,
   programFromMeeting,
-  type SessionCheckpoint,
   type TimerProgram,
 } from '../domain/timer/timerProgram';
+import {
+  makeSessionCheckpoint,
+  type SessionCheckpoint,
+} from '../domain/timer/timerCheckpoint';
 
 import type { MeetingService } from './meetingService';
 
@@ -26,7 +29,7 @@ export function createTimerSessionService(
     info: () => checkpoints.info(),
     practice: practiceProgram,
 
-    forMeeting(id: string): MeetingResult<TimerProgram> {
+    forMeeting(id: string, coVisit?: CoVisitOptions, previewRevision?: number): MeetingResult<TimerProgram> {
       if (typeof id !== 'string') {
         return {
           ok: false,
@@ -51,7 +54,22 @@ export function createTimerSessionService(
         };
       }
 
+      if (previewRevision !== undefined && result.value.revision !== previewRevision) {
+        return {
+          ok: false,
+          error: { field: 'program', message: 'The meeting changed. Reopen the CO Visit program from Meetings.' },
+        };
+      }
+
       try {
+        if (coVisit !== undefined) {
+          const preview = buildCoVisitProgram(result.value.draft, coVisit);
+          if (!preview.ok) return preview;
+          return {
+            ok: true,
+            value: programFromMeeting({ ...result.value, draft: preview.value.draft, coVisit }),
+          };
+        }
         return {
           ok: true,
           value: programFromMeeting(result.value),

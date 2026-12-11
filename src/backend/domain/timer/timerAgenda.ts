@@ -6,9 +6,11 @@ import {
 
 import {
   isTimerProgram,
-  makeSessionCheckpoint,
   type TimerProgram,
 } from './timerProgram';
+import {
+  makeSessionCheckpoint,
+} from './timerCheckpoint';
 
 export function selectProgramPart(
   program: TimerProgram,

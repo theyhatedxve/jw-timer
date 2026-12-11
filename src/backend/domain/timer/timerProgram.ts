@@ -1,3 +1,4 @@
+import { isCoVisitOptions, type CoVisitOptions } from '../meetings/coVisitProgram';
 import type {
   MeetingDraft,
   MeetingType,
@@ -11,12 +12,9 @@ import {
 } from '../meetings/meetingValidation';
 import {
   createTimer,
-  elapsed,
-  isCheckpoint,
   MAX_TIMER_DURATION_MS,
   PART_TITLES,
   type TimerState,
-  type TimerStatus,
 } from './timer';
 
 export interface TimedPart {
@@ -35,25 +33,14 @@ export interface TimerProgram {
   readonly meetingType?: MeetingType;
   readonly timezone?: string;
   readonly parts: readonly TimedPart[];
-}
-
-export interface SessionCheckpoint {
-  readonly schemaVersion: 2;
-  readonly programStartedAtMs?: number;
-  readonly pausedMs?: number;
-  readonly pausedAtMs?: number;
-  readonly partElapsedMs?: readonly number[];
-  readonly program: TimerProgram;
-  readonly partIndex: number;
-  readonly elapsedMs: number;
-  readonly status: TimerStatus;
-  readonly savedAtMs: number;
+  readonly coVisit?: CoVisitOptions;
 }
 
 interface SavedProgramInput {
   readonly id: string;
   readonly revision: number;
   readonly draft: MeetingDraft;
+  readonly coVisit?: CoVisitOptions;
 }
 
 function isRecord(
@@ -95,6 +82,7 @@ export function isTimerProgram(
       ? value.revision < 1
       : value.revision !== 0) ||
     !validTitle(value.title) ||
+    (value.coVisit !== undefined && (!meetingProgram || !isCoVisitOptions(value.coVisit))) ||
     (
       value.meetingDate !== undefined &&
       !isCalendarDate(value.meetingDate)
@@ -223,6 +211,7 @@ export function programFromMeeting(
     meetingDate: validated.value.meetingDate,
     meetingType: validated.value.meetingType,
     timezone: validated.value.timezone,
+    ...(input.coVisit === undefined ? {} : { coVisit: input.coVisit }),
     parts,
   };
 
@@ -245,204 +234,4 @@ export function createProgramTimer(
   if (!first) throw new Error('The program has no timed parts.');
 
   return createTimer(first.durationMs);
-}
-
-export function isSessionCheckpoint(
-  value: unknown,
-): value is SessionCheckpoint {
-  if (
-    !isRecord(value) ||
-    value.schemaVersion !== 2 ||
-    !isTimerProgram(value.program) ||
-    typeof value.partIndex !== 'number' ||
-    !Number.isSafeInteger(value.partIndex) ||
-    value.partIndex < 0 ||
-    value.partIndex >= value.program.parts.length ||
-    typeof value.elapsedMs !== 'number' ||
-    !Number.isSafeInteger(value.elapsedMs) ||
-    value.elapsedMs < 0 ||
-    typeof value.savedAtMs !== 'number' ||
-    !Number.isSafeInteger(value.savedAtMs) ||
-    value.savedAtMs < 0 ||
-    typeof value.status !== 'string' ||
-    !['ready', 'running', 'paused', 'completed'].includes(
-      value.status,
-    )
-  ) {
-    return false;
-  }
-
-  if (
-    value.programStartedAtMs !== undefined &&
-    (
-      typeof value.programStartedAtMs !== 'number' ||
-      !Number.isSafeInteger(value.programStartedAtMs) ||
-      value.programStartedAtMs < 0
-    )
-  ) {
-    return false;
-  }
-
-  if (
-    value.pausedMs !== undefined &&
-    (
-      typeof value.pausedMs !== 'number' ||
-      !Number.isSafeInteger(value.pausedMs) ||
-      value.pausedMs < 0
-    )
-  ) {
-    return false;
-  }
-
-  if (
-    value.pausedAtMs !== undefined &&
-    (
-      typeof value.pausedAtMs !== 'number' ||
-      !Number.isSafeInteger(value.pausedAtMs) ||
-      value.pausedAtMs < 0
-    )
-  ) {
-    return false;
-  }
-
-  if (value.partElapsedMs !== undefined && (
-    !Array.isArray(value.partElapsedMs) ||
-    value.partElapsedMs.length !== value.program.parts.length ||
-    value.partElapsedMs.some(time => !Number.isSafeInteger(time) || time < 0) ||
-    value.partElapsedMs[value.partIndex] !== value.elapsedMs
-  )) {
-    return false;
-  }
-
-  if (value.status === 'ready' && value.elapsedMs !== 0) {
-    return false;
-  }
-
-  return (
-    value.status !== 'completed' ||
-    value.partIndex === value.program.parts.length - 1
-  );
-}
-
-export function parseSessionCheckpoint(
-  value: unknown,
-): SessionCheckpoint {
-  if (isSessionCheckpoint(value)) return value;
-
-  // Convert a valid legacy checkpoint in memory.
-  // The stored row changes only after an explicit save.
-  if (isCheckpoint(value)) {
-    const converted: SessionCheckpoint = {
-      schemaVersion: 2,
-      program: practiceProgram(value.durationMs),
-      partIndex: value.partIndex,
-      elapsedMs: value.elapsedMs,
-      status: value.status,
-      savedAtMs: value.savedAtMs,
-    };
-
-    if (isSessionCheckpoint(converted)) return converted;
-  }
-
-  throw new Error(
-    'The saved timer checkpoint is invalid. No data was reset.',
-  );
-}
-
-export function makeSessionCheckpoint(
-  program: TimerProgram,
-  state: TimerState,
-  nowMs: number,
-  savedAtMs: number,
-): SessionCheckpoint {
-  const part = program.parts[state.partIndex];
-
-  if (!part || part.durationMs !== state.durationMs) {
-    throw new Error('Timer state does not match its program.');
-  }
-
-  const saved: SessionCheckpoint = {
-    schemaVersion: 2,
-    program,
-    partIndex: state.partIndex,
-    elapsedMs: Math.floor(elapsed(state, nowMs)),
-    ...(state.programStartedAtMs === undefined ? {} : {
-      programStartedAtMs: state.programStartedAtMs,
-    }),
-    ...(state.pausedMs === undefined ? {} : {
-      pausedMs: state.pausedMs,
-    }),
-    ...(state.pausedAtMs === undefined ? {} : {
-      pausedAtMs: state.pausedAtMs,
-    }),
-    ...(state.partElapsedMs === undefined ? {} : {
-      partElapsedMs: state.partElapsedMs.map((time, index) =>
-        index === state.partIndex ? Math.floor(elapsed(state, nowMs)) : time,
-      ),
-    }),
-    status: state.status,
-    savedAtMs,
-  };
-
-  if (!isSessionCheckpoint(saved)) {
-    throw new Error('Invalid timer checkpoint.');
-  }
-
-  return saved;
-}
-
-export function restoreSession(
-  saved: SessionCheckpoint,
-): TimerState {
-  const part = saved.program.parts[saved.partIndex];
-
-  if (!part) throw new Error('Saved timer part is unavailable.');
-
-  return {
-    partIndex: saved.partIndex,
-    durationMs: part.durationMs,
-    elapsedBeforeMs: saved.elapsedMs,
-    ...(saved.programStartedAtMs === undefined ? {} : { programStartedAtMs: saved.programStartedAtMs }),
-    ...(saved.pausedMs === undefined ? {} : { pausedMs: saved.pausedMs }),
-    ...(saved.pausedAtMs === undefined ? {} : { pausedAtMs: saved.pausedAtMs }),
-    ...(saved.partElapsedMs === undefined ? {} : { partElapsedMs: [...saved.partElapsedMs] }),
-    startedAtMs: null,
-    status: saved.status === 'running'
-      ? 'paused'
-      : saved.status,
-  };
-}
-export const SESSION_RECOVERY_AFTER_MS = 60 * 60 * 1000;
-
-/** Rebase short interruptions onto this process clock; long absences require explicit recovery. */
-export function resumeInterruptedSession(
-  saved: SessionCheckpoint,
-  wallNowMs: number,
-  monotonicNowMs: number,
-): { readonly timer: TimerState; readonly requiresRecovery: boolean } {
-  if (!isSessionCheckpoint(saved)) throw new Error('Invalid interrupted session.');
-  const restored = restoreSession(saved);
-  if (saved.status === 'completed') return { timer: restored, requiresRecovery: false };
-  const gapMs = wallNowMs - saved.savedAtMs;
-  if (
-    !Number.isSafeInteger(wallNowMs) || !Number.isFinite(monotonicNowMs) || monotonicNowMs < 0 ||
-    gapMs < 0 || gapMs > SESSION_RECOVERY_AFTER_MS
-  ) return { timer: restored, requiresRecovery: true };
-  if (saved.status !== 'running') return { timer: restored, requiresRecovery: false };
-  const resumedElapsedMs = saved.elapsedMs + gapMs;
-  if (!Number.isSafeInteger(resumedElapsedMs)) return { timer: restored, requiresRecovery: true };
-  return {
-    requiresRecovery: false,
-    timer: {
-      ...restored,
-      status: 'running',
-      elapsedBeforeMs: resumedElapsedMs,
-      startedAtMs: monotonicNowMs,
-      ...(saved.partElapsedMs === undefined ? {} : {
-        partElapsedMs: saved.partElapsedMs.map((time, index) =>
-          index === saved.partIndex ? resumedElapsedMs : time,
-        ),
-      }),
-    },
-  };
 }

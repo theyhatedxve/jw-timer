@@ -7,7 +7,7 @@ import {
 import {
   isSessionCheckpoint,
   parseSessionCheckpoint,
-} from '../../domain/timer/timerProgram';
+} from '../../domain/timer/timerCheckpoint';
 
 import type {
   TimerCheckpointRepository,

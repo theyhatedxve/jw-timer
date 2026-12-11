@@ -1,7 +1,7 @@
 import { Temporal } from '@js-temporal/polyfill';
 import { meetingWeek } from '../domain/meetings/meetingWeek';
 import { formatTime } from '../domain/timer/timer';
-import { restoreSession, type SessionCheckpoint } from '../domain/timer/timerProgram';
+import { restoreSession, type SessionCheckpoint } from '../domain/timer/timerCheckpoint';
 import type { TimerSessionService } from './timerSessionService';
 
 

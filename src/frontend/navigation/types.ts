@@ -3,6 +3,7 @@ import type {
 } from '@react-navigation/native';
 
 import type { MeetingDraft } from '../../backend/domain/meetings/meeting.types';
+import type { CoVisitOptions } from '../../backend/domain/meetings/coVisitProgram';
 
 export type MainTabParamList = {
   Home: undefined;
@@ -14,6 +15,8 @@ export type MainTabParamList = {
 export interface TimerProgramRequest {
   readonly meetingId: string;
   readonly requestId: string;
+  readonly coVisit?: CoVisitOptions;
+  readonly previewRevision?: number;
 }
 
 export type RootStackParamList = {

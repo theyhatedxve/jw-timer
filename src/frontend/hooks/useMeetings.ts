@@ -17,7 +17,7 @@ import type {
 import { meetingProgramsEn as text } from '../../constants/strings/meetingProgramsEn';
 import { useLocalProfile } from './useLocalProfile';
 import { useOnlineWorkbookImport } from './useOnlineWorkbookImport';
-import type { MainTabParamList } from '../navigation/types';
+import type { MainTabParamList, TimerProgramRequest } from '../navigation/types';
 
 import {
   currentMeetingWeek,
@@ -272,12 +272,14 @@ export function useMeetings(service: MeetingService, importer: MonthlyWolImporte
 
     importPdf: () => navigation.navigate('WorkbookImport'),
 
-    openTimer: (meetingId: string) => {
+    openTimer: (meetingId: string, visit?: Pick<TimerProgramRequest, 'coVisit' | 'previewRevision'>) => {
       timerRequest.current += 1;
 
       navigation.navigate('Main', { screen: 'Timer', params: {
         meetingId,
         requestId: `${Date.now()}-${timerRequest.current}`,
+        coVisit: visit?.coVisit,
+        previewRevision: visit?.previewRevision,
       } });
     },
   };

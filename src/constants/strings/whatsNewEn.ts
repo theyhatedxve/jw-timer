@@ -6,6 +6,10 @@ export const whatsNewEn = {
   saveError: 'Your choice could not be saved. Try again, or close for now; this notice may appear next launch.',
   // Add a release entry when shipping a new version. Never show old notes as a new release.
   releases: {
+    '0.0.8': [
+      { title: 'CO Visit timer', body: 'Turn on CO Visit in Meetings to preview and time the adjusted Midweek or Weekend agenda.' },
+      { title: 'Clearer closing agenda', body: 'See concluding comments before the CO Visit talk, with the closing song number on its own line. Enter a different closing song number when needed.' },
+    ],
     '0.0.7': [
       { title: 'Assign meeting tasks', body: 'Open Assigned tasks from your congregation profile. Assign two microphone servers, Timer, Adjuster, Laptop Operator and Amplifier/Sounds Operator for each dated meeting.' },
       { title: 'Share the work fairly', body: 'A seven-day cooldown applies across Midweek and Weekend meetings. Task recommendations encourage rotation while allowing previous tasks after the cooldown.' },

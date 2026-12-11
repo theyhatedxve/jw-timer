@@ -8,7 +8,7 @@ The app display name is **JW Timer**, replacing **JW Timer Prototype**. The Andr
 
 Keep the Android package `com.jwtimer.feasibility` and the existing permanent signing key. Do not let EAS generate a replacement key: it would prevent updates over existing installs.
 
-The prepared source metadata is version 0.0.7 with Android version code 7. EAS reads versions from `app.config.ts`; automatic version increments are disabled. Future releases need a higher version code. Keep the generated local `android/app/build.gradle` version aligned. The assignment release is tracked in [the release checklist](ASSIGNMENT_RELEASE_CHECKLIST.md); signed APK verification and publication remain pending.
+The prepared source metadata is version 0.0.8 with Android version code 8. EAS reads versions from `app.config.ts` with automatic version increments disabled. Future releases need a higher version code. Keep the generated local `android/app/build.gradle` version aligned. Assignment release history is recorded in [the release checklist](ASSIGNMENT_RELEASE_CHECKLIST.md).
 
 ## 1. Link the Expo project
 

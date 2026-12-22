@@ -2,7 +2,6 @@ import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { settingsEn as text } from '../../../constants/strings/settingsEn';
-import { spacing } from '../../../constants/theme';
 import { useAppTheme } from '../../context/AppearanceContext';
 import type { useSectionScreen } from '../../hooks/useSectionScreen';
 import AppIcon, { type AppIconName } from '../common/AppIcon';
@@ -29,16 +28,16 @@ const groups: readonly {
 ];
 
 const rowIcons: Readonly<Record<string, AppIconName>> = {
-  about: 'book',
+  about: 'shield',
   'meeting-reminders': 'bell',
   tutorial: 'book',
-  'app-updates': 'bell',
+  'app-updates': 'globe',
   appearance: 'moon',
   profile: 'profile',
   'workbook-import': 'document',
   'received-schedules': 'assignments',
   'timer-display': 'fullscreen',
-  backups: 'shield',
+  backups: 'database',
   'reset-app': 'trash',
   diagnostics: 'target',
   'backup-checks': 'restart',
@@ -48,7 +47,9 @@ const labels: Readonly<Record<string, string>> = text.labels;
 const descriptions: Readonly<Record<string, string>> = text.descriptions;
 
 function SettingsRow({
-  action, values, first,
+  action,
+  values,
+  first,
 }: {
   readonly action: Action;
   readonly values: Props['values'];
@@ -56,47 +57,94 @@ function SettingsRow({
 }) {
   const { palette } = useAppTheme();
   const destructive = action.id === 'reset-app';
+  const isUpdate = action.id === 'app-updates';
   const label = labels[action.id] ?? action.label;
   const description = descriptions[action.id];
+  const value = values[action.id];
+
   const row = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[label, values[action.id], description].filter(Boolean).join('. ')}
+      accessibilityLabel={[label, value, description].filter(Boolean).join('. ')}
       disabled={action.disabled}
-      accessibilityState={{ disabled: action.disabled ?? false, busy: action.id === 'app-updates' && action.disabled === true }}
+      accessibilityState={{
+        disabled: action.disabled ?? false,
+        busy: isUpdate && action.disabled === true,
+      }}
       onPress={action.onPress}
-      style={{ borderTopWidth: first ? 0 : 1, borderTopColor: palette.divider }}
-      className="min-h-app-touch flex-row items-center gap-app-medium bg-app-surface p-app-medium active:opacity-75 disabled:opacity-50"
+      className={
+        (first ? '' : 'border-t border-app-divider ') +
+        'min-h-app-touch flex-row items-center gap-3.5 px-app-medium py-3 active:bg-app-raised disabled:opacity-50'
+      }
     >
-      <View className="rounded-app-button p-app-small" style={{ backgroundColor: palette.selection }}>
-        <AppIcon name={rowIcons[action.id] ?? 'settings'} color={destructive ? palette.danger : palette.brand} size={spacing.large} />
+      <View
+        className="h-9 w-9 items-center justify-center rounded-app-button"
+        style={{ backgroundColor: destructive ? `${palette.danger}18` : palette.selection }}
+      >
+        <AppIcon
+          name={rowIcons[action.id] ?? 'settings'}
+          color={destructive ? palette.danger : palette.onSelection}
+          size={18}
+        />
       </View>
-      <View className="flex-1 gap-1">
-        <Text className="text-app-body font-semibold text-app-text" style={destructive ? { color: palette.danger } : undefined}>{label}</Text>
-        {action.id === 'app-updates' ? (
-          <Text accessibilityLiveRegion="polite" className="text-sm text-app-secondary">{values[action.id]}</Text>
-        ) : description ? <Text className="text-sm text-app-secondary">{description}</Text> : null}
-        {action.id !== 'app-updates' && values[action.id] ? <Text className="text-sm font-semibold text-app-onSelection">{values[action.id]}</Text> : null}
+
+      <View className="flex-1 gap-0.5">
+        <Text
+          className="text-app-body font-semibold text-app-text"
+          style={destructive ? { color: palette.danger } : undefined}
+        >
+          {label}
+        </Text>
+        {isUpdate && value ? (
+          <Text accessibilityLiveRegion="polite" className="text-xs text-app-secondary">
+            {value}
+          </Text>
+        ) : description ? (
+          <Text numberOfLines={2} className="text-xs leading-4 text-app-secondary">
+            {description}
+          </Text>
+        ) : null}
       </View>
-      <AppIcon name="chevronRight" color={destructive ? palette.danger : palette.secondary} size={20} />
+
+      {!isUpdate && value ? (
+        <Text numberOfLines={1} className="max-w-[32%] text-xs font-semibold text-app-onSelection">
+          {value}
+        </Text>
+      ) : null}
+
+      <AppIcon
+        name="chevronRight"
+        color={destructive ? palette.danger : palette.secondary}
+        size={18}
+      />
     </Pressable>
   );
-  return action.id === 'profile' ? <TutorialTarget id="settings-overview">{row}</TutorialTarget> : row;
+
+  return action.id === 'profile' ? (
+    <TutorialTarget id="settings-overview">{row}</TutorialTarget>
+  ) : row;
 }
 
 function SettingsGroup({
-  title, actions, values,
+  title,
+  actions,
+  values,
 }: {
   readonly title: string;
   readonly actions: readonly Action[];
   readonly values: Props['values'];
 }) {
   if (actions.length === 0) return null;
+
   return (
-    <View className="gap-app-small">
-      <Text accessibilityRole="header" className="pb-app-small text-xs font-bold text-app-secondary">{title.toUpperCase()}</Text>
+    <View className="gap-2">
+      <Text accessibilityRole="header" className="px-1 text-sm font-bold text-app-text">
+        {title}
+      </Text>
       <View className="overflow-hidden rounded-app-card border border-app-divider bg-app-surface">
-        {actions.map((action, index) => <SettingsRow key={action.id} action={action} values={values} first={index === 0} />)}
+        {actions.map((action, index) => (
+          <SettingsRow key={action.id} action={action} values={values} first={index === 0} />
+        ))}
       </View>
     </View>
   );
@@ -105,22 +153,33 @@ function SettingsGroup({
 export default function SettingsView({ actions, values, hasNavigationHeader }: Props) {
   const knownIds = new Set(groups.flatMap(group => group.ids));
   const remaining = actions.filter(action => !knownIds.has(action.id));
+
   return (
     <SafeAreaView edges={hasNavigationHeader ? [] : ['top']} className="flex-1 bg-app-canvas">
       <AppScreen>
-        <View className="gap-app-small pb-app-medium">
+        <View className="gap-0.5 pb-1">
           {!hasNavigationHeader ? (
-            <Text accessibilityRole="header" className="text-app-title font-bold text-app-text">{text.title}</Text>
+            <Text accessibilityRole="header" className="text-app-title font-bold leading-9 text-app-text">
+              {text.title}
+            </Text>
           ) : null}
-          <Text className="text-app-body text-app-secondary">{text.subtitle}</Text>
+          <Text className="text-sm text-app-secondary">{text.subtitle}</Text>
         </View>
-        <View className="gap-app-large">
+
+        <View className="gap-6">
           {groups.filter(group => group.key !== 'developer').map(group => {
             const ordered = group.ids.flatMap(id => {
               const action = actions.find(item => item.id === id);
               return action ? [action] : [];
             });
-            return <SettingsGroup key={group.key} title={text.groups[group.key]} actions={ordered} values={values} />;
+            return (
+              <SettingsGroup
+                key={group.key}
+                title={text.groups[group.key]}
+                actions={ordered}
+                values={values}
+              />
+            );
           })}
           <SettingsGroup title={text.groups.other} actions={remaining} values={values} />
         </View>

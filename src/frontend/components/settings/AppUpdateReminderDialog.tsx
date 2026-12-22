@@ -29,59 +29,57 @@ export default function AppUpdateReminderDialog({
       onRequestClose={onLater}
       supportedOrientations={['portrait', 'landscape']}
     >
-      <SafeAreaView className="flex-1 bg-black/60">
+      <SafeAreaView className="flex-1 bg-black/55">
         <ScrollView
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: spacing.large }}
         >
           <View
             accessibilityViewIsModal
-            className="w-full max-w-app-content self-center gap-app-medium rounded-app-card border border-app-border bg-app-surface p-app-large"
+            className="w-full max-w-app-content self-center gap-5 rounded-app-card border border-app-divider bg-app-surface p-6"
           >
-            <View className="flex-row items-center gap-app-small">
-              <View className="rounded-app-button bg-app-selection p-app-small">
-                <AppIcon name="bell" color={palette.onSelection} size={20} />
+            <View className="flex-row items-start gap-3">
+              <View className="h-10 w-10 items-center justify-center rounded-full bg-app-selection">
+                <AppIcon name="globe" color={palette.onSelection} size={20} />
               </View>
-              <Text
-                accessibilityRole="header"
-                className="flex-1 text-xl font-bold text-app-text"
-              >
-                {text.reminderTitle}
-              </Text>
+              <View className="flex-1 gap-1">
+                <View className="flex-row flex-wrap items-center gap-2">
+                  <Text
+                    accessibilityRole="header"
+                    className="text-xl font-bold leading-7 text-app-text"
+                  >
+                    {text.reminderTitle}
+                  </Text>
+                  <View className="rounded-full bg-app-selection px-2.5 py-0.5">
+                    <Text className="text-xs font-bold tabular-nums text-app-onSelection">
+                      v{version}
+                    </Text>
+                  </View>
+                </View>
+                <Text className="text-xs font-medium tabular-nums text-app-secondary">
+                  {text.fileSize(size)}
+                </Text>
+              </View>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={text.later}
                 onPress={onLater}
-                className="min-h-app-touch min-w-app-touch items-center justify-center rounded-app-button active:opacity-75"
+                className="min-h-app-touch min-w-app-touch items-center justify-center rounded-full bg-app-raised active:opacity-75"
               >
                 <AppIcon name="close" color={palette.secondary} size={20} />
               </Pressable>
             </View>
 
-            <View className="gap-app-small rounded-app-card bg-app-selection p-app-medium">
-              <View className="flex-row flex-wrap items-center justify-between gap-app-small">
-                <Text className="text-xs font-semibold uppercase tracking-wide text-app-onSelection">
-                  {text.availableTitle}
-                </Text>
-                <View className="rounded-full bg-app-surface px-2.5 py-0.5">
-                  <Text className="text-xs font-bold tabular-nums text-app-text">
-                    v{version}
-                  </Text>
-                </View>
-              </View>
+            <View className="gap-1.5">
               <Text className="text-app-body font-semibold text-app-text">
                 {text.availableMessage(version)}
               </Text>
-              <Text className="text-xs tabular-nums text-app-secondary">
-                {text.fileSize(size)}
+              <Text className="text-sm leading-5 text-app-secondary">
+                {text.reminderMessage}
               </Text>
             </View>
 
-            <Text className="text-sm text-app-secondary">
-              {text.reminderMessage}
-            </Text>
-
-            <View className="gap-app-small">
+            <View className="gap-2.5 pt-1">
               <AppButton label={text.updateNow} onPress={onUpdateNow} />
               <AppButton label={text.later} variant="secondary" onPress={onLater} />
             </View>

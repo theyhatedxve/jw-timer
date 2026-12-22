@@ -120,7 +120,7 @@ function StartupNavigation({ navigationTheme }: {
       }}>
     <AppUpdateProvider service={appUpdateService}
       automaticChecksEnabled={navigationReady && canEnter && (profile.status === 'ready' && profile.profile === null || tutorialState === 'done') && releaseState === 'done'}
-      onOpenSettings={() => { if (navigationRef.isReady()) navigationRef.navigate('Settings'); }}>
+      onOpenSettings={() => { if (navigationRef.isReady()) navigationRef.navigate('AppUpdates'); }}>
     <View style={startupStyles.fill}>
       <View style={startupStyles.fill} pointerEvents={loading ? 'none' : 'auto'}
         accessibilityElementsHidden={loading}

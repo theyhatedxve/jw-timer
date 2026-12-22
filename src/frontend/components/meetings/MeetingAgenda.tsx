@@ -21,69 +21,96 @@ export default function MeetingAgenda({ sections, editingActions, visitPartId }:
   const [editing, setEditing] = useState<string | null>(null);
 
   return (
-    <View className="gap-app-medium">
-      {sections.map((section, sectionIndex) => {
-        const offset = sections.slice(0, sectionIndex).reduce((count, value) => count + value.parts.length, 0);
-        return (
-          <View key={section.id ?? sectionIndex} className="gap-app-small">
-            <Text accessibilityRole="header" className="text-sm font-semibold text-app-secondary">
-              {section.title}
-            </Text>
+    <View className="gap-6">
+      {sections.map((section, sectionIndex) => (
+        <View key={section.id ?? sectionIndex} className="gap-2">
+          <Text accessibilityRole="header" className="px-1 text-sm font-bold text-app-text">
+            {section.title}
+          </Text>
+
+          <View className="overflow-hidden rounded-app-card border border-app-divider bg-app-surface">
             {section.parts.map((part, index) => {
               const duration = part.isTimed ? text.clock(part.durationSeconds) : text.untimed;
-              const key = part.id ?? sectionIndex + ':' + index;
+              const key = part.id ?? `${sectionIndex}:${index}`;
               const durationLabel = part.isTimed ? text.allotted(duration) : text.untimed;
-              const label = part.title + '. ' + durationLabel;
+              const label = `${part.title}. ${durationLabel}`;
               const isVisit = visitPartId !== undefined && part.id === visitPartId;
-              const rowText = (
-                <View className="flex-1 gap-1">
-                  <Text className={'text-app-body font-semibold ' + (isVisit ? 'text-app-onSelection' : 'text-app-text')}>
-                    {part.title}
-                  </Text>
-                  <Text className="text-sm tabular-nums text-app-secondary">{durationLabel}</Text>
-                </View>
-              );
+              const dividerClass = index > 0 ? 'border-t border-app-divider ' : '';
 
               if (!editingActions) {
                 return (
-                  <View key={key} accessible accessibilityLabel={label}
-                    className={'min-h-app-touch flex-row items-center rounded-app-card border p-app-medium ' +
-                      (isVisit ? 'border-app-focus bg-app-selection' : 'border-app-divider bg-app-surface')}>
-                    {rowText}
+                  <View
+                    key={key}
+                    accessible
+                    accessibilityLabel={label}
+                    className={
+                      dividerClass +
+                      'min-h-app-touch flex-row items-center gap-3 px-app-medium py-3.5 ' +
+                      (isVisit ? 'bg-app-selection' : '')
+                    }
+                  >
+                    <Text
+                      className={
+                        'flex-1 text-app-body font-medium ' +
+                        (isVisit ? 'text-app-onSelection' : 'text-app-text')
+                      }
+                    >
+                      {part.title}
+                    </Text>
+                    <Text
+                      className={
+                        'text-sm font-semibold tabular-nums ' +
+                        (isVisit ? 'text-app-onSelection' : 'text-app-secondary')
+                      }
+                    >
+                      {duration}
+                    </Text>
                   </View>
                 );
               }
 
+              const isExpanded = editing === key;
               return (
                 <Fragment key={key}>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityHint={text.editPartHint}
                     accessibilityLabel={label}
-                    accessibilityState={{ expanded: editing === key }}
+                    accessibilityState={{ expanded: isExpanded }}
                     onPress={() => setEditing(current => current === key ? null : key)}
-                    className="min-h-app-touch flex-row items-center gap-app-small rounded-app-card border border-app-divider bg-app-surface p-app-medium active:opacity-75"
+                    className={
+                      dividerClass +
+                      'min-h-app-touch flex-row items-center gap-3 px-app-medium py-3.5 active:bg-app-raised'
+                    }
                   >
-                    <View accessible={false} className="min-w-8 items-center justify-center rounded-app-button bg-app-selection p-1">
-                      <Text className="text-xs font-bold text-app-onSelection">{String(offset + index + 1).padStart(2, '0')}</Text>
-                    </View>
-                    {rowText}
-                    <AppIcon name={editing === key ? 'chevronUp' : 'chevronRight'} color={palette.onSelection} size={20} />
-                  </Pressable>
-                  {editing === key ? (
-                    <MeetingPartEditor
-                      part={part}
-                      save={value => editingActions.save(sectionIndex, index, value)}
-                      remove={() => editingActions.remove(sectionIndex, index)}
-                      close={() => setEditing(null)}
+                    <Text className="flex-1 text-app-body font-medium text-app-text">
+                      {part.title}
+                    </Text>
+                    <Text className="text-sm font-semibold tabular-nums text-app-secondary">
+                      {duration}
+                    </Text>
+                    <AppIcon
+                      name={isExpanded ? 'chevronUp' : 'chevronRight'}
+                      color={palette.secondary}
+                      size={18}
                     />
+                  </Pressable>
+                  {isExpanded ? (
+                    <View className="border-t border-app-divider bg-app-raised p-app-medium">
+                      <MeetingPartEditor
+                        part={part}
+                        save={value => editingActions.save(sectionIndex, index, value)}
+                        remove={() => editingActions.remove(sectionIndex, index)}
+                        close={() => setEditing(null)}
+                      />
+                    </View>
                   ) : null}
                 </Fragment>
               );
             })}
           </View>
-        );
-      })}
+        </View>
+      ))}
     </View>
   );
 }

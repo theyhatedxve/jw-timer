@@ -13,26 +13,34 @@ interface Props {
 
 export default function CoVisitControls({ enabled, toggle, songNumber, onSongNumberChange, error }: Props) {
   return (
-    <View className="rounded-app-card border border-app-divider bg-app-surface">
+    <View className="overflow-hidden rounded-app-card border border-app-divider bg-app-surface">
       <Pressable
         accessibilityRole="switch"
         accessibilityLabel={text.coVisit}
         accessibilityState={{ checked: enabled }}
         onPress={toggle}
-        className="min-h-app-touch flex-row items-center gap-app-medium rounded-app-card p-app-medium active:opacity-75"
+        className="min-h-app-touch flex-row items-center gap-app-medium px-app-medium py-3 active:bg-app-raised"
       >
-        <View className="flex-1 gap-1">
+        <View className="flex-1 gap-0.5">
           <Text className="text-app-body font-semibold text-app-text">{text.coVisit}</Text>
-          <Text className="text-sm text-app-secondary">{enabled ? text.coVisitOnHint : text.coVisitOffHint}</Text>
+          <Text className="text-xs text-app-secondary">
+            {enabled ? text.coVisitOnHint : text.coVisitOffHint}
+          </Text>
         </View>
-        <View accessible={false} importantForAccessibility="no-hide-descendants"
-          className={'h-7 w-12 flex-row items-center rounded-full border px-1 ' +
-            (enabled ? 'justify-end border-app-brand bg-app-brand' : 'border-app-secondary bg-app-canvas')}>
+        <View
+          accessible={false}
+          importantForAccessibility="no-hide-descendants"
+          className={
+            'h-7 w-12 flex-row items-center rounded-full border px-1 ' +
+            (enabled ? 'justify-end border-app-brand bg-app-brand' : 'border-app-secondary bg-app-canvas')
+          }
+        >
           <View className={'h-4 w-4 rounded-full ' + (enabled ? 'bg-app-onBrand' : 'bg-app-secondary')} />
         </View>
       </Pressable>
+
       {enabled ? (
-        <View className="gap-app-small border-t border-app-divider p-app-medium">
+        <View className="gap-app-small border-t border-app-divider px-app-medium py-3.5">
           <Text className="text-sm font-semibold text-app-text">{text.coVisitSong}</Text>
           <AppInput
             accessibilityLabel={text.coVisitSong}
@@ -43,7 +51,9 @@ export default function CoVisitControls({ enabled, toggle, songNumber, onSongNum
             autoCorrect={false}
           />
           {error ? (
-            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-sm text-app-danger">{error}</Text>
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-sm text-app-danger">
+              {error}
+            </Text>
           ) : null}
         </View>
       ) : null}

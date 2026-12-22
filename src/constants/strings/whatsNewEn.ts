@@ -6,6 +6,11 @@ export const whatsNewEn = {
   saveError: 'Your choice could not be saved. Try again, or close for now; this notice may appear next launch.',
   // Add a release entry when shipping a new version. Never show old notes as a new release.
   releases: {
+    '1.0.0': [
+      { title: 'Elevated mobile hierarchy', body: 'Refined Home, Meetings, Timer, Settings, and Congregation Profile with calmer grouping, clearer typography, and consistent teal-and-mint surfaces.' },
+      { title: 'Streamlined controls and dialogs', body: 'Compact segmented selectors, a single-row week stepper, grouped agenda rows, and an anchored Add or Import bottom sheet.' },
+      { title: 'Direct update reminders', body: 'Update reminder dialogs now use the refreshed layout and redirect straight to the App updates screen.' },
+    ],
     '0.0.8': [
       { title: 'CO Visit timer', body: 'Turn on CO Visit in Meetings to preview and time the adjusted Midweek or Weekend agenda.' },
       { title: 'Clearer closing agenda', body: 'See concluding comments before the CO Visit talk, with the closing song number on its own line. Enter a different closing song number when needed.' },

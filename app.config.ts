@@ -9,7 +9,7 @@ const config: ExpoConfig = {
     },
   },
   icon: './assets/app-icon.png',
-  version: '0.0.8',
+  version: '1.0.0',
   scheme: 'jwtimer-prototype',
   platforms: ['android'],
   orientation: 'default',
@@ -17,7 +17,7 @@ const config: ExpoConfig = {
   updates: { enabled: false },
   android: {
     package: 'com.jwtimer.feasibility',
-    versionCode: 8,
+    versionCode: 9,
     // Avoid Android's automatic cloud backup for the local prototype database.
     allowBackup: false,
     blockedPermissions: ['android.permission.RECORD_AUDIO'],
